@@ -5,7 +5,9 @@ export const SUPPORTED_CURRENCIES: Currency[] = ["EUR", "USD", "GBP", "CHF"];
 
 export function formatMoney(
   amount: number | null | undefined,
-  currency: Currency,
+  // Any ISO 4217 code: the app-wide display currencies above, plus the extra
+  // ones a pure simulation can label (e.g. CAD on /forecast).
+  currency: Currency | string,
   locale = "ca-ES",
 ): string {
   if (amount == null || !Number.isFinite(amount)) return "—";

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { convert, formatMoney, formatPct, type Currency } from "@/lib/currency";
+import { formatMoney, formatPct } from "@/lib/currency";
+import { convertMoney } from "@/lib/money";
 import { useDisplayCurrency } from "@/lib/preferences";
 import { useSeo } from "@/lib/seo";
 import { useUser } from "@/hooks/useUser";
@@ -17,6 +18,12 @@ import {
 // client-side — reuses src/lib/forecast.ts, no backend. Usable without an
 // account (another free taster for the funnel).
 
+// The simulation is currency-agnostic: the amounts typed in are read in the
+// currency picked here, nothing is converted when it changes. CAD is offered
+// although it isn't an app-wide display currency.
+const SIM_CURRENCIES = ["EUR", "USD", "CAD"] as const;
+type SimCurrency = (typeof SIM_CURRENCIES)[number];
+
 const PRESETS: Record<string, { return: number; volatility: number }> = {
   conservative: { return: 4, volatility: 6 },
   balanced: { return: 6.5, volatility: 11 },
@@ -25,8 +32,13 @@ const PRESETS: Record<string, { return: number; volatility: number }> = {
 
 export function ForecastPage() {
   const { t } = useTranslation();
-  const { currency } = useDisplayCurrency();
+  const { currency: displayCurrency } = useDisplayCurrency();
   const { user } = useUser();
+  const [currency, setCurrency] = useState<SimCurrency>(() =>
+    (SIM_CURRENCIES as readonly string[]).includes(displayCurrency)
+      ? (displayCurrency as SimCurrency)
+      : "EUR",
+  );
 
   const [startValue, setStartValue] = useState(10_000);
   // Logged-in prefill: the user's real portfolio value (live prices + FX),
@@ -50,10 +62,14 @@ export function ForecastPage() {
         for (const p of open) {
           const q = byTicker.get(p.ticker);
           if (!q) continue;
-          const price =
-            q.currency && q.currency !== currency
-              ? convert(q.price, q.currency as Currency, currency, fxRates)
-              : q.price;
+          let price = q.price;
+          if (q.currency && q.currency !== currency) {
+            const conv = convertMoney(q.price, q.currency, currency, fxRates);
+            // No rate (e.g. CAD isn't fetched yet): offer no prefill rather
+            // than a total that mixes currencies.
+            if (!conv) return;
+            price = conv.value;
+          }
           total += price * p.shares;
         }
         if (!cancelled && total > 0) setPortfolioValue(total);
@@ -125,10 +141,32 @@ export function ForecastPage() {
       <div>
         <h1 className="text-2xl font-semibold text-slate-900">{t("forecast.title")}</h1>
         <p className="mt-1 max-w-2xl text-sm text-slate-600">{t("forecast.subtitle")}</p>
+        <p className="mt-3 max-w-2xl rounded-lg border border-brand-200 bg-brand-50 px-3 py-2 text-sm text-brand-800">
+          {t("forecast.anyAsset")}
+        </p>
       </div>
 
       {/* Inputs */}
       <section className="card space-y-4">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-[10px] uppercase tracking-wide text-slate-400">{t("forecast.currency")}</span>
+          <div className="inline-flex rounded-full border border-slate-200 p-0.5" role="group" aria-label={t("forecast.currency")}>
+            {SIM_CURRENCIES.map((c) => (
+              <button
+                key={c}
+                type="button"
+                aria-pressed={currency === c}
+                className={`rounded-full px-3 py-1 text-xs font-medium ${
+                  currency === c ? "bg-brand-600 text-white" : "text-slate-600 hover:bg-slate-50"
+                }`}
+                onClick={() => setCurrency(c)}
+              >
+                {c}
+              </button>
+            ))}
+          </div>
+          <span className="text-xs text-slate-400">{t("forecast.currencyHint")}</span>
+        </div>
         <div className="flex flex-wrap items-end gap-4">
           <Field label={t("forecast.startValue", { currency })} value={startValue} step={1000} min={0} onChange={setStartValue} />
           {portfolioValue != null && (
@@ -324,12 +362,12 @@ function FanChart({
 }: {
   mc: ReturnType<typeof projectMonteCarlo>;
   det: ReturnType<typeof projectDeterministic>;
-  currency: Currency;
+  currency: string;
 }) {
   const { t } = useTranslation();
   const W = 720;
   const H = 300;
-  const padL = 56;
+  const padL = 68;
   const padR = 12;
   const padT = 12;
   const padB = 24;
@@ -359,7 +397,7 @@ function FanChart({
           <g key={i}>
             <line x1={padL} y1={y(tk)} x2={W - padR} y2={y(tk)} stroke="#e2e8f0" strokeWidth={1} />
             <text x={padL - 6} y={y(tk) + 3} textAnchor="end" fontSize={9} fill="#94a3b8">
-              {formatMoney(tk, currency)}
+              {formatAxis(tk, currency)}
             </text>
           </g>
         ))}
@@ -386,6 +424,17 @@ function FanChart({
       </div>
     </div>
   );
+}
+
+// Short y-axis labels ("250 k CAD"): full amounts with a three-letter code
+// don't fit the left padding.
+function formatAxis(v: number, currency: string): string {
+  return new Intl.NumberFormat("ca-ES", {
+    style: "currency",
+    currency,
+    notation: "compact",
+    maximumFractionDigits: 0,
+  }).format(v);
 }
 
 function Legend({ color, faded, dashed, children }: { color: string; faded?: boolean; dashed?: boolean; children: React.ReactNode }) {
