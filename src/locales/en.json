@@ -355,7 +355,10 @@
   "forecast": {
     "seoTitle": "ETF portfolio forecast & simulation calculator | TrimmTrack",
     "title": "ETF Simulator",
-    "subtitle": "Project how a passive/ETF portfolio could grow with recurring contributions, fees and an uncertainty band (Monte Carlo). Not a prediction — a range of scenarios.",
+    "subtitle": "Project how an investment could grow with recurring contributions, fees and an uncertainty band (Monte Carlo). Not a prediction — a range of scenarios.",
+    "anyAsset": "It doesn't have to be ETFs: use it to simulate any yield — a stock, a fund, bonds, a savings deposit or a mixed portfolio. Just set the expected annual return and the volatility.",
+    "currency": "Currency",
+    "currencyHint": "Amounts are read in the selected currency.",
     "startValue": "Starting value ({{currency}})",
     "usePortfolio": "Use my portfolio ({{value}})",
     "years": "Years",

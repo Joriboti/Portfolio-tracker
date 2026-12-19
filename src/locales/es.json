@@ -355,7 +355,10 @@
   "forecast": {
     "seoTitle": "Calculadora de proyección y simulación de ETFs | TrimmTrack",
     "title": "Simulador de ETFs",
-    "subtitle": "Proyecta cómo puede crecer una cartera pasiva/ETF con aportaciones periódicas, comisiones y una banda de incertidumbre (Monte Carlo). No es una predicción: es un rango de escenarios.",
+    "subtitle": "Proyecta cómo puede crecer una inversión con aportaciones periódicas, comisiones y una banda de incertidumbre (Monte Carlo). No es una predicción: es un rango de escenarios.",
+    "anyAsset": "No tienen que ser ETFs: sirve para simular cualquier rendimiento (yield) — una acción, un fondo, bonos, un depósito o una cartera mixta. Solo tienes que ajustar el retorno anual esperado y la volatilidad.",
+    "currency": "Divisa",
+    "currencyHint": "Los importes se interpretan en la divisa elegida.",
     "startValue": "Valor inicial ({{currency}})",
     "usePortfolio": "Usa mi cartera ({{value}})",
     "years": "Años",
