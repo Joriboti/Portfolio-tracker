@@ -29,7 +29,7 @@
   },
   "home": {
     "heroTitle": "El teu portfolio, sempre actualitzat",
-    "heroSubtitle": "Puja el teu full de càlcul i transforma-lo en un panell amb preus en temps real, P&L i dividends. Amb calculadora FIFO per a plusvàlues, valoració DCF i número de Graham — gratis i sense registre.",
+    "heroSubtitle": "Puja el teu full de càlcul i transforma-lo en un panell amb preus en temps real, P&L i dividends. Amb calculadora FIFO per a plusvàlues, valoració DCF i número de Graham — gratis i sense registre. Funciona en dòlars (USD) o en euros (EUR).",
     "ctaStart": "Prepara la teva cartera",
     "ctaTry": "Prova un model de valoració",
     "ctaHowTo": "Com preparar el meu Excel",
@@ -37,8 +37,8 @@
     "feat1Desc": "Compatibilitat amb Excel i Google Sheets exportats com a XLSX.",
     "feat2Title": "Preus diaris",
     "feat2Desc": "Actualització automàtica un cop al dia després del tancament del mercat US.",
-    "feat3Title": "Multidivisa",
-    "feat3Desc": "Selecciona la divisa de visualització i l'app fa la conversió FX automàticament.",
+    "feat3Title": "Dòlars o euros",
+    "feat3Desc": "Fes servir TrimmTrack en dòlars (USD) o en euros (EUR), pensat tant per a inversors dels Estats Units com d'Europa. La conversió de divises és automàtica.",
     "previewCaption": "Vista d'exemple del panell (dades il·lustratives)",
     "tools": {
       "title": "Sis eines, un objectiu",
@@ -358,7 +358,7 @@
     "subtitle": "Projecta com pot créixer una inversió amb aportacions periòdiques, comissions i un ventall d'incertesa (Monte Carlo). No és una predicció: és un rang d'escenaris.",
     "anyAsset": "No cal que siguin ETFs: serveix per simular qualsevol rendiment (yield) — una acció, un fons, bons, un dipòsit o una cartera mixta. Només has d'ajustar el retorn anual esperat i la volatilitat.",
     "currency": "Divisa",
-    "currencyHint": "Els imports s'interpreten en la divisa triada.",
+    "currencyHint": "Els imports s'interpreten en la divisa triada (USD, EUR o CAD).",
     "startValue": "Valor inicial ({{currency}})",
     "usePortfolio": "Utilitza el meu portfoli ({{value}})",
     "years": "Anys",
@@ -1257,7 +1257,8 @@
     "reverseDcfShort": "DCF invers",
     "grahamShort": "Número de Graham",
     "monteCarloShort": "Monte Carlo",
-    "groupLabel": "Calculadores"
+    "groupLabel": "Calculadores",
+    "currencyLine": "Gratuït i sense registre. Funciona en dòlars dels EUA (USD) o en euros (EUR): tria la divisa a dalt."
   },
   "notFound": {
     "title": "Pàgina no trobada (404) | TrimmTrack",
@@ -1331,6 +1332,16 @@
       "private": "No hi hem pogut accedir. Comparteix el full com a «Qualsevol persona que tingui l'enllaç» i torna-ho a provar.",
       "notFound": "Aquest full no existeix o l'enllaç està incomplet.",
       "notSpreadsheet": "L'enllaç no apunta a un full de càlcul (.xlsx, .xls o Google Sheets)."
+    }
+  },
+  "currencySwitcher": {
+    "label": "Divisa",
+    "aria": "Divisa de visualització",
+    "name": {
+      "EUR": "Euro (EUR)",
+      "USD": "Dòlar dels EUA (USD)",
+      "GBP": "Lliura esterlina (GBP)",
+      "CHF": "Franc suís (CHF)"
     }
   }
 }

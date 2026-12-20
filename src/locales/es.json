@@ -29,7 +29,7 @@
   },
   "home": {
     "heroTitle": "Tu cartera, siempre actualizada",
-    "heroSubtitle": "Sube tu hoja de cálculo y transfórmala en un panel con precios en tiempo real, P&L y dividendos. Con calculadora FIFO para plusvalías, valoración DCF y número de Graham — gratis y sin registro.",
+    "heroSubtitle": "Sube tu hoja de cálculo y transfórmala en un panel con precios en tiempo real, P&L y dividendos. Con calculadora FIFO para plusvalías, valoración DCF y número de Graham — gratis y sin registro. Funciona en dólares (USD) o en euros (EUR).",
     "ctaStart": "Prepara tu cartera",
     "ctaTry": "Prueba un modelo de valoración",
     "ctaHowTo": "Cómo preparar mi Excel",
@@ -37,8 +37,8 @@
     "feat1Desc": "Compatible con Excel y Google Sheets exportados como XLSX.",
     "feat2Title": "Precios diarios",
     "feat2Desc": "Actualización automática una vez al día tras el cierre del mercado de EE. UU.",
-    "feat3Title": "Multidivisa",
-    "feat3Desc": "Selecciona la divisa de visualización y la app hace la conversión FX automáticamente.",
+    "feat3Title": "Dólares o euros",
+    "feat3Desc": "Usa TrimmTrack en dólares (USD) o en euros (EUR), pensado tanto para inversores de Estados Unidos como de Europa. La conversión de divisas es automática.",
     "previewCaption": "Vista de ejemplo del panel (datos ilustrativos)",
     "tools": {
       "title": "Seis herramientas, un objetivo",
@@ -358,7 +358,7 @@
     "subtitle": "Proyecta cómo puede crecer una inversión con aportaciones periódicas, comisiones y una banda de incertidumbre (Monte Carlo). No es una predicción: es un rango de escenarios.",
     "anyAsset": "No tienen que ser ETFs: sirve para simular cualquier rendimiento (yield) — una acción, un fondo, bonos, un depósito o una cartera mixta. Solo tienes que ajustar el retorno anual esperado y la volatilidad.",
     "currency": "Divisa",
-    "currencyHint": "Los importes se interpretan en la divisa elegida.",
+    "currencyHint": "Los importes se interpretan en la divisa elegida (USD, EUR o CAD).",
     "startValue": "Valor inicial ({{currency}})",
     "usePortfolio": "Usa mi cartera ({{value}})",
     "years": "Años",
@@ -1257,7 +1257,8 @@
     "reverseDcfShort": "DCF inverso",
     "grahamShort": "Número de Graham",
     "monteCarloShort": "Monte Carlo",
-    "groupLabel": "Calculadoras"
+    "groupLabel": "Calculadoras",
+    "currencyLine": "Gratis y sin registro. Funciona en dólares estadounidenses (USD) o en euros (EUR): elige la divisa arriba."
   },
   "notFound": {
     "title": "Página no encontrada (404) | TrimmTrack",
@@ -1331,6 +1332,16 @@
       "private": "No hemos podido acceder. Comparte la hoja como «Cualquier persona que tenga el enlace» y vuelve a intentarlo.",
       "notFound": "Esta hoja no existe o el enlace está incompleto.",
       "notSpreadsheet": "El enlace no apunta a una hoja de cálculo (.xlsx, .xls o Google Sheets)."
+    }
+  },
+  "currencySwitcher": {
+    "label": "Divisa",
+    "aria": "Divisa de visualización",
+    "name": {
+      "EUR": "Euro (EUR)",
+      "USD": "Dólar estadounidense (USD)",
+      "GBP": "Libra esterlina (GBP)",
+      "CHF": "Franco suizo (CHF)"
     }
   }
 }

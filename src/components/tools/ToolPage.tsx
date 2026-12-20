@@ -70,7 +70,7 @@ export function ToolPage(props: ToolPageProps) {
           operatingSystem: "Web",
           url: canonical,
           inLanguage: locale,
-          offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" },
+          offers: { "@type": "Offer", price: "0", priceCurrency: locale === "en" ? "USD" : "EUR" },
           isAccessibleForFree: true,
         },
         {
@@ -100,6 +100,7 @@ export function ToolPage(props: ToolPageProps) {
       <header>
         <h1 className="text-3xl font-bold tracking-tight text-slate-900">{props.h1}</h1>
         <p className="mt-2 text-slate-600">{props.lead}</p>
+        <p className="mt-2 text-sm text-slate-500">{t("tools.currencyLine")}</p>
       </header>
 
       {props.tool}

@@ -29,7 +29,7 @@
   },
   "home": {
     "heroTitle": "Your portfolio, always up to date",
-    "heroSubtitle": "Upload your spreadsheet and turn it into a dashboard with live prices, P&L, and dividends. Plus a free FIFO calculator, DCF and Reverse DCF valuation, and the Graham Number — no sign-up needed.",
+    "heroSubtitle": "Upload your spreadsheet and turn it into a dashboard with live prices, P&L, and dividends. Plus a free FIFO calculator, DCF and Reverse DCF valuation, and the Graham Number — no sign-up needed. Works in US dollars (USD) or euros (EUR).",
     "ctaStart": "Prepare your portfolio",
     "ctaTry": "Try a valuation model",
     "ctaHowTo": "How to prepare my Excel",
@@ -37,8 +37,8 @@
     "feat1Desc": "Works with Excel and Google Sheets exported as XLSX.",
     "feat2Title": "Daily prices",
     "feat2Desc": "Automatic update once a day after US market close.",
-    "feat3Title": "Multi-currency",
-    "feat3Desc": "Pick a display currency and we handle FX conversion automatically.",
+    "feat3Title": "US dollars or euros",
+    "feat3Desc": "Use TrimmTrack in US dollars (USD) or euros (EUR) — built for investors in the United States and Europe alike. FX conversion is automatic.",
     "previewCaption": "Example dashboard view (illustrative data)",
     "tools": {
       "title": "Six tools, one goal",
@@ -358,7 +358,7 @@
     "subtitle": "Project how an investment could grow with recurring contributions, fees and an uncertainty band (Monte Carlo). Not a prediction — a range of scenarios.",
     "anyAsset": "It doesn't have to be ETFs: use it to simulate any yield — a stock, a fund, bonds, a savings deposit or a mixed portfolio. Just set the expected annual return and the volatility.",
     "currency": "Currency",
-    "currencyHint": "Amounts are read in the selected currency.",
+    "currencyHint": "Amounts are read in the selected currency (USD, EUR or CAD).",
     "startValue": "Starting value ({{currency}})",
     "usePortfolio": "Use my portfolio ({{value}})",
     "years": "Years",
@@ -1257,7 +1257,8 @@
     "reverseDcfShort": "Reverse DCF",
     "grahamShort": "Graham number",
     "monteCarloShort": "Monte Carlo",
-    "groupLabel": "Calculators"
+    "groupLabel": "Calculators",
+    "currencyLine": "Free, no signup. Works in US dollars (USD) or euros (EUR) — pick your currency above."
   },
   "notFound": {
     "title": "Page not found (404) | TrimmTrack",
@@ -1331,6 +1332,16 @@
       "private": "We couldn't access it. Share the sheet as “Anyone with the link” and try again.",
       "notFound": "This sheet doesn't exist or the link is incomplete.",
       "notSpreadsheet": "The link doesn't point to a spreadsheet (.xlsx, .xls or Google Sheets)."
+    }
+  },
+  "currencySwitcher": {
+    "label": "Currency",
+    "aria": "Display currency",
+    "name": {
+      "EUR": "Euro (EUR)",
+      "USD": "US dollar (USD)",
+      "GBP": "British pound (GBP)",
+      "CHF": "Swiss franc (CHF)"
     }
   }
 }
