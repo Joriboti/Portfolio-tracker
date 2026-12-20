@@ -4,6 +4,9 @@ import i18n from "@/lib/i18n";
 import { calculateSimpleDCF, impliedGrowth } from "@/lib/dcf";
 import { grahamValue, grahamGrowthClamped, GRAHAM_GROWTH_CAP } from "@/lib/graham";
 import { monteCarloSimpleDCF } from "@/lib/montecarlo";
+import { numberLocale } from "@/lib/money";
+import { useDisplayCurrency } from "@/lib/preferences";
+import { CurrencySwitcher } from "@/components/CurrencySwitcher";
 
 // Self-contained, signup-free calculator widgets for the tool landing pages
 // (see App.tsx). Each is a thin, controlled UI over the pure, tested math in
@@ -19,8 +22,22 @@ const num = (s: string): number => {
   const n = Number(s.replace(",", "."));
   return Number.isFinite(n) ? n : NaN;
 };
-const money = (n: number, ccy = "$") =>
-  Number.isFinite(n) ? `${ccy}${n.toLocaleString("en-US", { maximumFractionDigits: 2 })}` : "—";
+// Amounts follow the app-wide display currency (EUR or USD, toggled in the
+// header or on each widget). Nothing is converted: the visitor's own inputs
+// are simply read in that currency.
+function useMoney() {
+  const { currency } = useDisplayCurrency();
+  const symbol = currency === "EUR" ? "€" : currency === "USD" ? "$" : currency === "GBP" ? "£" : currency;
+  const money = (n: number) =>
+    Number.isFinite(n)
+      ? new Intl.NumberFormat(numberLocale(i18n.language), {
+          style: "currency",
+          currency,
+          maximumFractionDigits: 2,
+        }).format(n)
+      : "—";
+  return { money, symbol };
+}
 const pct = (n: number) => (Number.isFinite(n) ? `${(n * 100).toFixed(1)}%` : "—");
 
 function Field({
@@ -69,12 +86,18 @@ function Stat({ label, value, accent }: { label: string; value: string; accent?:
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">{children}</div>
+    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="mb-4 flex justify-end">
+        <CurrencySwitcher withLabel />
+      </div>
+      {children}
+    </div>
   );
 }
 
 export function DcfCalculator() {
   const { t } = useTranslation();
+  const { money, symbol } = useMoney();
   const [eps, setEps] = useState("6");
   const [growth, setGrowth] = useState("10");
   const [years, setYears] = useState("10");
@@ -98,12 +121,12 @@ export function DcfCalculator() {
   return (
     <Shell>
       <div className="grid gap-3 sm:grid-cols-3">
-        <Field label={t("calc.fields.epsFcf")} value={eps} onChange={setEps} suffix="$" />
+        <Field label={t("calc.fields.epsFcf")} value={eps} onChange={setEps} suffix={symbol} />
         <Field label={t("calc.fields.growth")} value={growth} onChange={setGrowth} suffix="%" />
         <Field label={t("calc.fields.years")} value={years} onChange={setYears} />
         <Field label={t("calc.fields.exitMultiple")} value={mult} onChange={setMult} suffix="×" />
         <Field label={t("calc.fields.requiredReturn")} value={ret} onChange={setRet} suffix="%" />
-        <Field label={t("calc.fields.currentPrice")} value={price} onChange={setPrice} suffix="$" />
+        <Field label={t("calc.fields.currentPrice")} value={price} onChange={setPrice} suffix={symbol} />
       </div>
       <div className="mt-5 grid gap-3 sm:grid-cols-3">
         <Stat label={t("calc.stats.fairValue")} value={money(r.fairValue)} accent />
@@ -117,6 +140,7 @@ export function DcfCalculator() {
 
 export function ReverseDcfCalculator() {
   const { t } = useTranslation();
+  const { symbol } = useMoney();
   const [price, setPrice] = useState("150");
   const [eps, setEps] = useState("6");
   const [years, setYears] = useState("10");
@@ -138,8 +162,8 @@ export function ReverseDcfCalculator() {
   return (
     <Shell>
       <div className="grid gap-3 sm:grid-cols-3">
-        <Field label={t("calc.fields.currentPrice")} value={price} onChange={setPrice} suffix="$" />
-        <Field label={t("calc.fields.epsFcf")} value={eps} onChange={setEps} suffix="$" />
+        <Field label={t("calc.fields.currentPrice")} value={price} onChange={setPrice} suffix={symbol} />
+        <Field label={t("calc.fields.epsFcf")} value={eps} onChange={setEps} suffix={symbol} />
         <Field label={t("calc.fields.years")} value={years} onChange={setYears} />
         <Field label={t("calc.fields.exitMultiple")} value={mult} onChange={setMult} suffix="×" />
         <Field label={t("calc.fields.requiredReturn")} value={ret} onChange={setRet} suffix="%" />
@@ -154,6 +178,7 @@ export function ReverseDcfCalculator() {
 
 export function GrahamCalculator() {
   const { t } = useTranslation();
+  const { money, symbol } = useMoney();
   const [eps, setEps] = useState("6");
   const [growth, setGrowth] = useState("8");
   const [aaa, setAaa] = useState("4.5");
@@ -164,7 +189,7 @@ export function GrahamCalculator() {
   return (
     <Shell>
       <div className="grid gap-3 sm:grid-cols-3">
-        <Field label={t("calc.fields.trailingEps")} value={eps} onChange={setEps} suffix="$" />
+        <Field label={t("calc.fields.trailingEps")} value={eps} onChange={setEps} suffix={symbol} />
         <Field label={t("calc.fields.expectedGrowth")} value={growth} onChange={setGrowth} suffix="%" />
         <Field label={t("calc.fields.aaaYield")} value={aaa} onChange={setAaa} suffix="%" />
       </div>
@@ -181,6 +206,7 @@ export function GrahamCalculator() {
 
 export function CompoundGrowthCalculator() {
   const { t } = useTranslation();
+  const { money, symbol } = useMoney();
   const [initial, setInitial] = useState("10000");
   const [monthly, setMonthly] = useState("500");
   const [ret, setRet] = useState("7");
@@ -204,8 +230,8 @@ export function CompoundGrowthCalculator() {
   return (
     <Shell>
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field label={t("calc.fields.initial")} value={initial} onChange={setInitial} suffix="$" />
-        <Field label={t("calc.fields.monthly")} value={monthly} onChange={setMonthly} suffix="$" />
+        <Field label={t("calc.fields.initial")} value={initial} onChange={setInitial} suffix={symbol} />
+        <Field label={t("calc.fields.monthly")} value={monthly} onChange={setMonthly} suffix={symbol} />
         <Field label={t("calc.fields.expectedReturn")} value={ret} onChange={setRet} suffix="%" />
         <Field label={t("calc.fields.years")} value={years} onChange={setYears} />
       </div>
@@ -221,6 +247,7 @@ export function CompoundGrowthCalculator() {
 
 export function MonteCarloCalculator() {
   const { t } = useTranslation();
+  const { money, symbol } = useMoney();
   const [eps, setEps] = useState("6");
   const [growth, setGrowth] = useState("10");
   const [growthSd, setGrowthSd] = useState("3");
@@ -252,14 +279,14 @@ export function MonteCarloCalculator() {
   return (
     <Shell>
       <div className="grid gap-3 sm:grid-cols-4">
-        <Field label={t("calc.fields.forwardEps")} value={eps} onChange={setEps} suffix="$" />
+        <Field label={t("calc.fields.forwardEps")} value={eps} onChange={setEps} suffix={symbol} />
         <Field label={t("calc.fields.growthMean")} value={growth} onChange={setGrowth} suffix="%" />
         <Field label={t("calc.fields.growthSd")} value={growthSd} onChange={setGrowthSd} suffix="pp" />
         <Field label={t("calc.fields.years")} value={years} onChange={setYears} />
         <Field label={t("calc.fields.multipleMean")} value={mult} onChange={setMult} suffix="×" />
         <Field label={t("calc.fields.multipleSd")} value={multSd} onChange={setMultSd} suffix="×" />
         <Field label={t("calc.fields.requiredReturn")} value={ret} onChange={setRet} suffix="%" />
-        <Field label={t("calc.fields.currentPrice")} value={price} onChange={setPrice} suffix="$" />
+        <Field label={t("calc.fields.currentPrice")} value={price} onChange={setPrice} suffix={symbol} />
       </div>
       <div className="mt-5 grid gap-3 sm:grid-cols-3">
         <Stat label={t("calc.stats.p10")} value={money(res.p10)} />

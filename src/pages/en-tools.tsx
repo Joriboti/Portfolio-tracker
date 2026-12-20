@@ -26,7 +26,7 @@ export function DcfCalculatorPage() {
       alternates={ALL_LOCALES}
       appName="TrimmTrack DCF Calculator"
       seoTitle="Free DCF Calculator — value any stock in seconds | TrimmTrack"
-      seoDescription="A free discounted cash flow (DCF) calculator. Enter EPS or free cash flow per share, a growth rate, an exit multiple and your required return to get a stock's fair value and upside. No signup."
+      seoDescription="A free discounted cash flow (DCF) calculator. Enter EPS or free cash flow per share, a growth rate, an exit multiple and your required return to get a stock's fair value and upside. Works in US dollars or euros, no signup."
       h1="Free DCF Calculator"
       lead="Estimate what a stock is really worth. Enter a few assumptions and get an intrinsic fair value, the upside versus today's price, and the annual return the current price implies — instantly, in your browser, with no account."
       tool={<DcfCalculator />}
@@ -128,7 +128,7 @@ export function ReverseDcfCalculatorPage() {
       alternates={ALL_LOCALES}
       appName="TrimmTrack Reverse DCF Calculator"
       seoTitle="Reverse DCF Calculator — what growth is priced in? | TrimmTrack"
-      seoDescription="Free reverse DCF calculator. Enter the current price, EPS, exit multiple and your required return to find the annual growth rate the market is pricing into a stock. No signup."
+      seoDescription="Free reverse DCF calculator. Enter the current price, EPS, exit multiple and your required return to find the annual growth rate the market is pricing into a stock. Works in US dollars or euros, no signup."
       h1="Reverse DCF Calculator"
       lead="Instead of guessing a growth rate, let the price tell you. A reverse DCF solves the model backwards to reveal the exact annual growth the market is already assuming — so you can judge whether expectations are realistic."
       tool={<ReverseDcfCalculator />}
@@ -212,7 +212,7 @@ export function GrahamNumberCalculatorPage() {
       alternates={ALL_LOCALES}
       appName="TrimmTrack Graham Number Calculator"
       seoTitle="Graham Number Calculator — Benjamin Graham fair value | TrimmTrack"
-      seoDescription="Free Graham number calculator using Benjamin Graham's interest-rate-adjusted formula. Enter EPS, expected growth and the AAA bond yield to screen a stock's intrinsic value. No signup."
+      seoDescription="Free Graham number calculator using Benjamin Graham's interest-rate-adjusted formula. Enter EPS, expected growth and the AAA bond yield to screen a stock's intrinsic value. Works in US dollars or euros, no signup."
       h1="Graham Number Calculator"
       lead="Benjamin Graham's classic formula for a quick intrinsic-value screen. Enter earnings per share, an expected growth rate and today's AAA bond yield to get a conservative fair value in seconds."
       tool={<GrahamCalculator />}
@@ -296,7 +296,7 @@ export function MonteCarloStockSimulatorPage() {
       alternates={ALL_LOCALES}
       appName="TrimmTrack Monte Carlo Simulator"
       seoTitle="Monte Carlo Stock Simulator — fair value distribution | TrimmTrack"
-      seoDescription="Free Monte Carlo simulator for stock valuation. Draw growth and exit multiple from distributions and run thousands of DCF simulations to get a P10–P90 fair-value range. No signup."
+      seoDescription="Free Monte Carlo simulator for stock valuation. Draw growth and exit multiple from distributions and run thousands of DCF simulations to get a P10–P90 fair-value range. Works in US dollars or euros, no signup."
       h1="Monte Carlo Stock Simulator"
       lead="A single DCF gives you false precision. This simulator runs thousands of discounted-cash-flow scenarios with growth and the exit multiple drawn at random, so you get a probability range for fair value instead of one fragile number."
       tool={<MonteCarloCalculator />}
@@ -376,7 +376,7 @@ export function EtfGrowthCalculatorPage() {
       alternates={EN_ONLY}
       appName="TrimmTrack ETF Growth Calculator"
       seoTitle="ETF Compound Growth Calculator — project your portfolio | TrimmTrack"
-      seoDescription="Free ETF compound growth calculator. Enter an initial investment, monthly contribution, expected annual return and time horizon to project your portfolio's future value. No signup."
+      seoDescription="Free ETF compound growth calculator. Enter an initial investment, monthly contribution, expected annual return and time horizon to project your portfolio's future value. Works in US dollars or euros, no signup."
       h1="ETF Compound Growth Calculator"
       lead="See how regular investing compounds over time. Enter a starting balance, a monthly contribution and an expected annual return to project what your ETF portfolio could be worth — and how much of it is pure growth."
       tool={<CompoundGrowthCalculator />}

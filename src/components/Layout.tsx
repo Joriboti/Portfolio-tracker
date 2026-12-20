@@ -3,6 +3,7 @@ import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { LocaleLink, LocaleNavLink, useLocale, useLocalePath } from "@/components/LocaleLink";
 import { useTranslation } from "react-i18next";
 import { LanguageSwitcher } from "./LanguageSwitcher";
+import { CurrencySwitcher } from "./CurrencySwitcher";
 import { Logo, Wordmark } from "./Logo";
 import { useUser } from "@/hooks/useUser";
 import { authClient } from "@/lib/auth";
@@ -145,7 +146,11 @@ export function Layout() {
             <Logo className="h-8 w-8" />
             <Wordmark className="text-lg" light={dark} />
           </LocaleLink>
-          <div className="ml-auto flex items-center gap-3">
+          <div className="ml-auto flex items-center gap-2 sm:gap-3">
+            {/* Phones: no room next to the language switch; it's in the menu. */}
+            <div className="hidden sm:block">
+              <CurrencySwitcher />
+            </div>
             <LanguageSwitcher />
             {user ? (
               <>
@@ -351,6 +356,9 @@ function NavDrawer({ open, onClose, loggedIn }: { open: boolean; onClose: () => 
           >
             ×
           </button>
+        </div>
+        <div className="border-b border-[#ece0cb] px-4 py-2.5 sm:hidden">
+          <CurrencySwitcher withLabel />
         </div>
         <nav className="flex-1 overflow-y-auto p-2">
           {sections.map((it) => (

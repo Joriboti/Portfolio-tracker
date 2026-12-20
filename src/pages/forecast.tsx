@@ -32,13 +32,23 @@ const PRESETS: Record<string, { return: number; volatility: number }> = {
 
 export function ForecastPage() {
   const { t } = useTranslation();
-  const { currency: displayCurrency } = useDisplayCurrency();
+  const { currency: displayCurrency, setCurrency: setDisplayCurrency } = useDisplayCurrency();
   const { user } = useUser();
-  const [currency, setCurrency] = useState<SimCurrency>(() =>
-    (SIM_CURRENCIES as readonly string[]).includes(displayCurrency)
-      ? (displayCurrency as SimCurrency)
-      : "EUR",
-  );
+  // EUR/USD follow the app-wide currency (header switcher); CAD is a local,
+  // simulation-only choice that the rest of the app can't display.
+  const [cad, setCad] = useState(false);
+  const currency: SimCurrency = cad
+    ? "CAD"
+    : displayCurrency === "USD"
+      ? "USD"
+      : "EUR";
+  // Picking EUR/USD in the header leaves CAD.
+  useEffect(() => setCad(false), [displayCurrency]);
+  const setCurrency = (c: SimCurrency) => {
+    if (c === "CAD") return setCad(true);
+    setCad(false);
+    setDisplayCurrency(c);
+  };
 
   const [startValue, setStartValue] = useState(10_000);
   // Logged-in prefill: the user's real portfolio value (live prices + FX),
