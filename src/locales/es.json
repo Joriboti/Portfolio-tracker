@@ -20,7 +20,9 @@
     "portfolioTracker": "Seguidor de cartera",
     "menu": "Menú",
     "close": "Cerrar",
+    "language": "Idioma",
     "groups": {
+      "stocks": "Empresas",
       "models": "Modelos de valoración",
       "portfolio": "Cartera",
       "taxes": "Fiscalidad",

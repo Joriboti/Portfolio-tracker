@@ -46,6 +46,7 @@ import { HistoryChart } from "@/components/HistoryChart";
 import { ScenarioValuation } from "@/components/ScenarioValuation";
 import { CompanyOverview } from "@/components/CompanyOverview";
 import { CompanyLogo } from "@/components/CompanyLogo";
+import { Stat, StatCell, StatStrip } from "@/components/StatStrip";
 import { Logo, PageLoading } from "@/components/Logo";
 import { PortfolioVerifier } from "@/components/PortfolioVerifier";
 import { TickerRenameDialog } from "@/components/TickerRenameDialog";
@@ -604,24 +605,21 @@ function DashboardInner() {
         </div>
       )}
 
-      <section
-        className={`grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 transition-opacity duration-300 ${
-          refresh.active ? "opacity-60" : ""
-        }`}
+      <StatStrip
+        label={t("dashboard.totalValue")}
+        value={formatMoney(totalValue, currency)}
+        className={`transition-opacity duration-300 ${refresh.active ? "opacity-60" : ""}`}
       >
-        <Stat label={t("dashboard.totalValue")} value={formatMoney(totalValue, currency)} />
         <Stat label={t("dashboard.totalCost")} value={formatMoney(totalCost, currency)} />
         <Stat
           label={t("dashboard.totalPL")}
           value={formatMoney(unrealized, currency)}
-          positive={unrealized > 0}
-          negative={unrealized < 0}
+          tone={unrealized > 0 ? "pos" : unrealized < 0 ? "neg" : undefined}
         />
         <Stat
           label={t("dashboard.realizedPL")}
           value={formatMoney(realizedPL, currency)}
-          positive={realizedPL > 0}
-          negative={realizedPL < 0}
+          tone={realizedPL > 0 ? "pos" : realizedPL < 0 ? "neg" : undefined}
         />
         <Stat label={t("dashboard.dividends")} value={formatMoney(totalDividends, currency)} />
         <PerStat
@@ -629,7 +627,7 @@ function DashboardInner() {
           refreshing={fundRefreshing}
           onRefresh={() => void handleFundamentalsRefresh()}
         />
-      </section>
+      </StatStrip>
 
       {user && (
         <HistoryChart userId={user.id} currency={currency} fxRates={fxRates} />
@@ -802,31 +800,6 @@ export function DashboardPage() {
   return user ? <DashboardInner /> : <TrialDashboard />;
 }
 
-function Stat({
-  label,
-  value,
-  positive,
-  negative,
-}: {
-  label: string;
-  value: string;
-  positive?: boolean;
-  negative?: boolean;
-}) {
-  return (
-    <div className="card">
-      <p className="text-xs uppercase tracking-wide text-slate-500">{label}</p>
-      <p
-        className={`mt-2 text-xl font-semibold ${
-          positive ? "text-emerald-600" : negative ? "text-rose-600" : "text-slate-900"
-        }`}
-      >
-        {value}
-      </p>
-    </div>
-  );
-}
-
 // Summary card for the portfolio's weighted harmonic mean PER, with the
 // share of portfolio value the figure covers. Empty state doubles as the
 // call-to-action to fill the fundamentals cache.
@@ -841,21 +814,15 @@ function PerStat({
 }) {
   const { t, i18n } = useTranslation();
   return (
-    <div className="card">
-      <p
-        className="text-xs uppercase tracking-wide text-slate-500"
-        title={t("fundamentals.perCardHint")}
-      >
-        {t("fundamentals.perCard")} ⓘ
-      </p>
+    <StatCell label={`${t("fundamentals.perCard")} ⓘ`} hint={t("fundamentals.perCardHint")}>
       {perStats ? (
         <>
-          <p className="mt-2 text-xl font-semibold text-slate-900">
+          <p className="mt-1.5 text-lg font-semibold tabular-nums text-slate-900">
             {new Intl.NumberFormat(i18n.language, {
               maximumFractionDigits: 1,
             }).format(perStats.per)}
           </p>
-          <p className="mt-1 text-[11px] text-slate-400">
+          <p className="mt-1 text-[11px] text-slate-500">
             {t("fundamentals.coverage", {
               pct: Math.round(perStats.coverage * 100),
             })}
@@ -878,13 +845,13 @@ function PerStat({
         </>
       ) : (
         <>
-          <p className="mt-2 text-sm text-slate-400">
+          <p className="mt-1.5 text-sm text-slate-500">
             {t("fundamentals.noData")}
           </p>
           <button
             onClick={onRefresh}
             disabled={refreshing}
-            className="mt-1 text-xs text-brand-700 underline disabled:text-slate-400"
+            className="mt-1 text-left text-xs text-brand-700 underline disabled:text-slate-400"
           >
             {refreshing
               ? t("fundamentals.refreshing")
@@ -892,7 +859,7 @@ function PerStat({
           </button>
         </>
       )}
-    </div>
+    </StatCell>
   );
 }
 

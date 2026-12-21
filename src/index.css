@@ -29,10 +29,10 @@
 
 @layer components {
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 active:translate-y-px disabled:pointer-events-none disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 active:translate-y-px disabled:pointer-events-none disabled:opacity-50;
   }
   .btn-primary {
-    @apply btn bg-gradient-to-b from-brand-500 to-brand-600 text-white shadow-sm hover:from-brand-500 hover:to-brand-700 hover:shadow-md focus-visible:ring-brand-500;
+    @apply btn bg-brand-600 text-white hover:bg-brand-700 focus-visible:ring-brand-500;
   }
   .btn-ghost {
     @apply btn border text-slate-700;
@@ -44,7 +44,7 @@
     border-color: #d9c6a5;
   }
   .card {
-    @apply rounded-2xl border p-5 shadow-card;
+    @apply rounded-xl border p-5;
     background-color: #fffdf8;
     border-color: #ece0cb;
   }
@@ -52,8 +52,8 @@
     @apply w-full text-sm text-left;
   }
   .table-base th {
-    @apply px-3 py-2 font-semibold uppercase text-xs tracking-wide;
-    color: #9a8362;
+    @apply px-3 py-2 font-medium text-xs;
+    color: #7d6a4f;
     border-bottom: 1px solid #ece0cb;
   }
   .table-base td {

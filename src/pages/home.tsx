@@ -51,7 +51,7 @@ export function HomePage() {
             </LocaleLink>
             <LocaleLink
               to="/disclaimer"
-              className="inline-flex items-center rounded-lg border border-white/20 px-5 py-2.5 text-sm font-medium text-[#f3ead9] transition-colors hover:border-white/40 hover:bg-white/5 sm:text-base"
+              className="inline-flex items-center rounded-full border border-white/20 px-5 py-2.5 text-sm font-medium text-[#f3ead9] transition-colors hover:border-white/40 hover:bg-white/5 sm:text-base"
             >
               {t("home.ctaStart")}
             </LocaleLink>

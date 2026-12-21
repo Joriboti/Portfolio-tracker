@@ -20,7 +20,9 @@
     "portfolioTracker": "Seguidor de cartera",
     "menu": "Menú",
     "close": "Tanca",
+    "language": "Idioma",
     "groups": {
+      "stocks": "Empreses",
       "models": "Models de valoració",
       "portfolio": "Cartera",
       "taxes": "Fiscalitat",
