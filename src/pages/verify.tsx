@@ -142,7 +142,7 @@ export function VerifyPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 space-y-8">
       <header>
-        <p className="text-xs font-semibold uppercase tracking-wider text-brand-600">
+        <p className="text-sm font-semibold text-brand-600">
           {t("verify.eyebrow")}
         </p>
         <h1 className="mt-2 text-3xl font-semibold text-slate-900">{t("verify.h1")}</h1>
@@ -214,7 +214,7 @@ export function VerifyPage() {
           </dl>
 
           <section className="border-t border-slate-200 pt-5">
-            <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
+            <h2 className="text-sm font-semibold text-slate-500">
               {t("verify.meaningTitle")}
             </h2>
             <ul className="mt-3 space-y-2 text-sm text-slate-600">

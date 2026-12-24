@@ -132,7 +132,7 @@ export function ToolPage(props: ToolPageProps) {
       </section>
 
       {props.cta ? (
-        <section className="rounded-2xl bg-gradient-to-br from-brand-50 to-brand-100/60 p-6 ring-1 ring-brand-200">
+        <section className="rounded-2xl bg-brand-50 p-6 ring-1 ring-brand-200">
           <h2 className="text-lg font-semibold text-slate-900">{props.cta.title}</h2>
           <p className="mt-1 text-sm text-slate-600">{props.cta.body}</p>
           <div className="mt-4 flex flex-wrap gap-3">

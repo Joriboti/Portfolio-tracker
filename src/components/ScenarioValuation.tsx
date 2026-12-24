@@ -340,7 +340,7 @@ export function ScenarioValuation({
       {/* Base EPS + horizon */}
       <div className="flex flex-wrap items-end gap-4">
         <label className="flex flex-col gap-1">
-          <span className="text-[10px] uppercase tracking-wide text-slate-400">
+          <span className="text-xs text-slate-500">
             {t("scenario.baseEps", { currency: qc })}
           </span>
           <input
@@ -373,7 +373,7 @@ export function ScenarioValuation({
           </button>
         )}
         <label className="flex flex-col gap-1">
-          <span className="text-[10px] uppercase tracking-wide text-slate-400">
+          <span className="text-xs text-slate-500">
             {t("scenario.horizon")}
           </span>
           <input
@@ -472,7 +472,7 @@ function SaveBadge({ state }: { state: SaveState }) {
 function Field({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <p className="text-[10px] uppercase tracking-wide text-slate-400">{label}</p>
+      <p className="text-xs text-slate-500">{label}</p>
       <p className="text-sm font-medium text-slate-800">{value}</p>
     </div>
   );
@@ -692,7 +692,7 @@ function DcaSimulator({
 
   return (
     <div className="rounded-lg border border-slate-200 bg-slate-50/60 px-3 py-3">
-      <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+      <p className="mb-2 text-sm font-semibold text-slate-500">
         {t("scenario.dcaTitle")}
       </p>
 
@@ -700,7 +700,7 @@ function DcaSimulator({
         <p className="mb-2 text-xs text-slate-400">{t("scenario.dcaEmpty")}</p>
       ) : (
         <div className="mb-2 space-y-1.5">
-          <div className="flex items-center gap-2 px-0.5 text-[10px] uppercase tracking-wide text-slate-400">
+          <div className="flex items-center gap-2 px-0.5 text-xs text-slate-500">
             <span className="w-24">{t("scenario.dcaShares")}</span>
             <span className="w-24">{t("scenario.dcaPrice", { currency: qc })}</span>
             <span className="w-24 text-right">{t("scenario.dcaSubtotal")}</span>
@@ -773,7 +773,7 @@ function ExpectedSummary({
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
       <div className="rounded-lg border-2 px-4 py-3" style={{ borderColor: GOLD }}>
-        <p className="text-[10px] uppercase tracking-wide text-slate-400">
+        <p className="text-xs text-slate-500">
           {t("scenario.expectedValue")}
         </p>
         <p className="text-xl font-bold" style={{ color: GOLD }}>
@@ -781,7 +781,7 @@ function ExpectedSummary({
         </p>
       </div>
       <div className="rounded-lg border border-slate-200 px-4 py-3">
-        <p className="text-[10px] uppercase tracking-wide text-slate-400">
+        <p className="text-xs text-slate-500">
           {t("scenario.evVsPrice")}
         </p>
         <p className={`text-xl font-semibold ${tone(result.expectedUpsideVsPrice)}`}>
@@ -789,7 +789,7 @@ function ExpectedSummary({
         </p>
       </div>
       <div className="rounded-lg border border-slate-200 px-4 py-3">
-        <p className="text-[10px] uppercase tracking-wide text-slate-400">
+        <p className="text-xs text-slate-500">
           {t("scenario.evVsCost")}
         </p>
         <p className={`text-xl font-semibold ${tone(result.expectedUpsideVsCost)}`}>
@@ -865,7 +865,7 @@ function ValuationRuler({
 
   return (
     <div className="overflow-x-auto">
-      <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+      <p className="mb-1 text-sm font-semibold text-slate-500">
         {t("scenario.rulerTitle")}
       </p>
       <svg
@@ -983,7 +983,7 @@ function PctField({
 }) {
   return (
     <label className="flex flex-col gap-1">
-      <span className="text-[10px] uppercase tracking-wide text-slate-400">{label}</span>
+      <span className="text-xs text-slate-500">{label}</span>
       <span className="inline-flex items-center gap-1">
         <input
           type="number"
@@ -1016,7 +1016,7 @@ function ValField({
 }) {
   return (
     <label className="flex flex-col gap-1">
-      <span className="text-[10px] uppercase tracking-wide text-slate-400">{label}</span>
+      <span className="text-xs text-slate-500">{label}</span>
       <span className="inline-flex items-center gap-1">
         <input
           type="number"
@@ -1046,7 +1046,7 @@ function BaseField({
 }) {
   return (
     <label className="flex flex-col gap-1">
-      <span className="text-[10px] uppercase tracking-wide text-slate-400">{label}</span>
+      <span className="text-xs text-slate-500">{label}</span>
       <input
         type="number"
         step="0.01"
@@ -1072,13 +1072,13 @@ function MetricToggle({
   const { t } = useTranslation();
   const opts: DcfMetric[] = ["eps", "fcfShare"];
   return (
-    <div className="inline-flex rounded-md border border-slate-200 p-0.5 text-xs">
+    <div className="inline-flex rounded-full bg-[#efe5d3] p-0.5 text-xs">
       {opts.map((m) => (
         <button
           key={m}
           onClick={() => onChange(m)}
-          className={`rounded px-2.5 py-1 font-medium transition-colors ${
-            metric === m ? "bg-brand-600 text-white" : "text-slate-500 hover:text-slate-700"
+          className={`rounded-full px-2.5 py-1 font-medium transition-colors ${
+            metric === m ? "bg-slate-900 text-[#f7f1e7]" : "text-slate-500 hover:text-slate-700"
           }`}
         >
           {t(`dcf.metric.${m}`)}
@@ -1189,7 +1189,7 @@ function DcfTab({
         <>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="rounded-lg border-2 px-4 py-3" style={{ borderColor: GOLD }}>
-              <p className="text-[10px] uppercase tracking-wide text-slate-400">
+              <p className="text-xs text-slate-500">
                 {t("dcf.fairValue")}
               </p>
               <p className="text-xl font-bold" style={{ color: GOLD }}>
@@ -1197,7 +1197,7 @@ function DcfTab({
               </p>
             </div>
             <div className="rounded-lg border border-slate-200 px-4 py-3">
-              <p className="text-[10px] uppercase tracking-wide text-slate-400">
+              <p className="text-xs text-slate-500">
                 {t("dcf.vsPrice")}
               </p>
               <p className={`text-xl font-semibold ${tone(result.upsideVsPrice)}`}>
@@ -1205,7 +1205,7 @@ function DcfTab({
               </p>
             </div>
             <div className="rounded-lg border border-slate-200 px-4 py-3">
-              <p className="text-[10px] uppercase tracking-wide text-slate-400">
+              <p className="text-xs text-slate-500">
                 {t("dcf.impliedReturn")}
               </p>
               <p className={`text-xl font-semibold ${tone(result.impliedReturn)}`}>
@@ -1295,7 +1295,7 @@ function DcfPathChart({
 
   return (
     <div className="rounded-lg border border-slate-200 bg-slate-50/50 px-3 py-3">
-      <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+      <p className="mb-1 text-sm font-semibold text-slate-500">
         {t("dcf.pathTitle", { years: n })}
       </p>
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={t("dcf.pathTitle", { years: n })}>
@@ -1408,7 +1408,7 @@ function ReverseDcfTab({
       ) : (
         <>
           <div className="rounded-lg border-2 px-4 py-3" style={{ borderColor: GOLD }}>
-            <p className="text-[10px] uppercase tracking-wide text-slate-400">
+            <p className="text-xs text-slate-500">
               {t("dcf.impliedGrowth", { metric: metricName })}
             </p>
             <p className="text-2xl font-bold" style={{ color: GOLD }}>
@@ -1515,7 +1515,7 @@ function GrahamTab({
         <>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="rounded-lg border-2 px-4 py-3" style={{ borderColor: GOLD }}>
-              <p className="text-[10px] uppercase tracking-wide text-slate-400">
+              <p className="text-xs text-slate-500">
                 {t("graham.value")}
               </p>
               <p className="text-xl font-bold" style={{ color: GOLD }}>
@@ -1523,13 +1523,13 @@ function GrahamTab({
               </p>
             </div>
             <div className="rounded-lg border border-slate-200 px-4 py-3">
-              <p className="text-[10px] uppercase tracking-wide text-slate-400">
+              <p className="text-xs text-slate-500">
                 {t("dcf.vsPrice")}
               </p>
               <p className={`text-xl font-semibold ${tone(vsPrice)}`}>{formatPct(vsPrice)}</p>
             </div>
             <div className="rounded-lg border border-slate-200 px-4 py-3">
-              <p className="text-[10px] uppercase tracking-wide text-slate-400">
+              <p className="text-xs text-slate-500">
                 {t("dcf.vsCost")}
               </p>
               <p className={`text-xl font-semibold ${tone(vsCost)}`}>{formatPct(vsCost)}</p>
@@ -1631,21 +1631,21 @@ function MonteCarloTab({
         <>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <div className="rounded-lg border border-slate-200 px-4 py-3">
-              <p className="text-[10px] uppercase tracking-wide text-slate-400">{t("mc.p10")}</p>
+              <p className="text-xs text-slate-500">{t("mc.p10")}</p>
               <p className="text-lg font-semibold text-rose-600">{fmt(result.p10)}</p>
             </div>
             <div className="rounded-lg border-2 px-4 py-3" style={{ borderColor: GOLD }}>
-              <p className="text-[10px] uppercase tracking-wide text-slate-400">{t("mc.p50")}</p>
+              <p className="text-xs text-slate-500">{t("mc.p50")}</p>
               <p className="text-lg font-bold" style={{ color: GOLD }}>
                 {fmt(result.p50)}
               </p>
             </div>
             <div className="rounded-lg border border-slate-200 px-4 py-3">
-              <p className="text-[10px] uppercase tracking-wide text-slate-400">{t("mc.p90")}</p>
+              <p className="text-xs text-slate-500">{t("mc.p90")}</p>
               <p className="text-lg font-semibold text-emerald-600">{fmt(result.p90)}</p>
             </div>
             <div className="rounded-lg border border-slate-200 px-4 py-3">
-              <p className="text-[10px] uppercase tracking-wide text-slate-400">{t("mc.mean")}</p>
+              <p className="text-xs text-slate-500">{t("mc.mean")}</p>
               <p className="text-lg font-semibold text-slate-700">{fmt(result.mean)}</p>
             </div>
           </div>
@@ -1990,19 +1990,19 @@ function SoTPTab({
       {config.holdings.length > 0 && (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           <div className="min-w-0 rounded-lg border border-slate-200 px-3 py-3">
-            <p className="text-[10px] uppercase tracking-wide text-slate-400">{t("sotp.gav")}</p>
+            <p className="text-xs text-slate-500">{t("sotp.gav")}</p>
             <p className="truncate text-base font-semibold tabular-nums text-slate-700" title={fmt(result.gav)}>{fmt(result.gav)}</p>
           </div>
           <div className="min-w-0 rounded-lg border border-slate-200 px-3 py-3">
-            <p className="text-[10px] uppercase tracking-wide text-slate-400">{t("sotp.nav")}</p>
+            <p className="text-xs text-slate-500">{t("sotp.nav")}</p>
             <p className="truncate text-base font-semibold tabular-nums text-slate-700" title={fmt(result.nav)}>{fmt(result.nav)}</p>
           </div>
           <div className="min-w-0 rounded-lg border border-slate-200 px-3 py-3">
-            <p className="text-[10px] uppercase tracking-wide text-slate-400">{t("sotp.navPerShare")}</p>
+            <p className="text-xs text-slate-500">{t("sotp.navPerShare")}</p>
             <p className="truncate text-base font-semibold tabular-nums text-slate-700" title={fmt(result.navPerShare)}>{fmt(result.navPerShare)}</p>
           </div>
           <div className="min-w-0 rounded-lg border-2 px-3 py-3" style={{ borderColor: GOLD }}>
-            <p className="truncate text-[10px] uppercase tracking-wide text-slate-400">
+            <p className="truncate text-xs text-slate-500">
               {config.targetDiscount > 0
                 ? t("sotp.targetPriceWithDiscount", { pct: formatPct(config.targetDiscount) })
                 : t("sotp.targetPrice")}
@@ -2024,7 +2024,7 @@ function SoTPTab({
               )}
           </div>
           <div className="min-w-0 rounded-lg border border-slate-200 px-3 py-3">
-            <p className="text-[10px] uppercase tracking-wide text-slate-400">{t("sotp.discount")}</p>
+            <p className="text-xs text-slate-500">{t("sotp.discount")}</p>
             <p
               className={`truncate text-base font-semibold tabular-nums ${
                 result.discountToNav == null

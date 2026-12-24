@@ -48,6 +48,10 @@
     background-color: #fffdf8;
     border-color: #ece0cb;
   }
+  /* Neon Auth's own buttons, in the shape of ours. */
+  .auth-ui [data-slot="button"] {
+    @apply rounded-full;
+  }
   .table-base {
     @apply w-full text-sm text-left;
   }

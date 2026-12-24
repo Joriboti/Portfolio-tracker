@@ -95,7 +95,7 @@ function Field({
 }) {
   return (
     <label className="flex-1 basis-32">
-      <span className="block text-[11px] uppercase tracking-wide text-slate-400">
+      <span className="block text-xs text-slate-500">
         {label}
       </span>
       <input

@@ -156,9 +156,9 @@ export function TrialDashboard() {
           </StatStrip>
 
           {/* Positions */}
-          <div className="overflow-x-auto rounded-xl border border-slate-200">
+          <div className="card overflow-x-auto">
             <table className="table-base min-w-[720px]">
-              <thead className="bg-slate-50">
+              <thead>
                 <tr>
                   <th>{t("dashboard.headers.ticker")}</th>
                   <th className="text-right">{t("dashboard.headers.shares")}</th>

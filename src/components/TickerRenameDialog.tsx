@@ -149,7 +149,7 @@ export function TickerRenameDialog({
         <p className="mt-1 text-sm text-slate-600">{t("dashboard.rename.lead")}</p>
 
         <div className="mt-4 flex items-center gap-2 text-sm">
-          <span className="text-[10px] uppercase tracking-wide text-slate-400">
+          <span className="text-xs text-slate-500">
             {t("dashboard.rename.current")}
           </span>
           <CompanyLogo ticker={ticker} size={20} />
@@ -157,7 +157,7 @@ export function TickerRenameDialog({
         </div>
 
         <div ref={boxRef} className="relative mt-4">
-          <label className="mb-1 block text-[10px] uppercase tracking-wide text-slate-400">
+          <label className="mb-1 block text-xs text-slate-500">
             {t("dashboard.rename.newTicker")}
           </label>
           <input

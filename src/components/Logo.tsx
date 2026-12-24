@@ -15,14 +15,18 @@ import { useTranslation } from "react-i18next";
 export function Logo({
   className = "h-8 w-8",
   spinning = false,
+  light = false,
   label = "TrimmTrack",
 }: {
   className?: string;
   spinning?: boolean;
+  /** Cream bezel and south needle, for dark surfaces. */
+  light?: boolean;
   /** Overridden by the loader, which is announcing a wait, not a brand. */
   label?: string;
 }) {
   const id = useId();
+  const ink = light ? "#f3ead9" : "#201915";
   return (
     <svg
       viewBox="0 0 32 32"
@@ -58,13 +62,13 @@ export function Logo({
       </defs>
 
       {/* Bezel + hairline dial ring. */}
-      <circle cx="16" cy="16" r="14" fill="none" stroke="#201915" strokeWidth="2.2" />
+      <circle cx="16" cy="16" r="14" fill="none" stroke={ink} strokeWidth="2.2" />
       <circle
         cx="16"
         cy="16"
         r="11.4"
         fill="none"
-        stroke="#201915"
+        stroke={ink}
         strokeWidth="0.7"
         opacity="0.32"
       />
@@ -78,11 +82,11 @@ export function Logo({
 
         {/* North needle (orange) over south needle (ink). */}
         <path d="M16 4.6 L18.4 16 L13.6 16 Z" fill={`url(#${id}-needle)`} />
-        <path d="M16 27.4 L18.4 16 L13.6 16 Z" fill="#201915" />
+        <path d="M16 27.4 L18.4 16 L13.6 16 Z" fill={ink} />
       </g>
 
       {/* Pivot — outside the turning group; it is the point turned about. */}
-      <circle cx="16" cy="16" r="2" fill="#201915" />
+      <circle cx="16" cy="16" r="2" fill={ink} />
       <circle cx="16" cy="16" r="1.05" fill={`url(#${id}-needle)`} />
       <circle cx="15.6" cy="15.6" r="0.35" fill="#fff" opacity="0.85" />
     </svg>

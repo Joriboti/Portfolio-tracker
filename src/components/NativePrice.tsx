@@ -49,7 +49,7 @@ export function NativeAwarePrice({
         title={t("dashboard.noFx", { currency: row.native.currency })}
       >
         <span>{formatNative(row.native.price, row.native.currency, locale)}</span>
-        <span className="rounded-full border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-amber-800">
+        <span className="rounded-full border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-800">
           {t("dashboard.noFxBadge")}
         </span>
       </span>

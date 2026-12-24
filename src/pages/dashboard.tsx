@@ -513,7 +513,7 @@ function DashboardInner() {
                 })
               : t("dashboard.neverUpdated")}
             {refresh.stale && (
-              <span className="ml-1.5 rounded-full border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-amber-800">
+              <span className="ml-1.5 rounded-full border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-800">
                 {t("dashboard.stale")}
               </span>
             )}
@@ -912,7 +912,7 @@ function PriceUnavailable({ reason }: { reason: PriceUnavailableReason | null })
   const { t } = useTranslation();
   return (
     <span
-      className="inline-flex whitespace-nowrap rounded-full border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-amber-800"
+      className="inline-flex whitespace-nowrap rounded-full border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-800"
       title={
         reason
           ? t("dashboard.priceUnavailableUnresolved")
@@ -1305,7 +1305,7 @@ function FundamentalsDetail({
       <div className="grid grid-cols-2 gap-x-6 gap-y-2 sm:grid-cols-3 lg:grid-cols-5">
         {metrics.map((m) => (
           <div key={m.label}>
-            <p className="text-[10px] uppercase tracking-wide text-slate-400">
+            <p className="text-xs text-slate-500">
               {m.label}
             </p>
             <p className="text-sm font-medium text-slate-800">{m.value}</p>
@@ -1344,7 +1344,7 @@ function YearSelector({
           onClick={() => onSelect(null)}
           className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
             selectedYear === null
-              ? "bg-brand-600 text-white"
+              ? "bg-slate-900 text-[#f7f1e7]"
               : "bg-slate-100 text-slate-600 hover:bg-slate-200"
           }`}
         >
@@ -1356,7 +1356,7 @@ function YearSelector({
             onClick={() => onSelect(y.year === selectedYear ? null : y.year)}
             className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
               selectedYear === y.year
-                ? "bg-brand-600 text-white"
+                ? "bg-slate-900 text-[#f7f1e7]"
                 : "bg-slate-100 text-slate-600 hover:bg-slate-200"
             }`}
           >
