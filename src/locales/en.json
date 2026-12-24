@@ -20,7 +20,9 @@
     "portfolioTracker": "Portfolio tracker",
     "menu": "Menu",
     "close": "Close",
+    "language": "Language",
     "groups": {
+      "stocks": "Stocks",
       "models": "Valuation models",
       "portfolio": "Portfolio",
       "taxes": "Taxes",

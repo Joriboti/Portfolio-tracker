@@ -9,6 +9,7 @@ import { convert, formatMoney, formatPct, type Currency } from "@/lib/currency";
 import { useDisplayCurrency } from "@/lib/preferences";
 import { getSotpQuotes, getLiveCompany, type SotpLiveQuote, type LiveCompany } from "@/lib/api";
 import { ScenarioValuation } from "@/components/ScenarioValuation";
+import { Stat, StatStrip } from "@/components/StatStrip";
 import { CompanyLogo } from "@/components/CompanyLogo";
 import {
   getTrialTxns,
@@ -104,7 +105,7 @@ export function TrialDashboard() {
   const fmt = (v: number | null) => formatMoney(v, currency);
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8 space-y-6">
+    <div className="mx-auto max-w-6xl px-4 py-8 space-y-6">
       {/* Trial banner */}
       <div className="flex flex-wrap items-center gap-3 rounded-xl border border-brand-200 bg-brand-50/70 px-4 py-3">
         <span className="text-sm text-slate-700">{t("trial.banner")}</span>
@@ -145,15 +146,14 @@ export function TrialDashboard() {
       ) : (
         <>
           {/* Summary */}
-          <div className="grid grid-cols-3 gap-3">
-            <Stat label={t("dashboard.totalValue")} value={fmt(totalMv)} />
+          <StatStrip label={t("dashboard.totalValue")} value={fmt(totalMv)}>
             <Stat label={t("dashboard.totalCost")} value={fmt(totalCost)} />
             <Stat
               label={t("dashboard.totalPL")}
               value={fmt(totalPl)}
               tone={totalPl >= 0 ? "pos" : "neg"}
             />
-          </div>
+          </StatStrip>
 
           {/* Positions */}
           <div className="overflow-x-auto rounded-xl border border-slate-200">
@@ -235,21 +235,6 @@ export function TrialDashboard() {
           </div>
         </>
       )}
-    </div>
-  );
-}
-
-function Stat({ label, value, tone }: { label: string; value: string; tone?: "pos" | "neg" }) {
-  return (
-    <div className="rounded-xl border border-slate-200 px-4 py-3">
-      <p className="text-[10px] uppercase tracking-wide text-slate-400">{label}</p>
-      <p
-        className={`text-lg font-semibold ${
-          tone === "pos" ? "text-emerald-600" : tone === "neg" ? "text-rose-600" : "text-slate-800"
-        }`}
-      >
-        {value}
-      </p>
     </div>
   );
 }

@@ -107,7 +107,7 @@ export function PerformanceCard({
       <div className="rounded-lg bg-slate-50 p-4">
         <div className="flex flex-wrap items-end gap-x-8 gap-y-3">
           <div>
-            <p className="text-xs uppercase tracking-wide text-slate-500">
+            <p className="text-xs text-slate-500">
               {t("performance.totalGain")}
             </p>
             <p className={`mt-1 text-3xl font-semibold ${toneClass(since.totalGain)}`}>
@@ -116,7 +116,7 @@ export function PerformanceCard({
           </div>
           {since.returnPct != null && (
             <div>
-              <p className="text-xs uppercase tracking-wide text-slate-500">
+              <p className="text-xs text-slate-500">
                 {t("performance.totalReturn")}
               </p>
               <p className={`mt-1 text-2xl font-semibold ${toneClass(since.returnPct)}`}>
@@ -126,7 +126,7 @@ export function PerformanceCard({
           )}
           {since.irr != null && (
             <div title={t("performance.irrHint")}>
-              <p className="text-xs uppercase tracking-wide text-slate-500">
+              <p className="text-xs text-slate-500">
                 {t("performance.irr")}
                 <span className="ml-1 text-slate-400 cursor-help">ⓘ</span>
               </p>

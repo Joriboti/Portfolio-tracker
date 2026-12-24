@@ -85,10 +85,14 @@ function Stat({ label, value, accent }: { label: string; value: string; accent?:
 }
 
 function Shell({ children }: { children: React.ReactNode }) {
+  const { t } = useTranslation();
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
       <div className="mb-4 flex justify-end">
-        <CurrencySwitcher withLabel />
+        <div className="flex items-center gap-2.5">
+          <span className="text-xs text-slate-500">{t("currencySwitcher.label")}</span>
+          <CurrencySwitcher />
+        </div>
       </div>
       {children}
     </div>
