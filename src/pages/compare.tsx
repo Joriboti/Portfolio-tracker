@@ -637,7 +637,7 @@ function MetricsTable({
               <tr>
                 <td
                   colSpan={3}
-                  className="pt-3 text-[11px] font-semibold uppercase tracking-wide text-slate-400"
+                  className="!pt-5 !text-sm !font-semibold !text-slate-900"
                 >
                   {t(groupKey)}
                 </td>

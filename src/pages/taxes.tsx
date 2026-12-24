@@ -209,10 +209,7 @@ export function TaxesPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-12">
       <header className="max-w-2xl">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-600">
-          {t("nav.taxes")}
-        </p>
-        <h1 className="mt-2 font-display text-4xl text-slate-900">{t("taxes.h1")}</h1>
+        <h1 className="font-display text-4xl font-semibold text-slate-900">{t("taxes.h1")}</h1>
         <p className="mt-3 leading-relaxed text-slate-600">{t("taxes.lead")}</p>
       </header>
 
@@ -283,7 +280,7 @@ export function TaxesPage() {
                       {t(`taxes.country.${c.code}`)}
                     </span>
                     {!c.available && (
-                      <span className="ml-3 text-xs uppercase tracking-wide text-slate-400">
+                      <span className="ml-3 text-xs text-slate-400">
                         {t("taxes.country.soon")}
                       </span>
                     )}
@@ -447,7 +444,7 @@ export function TaxesPage() {
             </h2>
             <p className="mt-2 text-sm text-slate-600">{t("taxes.review.hint")}</p>
 
-            <h3 className="mt-8 text-xs font-semibold uppercase tracking-[0.15em] text-slate-400">
+            <h3 className="mt-8 text-sm font-semibold text-slate-400">
               {t("taxes.review.salesTitle", { count: yearSales.length })}
             </h3>
             {yearSales.length === 0 ? (
@@ -612,7 +609,7 @@ export function TaxesPage() {
 
             <div className="mt-8 grid gap-10 sm:grid-cols-2">
               <div>
-                <h3 className="text-xs font-semibold uppercase tracking-[0.15em] text-slate-400">
+                <h3 className="text-sm font-semibold text-slate-400">
                   {t("taxes.report.gp.title")}
                 </h3>
                 <dl className="mt-3 space-y-2 text-sm">
@@ -622,7 +619,7 @@ export function TaxesPage() {
                 </dl>
               </div>
               <div>
-                <h3 className="text-xs font-semibold uppercase tracking-[0.15em] text-slate-400">
+                <h3 className="text-sm font-semibold text-slate-400">
                   {t("taxes.report.rcm.title")}
                 </h3>
                 <dl className="mt-3 space-y-2 text-sm">
@@ -637,7 +634,7 @@ export function TaxesPage() {
               report.crossCompensationUsed > 0 ||
               report.lossesCarriedForward > 0) && (
               <div className="mt-8">
-                <h3 className="text-xs font-semibold uppercase tracking-[0.15em] text-slate-400">
+                <h3 className="text-sm font-semibold text-slate-400">
                   {t("taxes.report.comp.title")}
                 </h3>
                 <dl className="mt-3 space-y-2 text-sm">
@@ -667,7 +664,7 @@ export function TaxesPage() {
             )}
 
             <div className="mt-8">
-              <h3 className="text-xs font-semibold uppercase tracking-[0.15em] text-slate-400">
+              <h3 className="text-sm font-semibold text-slate-400">
                 {t("taxes.report.quota.title")}
               </h3>
               <dl className="mt-3 space-y-2 text-sm">
@@ -718,7 +715,7 @@ export function TaxesPage() {
 
             {report.warnings.length > 0 && (
               <div className="mt-8 border-l-2 border-amber-400 pl-4">
-                <h3 className="text-xs font-semibold uppercase tracking-[0.15em] text-amber-700">
+                <h3 className="text-sm font-semibold text-amber-700">
                   {t("taxes.report.warningsTitle")}
                 </h3>
                 <ul className="mt-3 space-y-3 text-sm text-slate-700">

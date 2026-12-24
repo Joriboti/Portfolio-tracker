@@ -34,7 +34,7 @@ export function HomePage() {
       <div className="relative mx-auto max-w-6xl px-4 pt-16 pb-16">
         <div className="mx-auto max-w-3xl text-center">
           <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium text-brand-300 backdrop-blur">
-            <Logo className="h-4 w-4" />
+            <Logo className="h-4 w-4" light />
             {t("app.tagline")}
           </span>
 
@@ -113,7 +113,7 @@ function DashboardPreview() {
   return (
     <div
       aria-hidden
-      className="pointer-events-none mx-auto max-w-4xl select-none rounded-2xl border border-slate-200 bg-white p-4 shadow-card sm:p-6"
+      className="pointer-events-none mx-auto max-w-4xl select-none rounded-2xl bg-[#fffdf8] p-4 sm:p-6"
     >
       <div className="mb-4 flex items-center justify-between">
         <span className="text-sm font-semibold text-slate-900">
@@ -124,15 +124,22 @@ function DashboardPreview() {
         </span>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <PreviewStat label={t("home.preview.totalValue")} value="24.860 €" />
-        <PreviewStat label={t("home.preview.cost")} value="18.400 €" />
-        <PreviewStat label={t("home.preview.unrealized")} value="+6.460 €" tone="pos" />
-        <PreviewStat label={t("home.preview.irr")} value="+14,2 %" tone="pos" />
+      <div className="flex flex-col gap-4 border-y border-[#e0d2b8] py-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="text-xs text-slate-500">{t("home.preview.totalValue")}</p>
+          <p className="mt-0.5 font-display text-3xl font-bold tabular-nums tracking-tight text-slate-900 sm:text-4xl">
+            24.860 €
+          </p>
+        </div>
+        <div className="flex gap-6 sm:gap-8">
+          <PreviewStat label={t("home.preview.cost")} value="18.400 €" />
+          <PreviewStat label={t("home.preview.unrealized")} value="+6.460 €" tone="pos" />
+          <PreviewStat label={t("home.preview.irr")} value="+14,2 %" tone="pos" />
+        </div>
       </div>
 
-      <div className="mt-4 overflow-hidden rounded-lg border border-slate-100">
-        <div className="grid grid-cols-[1.4fr_1fr_1fr_0.8fr] bg-slate-50 px-3 py-2 text-[10px] uppercase tracking-wide text-slate-400">
+      <div className="mt-2">
+        <div className="grid grid-cols-[1.4fr_1fr_1fr_0.8fr] px-1 py-2 text-xs text-slate-500">
           <span>{t("home.preview.ticker")}</span>
           <span className="text-right">{t("home.preview.value")}</span>
           <span className="text-right">{t("home.preview.weight")}</span>
@@ -157,8 +164,8 @@ function PreviewStat({
   tone?: "pos" | "neg";
 }) {
   return (
-    <div className="rounded-lg border border-slate-100 bg-slate-50/50 px-3 py-2">
-      <p className="text-[10px] uppercase tracking-wide text-slate-400">
+    <div>
+      <p className="text-xs text-slate-500">
         {label}
       </p>
       <p
@@ -192,7 +199,7 @@ function PreviewRow({
   tone: "pos" | "neg";
 }) {
   return (
-    <div className="grid grid-cols-[1.4fr_1fr_1fr_0.8fr] items-center border-t border-slate-100 px-3 py-2 text-xs text-slate-700">
+    <div className="grid grid-cols-[1.4fr_1fr_1fr_0.8fr] items-center border-t border-[#f4ebda] px-1 py-2.5 text-xs text-slate-700">
       <span className="flex items-center gap-2 font-medium">
         <span
           className="inline-flex h-5 w-5 items-center justify-center rounded-full text-[9px] font-bold text-white"
@@ -256,8 +263,8 @@ function RecentResearch() {
           <Link
             key={a.slug}
             to={withLocale(`/research/${a.slug}`, written)}
-            className="group flex flex-col rounded-2xl p-5 shadow-lg transition-transform duration-200 hover:-translate-y-1"
-            style={{ background: "linear-gradient(180deg, #f8f2e6 0%, #e8dcc6 100%)" }}
+            className="group flex flex-col rounded-2xl p-5 transition-transform duration-200 hover:-translate-y-1"
+            style={{ background: "#f3ead9" }}
           >
             <TickerBadge ticker={a.ticker} />
             <h3 className="mt-2 font-display font-semibold text-[#26211d] group-hover:text-brand-700">
@@ -269,7 +276,7 @@ function RecentResearch() {
             {/* The card is translated; the article itself is not. Say so
                 rather than letting the click be a surprise. */}
             {written !== locale && (
-              <p className="mt-2 text-[11px] font-medium uppercase tracking-wide text-[#8a7f6d]">
+              <p className="mt-2 text-xs text-[#6b6152]">
                 {t("research.availableIn", { lang: t(`research.langNames.${written}`) })}
               </p>
             )}
@@ -308,7 +315,7 @@ function ToolsShowcase() {
   return (
     <section
       className="mt-24 rounded-3xl px-5 py-10 ring-1 ring-white/10 sm:px-8"
-      style={{ background: `linear-gradient(180deg, ${CHARCOAL} 0%, ${CHARCOAL_DEEP} 100%)` }}
+      style={{ background: CHARCOAL_DEEP }}
     >
       <h2 className="text-center font-display text-3xl font-semibold text-[#f3ead9]">
         {t("home.tools.title")}
@@ -319,13 +326,13 @@ function ToolsShowcase() {
 
       {/* first/last auto-margins center the row when it fits and keep the
           start reachable when it overflows (justify-center would clip it) */}
-      <div className="mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>*:first-child]:ml-auto [&>*:last-child]:mr-auto">
+      <div className="mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>*:first-child]:ml-auto [&>*:last-child]:mr-auto lg:grid lg:grid-cols-6 lg:gap-3 lg:overflow-visible lg:[&>*]:mx-0">
         {TOOLS.map((tool) => (
           <LocaleLink
             key={tool.key}
             to={tool.to}
-            className="group flex w-48 shrink-0 snap-start flex-col items-center rounded-2xl px-4 pb-6 pt-8 text-center shadow-lg transition-transform duration-200 hover:-translate-y-1.5"
-            style={{ background: "linear-gradient(180deg, #f8f2e6 0%, #e8dcc6 100%)" }}
+            className="group flex w-48 shrink-0 snap-start flex-col items-center rounded-2xl px-4 lg:w-auto lg:px-3 pb-6 pt-8 text-center transition-transform duration-200 hover:-translate-y-1.5"
+            style={{ background: "#f3ead9" }}
           >
             <HexBadge>{tool.icon}</HexBadge>
             <h3 className="mt-5 font-display text-lg font-semibold" style={{ color: CHARCOAL }}>

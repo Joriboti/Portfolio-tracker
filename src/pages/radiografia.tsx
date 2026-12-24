@@ -53,7 +53,7 @@ export function RadiografiaPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 space-y-8">
       <header>
-        <p className="text-xs font-semibold uppercase tracking-wider text-brand-600">{t("xray.eyebrow")}</p>
+        <p className="text-sm font-semibold text-brand-600">{t("xray.eyebrow")}</p>
         <h1 className="mt-2 text-3xl font-semibold text-slate-900 sm:text-4xl">{t("xray.h1")}</h1>
         <p className="mt-3 text-slate-600">{t("xray.lead")}</p>
       </header>
@@ -89,7 +89,7 @@ export function RadiografiaPage() {
         </dl>
       </section>
 
-      <section className="rounded-2xl bg-gradient-to-br from-brand-50 to-brand-100/60 p-6 ring-1 ring-brand-200">
+      <section className="rounded-2xl bg-brand-50 p-6 ring-1 ring-brand-200">
         <h2 className="text-lg font-semibold text-slate-900">{t("xray.ctaTitle")}</h2>
         <p className="mt-1 text-sm text-slate-600">{t("xray.ctaBody")}</p>
         <div className="mt-4 flex flex-wrap gap-3">

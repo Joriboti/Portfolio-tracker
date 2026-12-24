@@ -393,7 +393,7 @@ export function PortfolioVerifier({
 
           {issued.length > 0 && (
             <div className="mt-6 border-t border-slate-200 pt-4">
-              <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <h3 className="text-sm font-semibold text-slate-500">
                 {t("verify.issuedTitle")}
               </h3>
               <div className="mt-2">
@@ -440,8 +440,8 @@ function SourceBtn({
   return (
     <button
       onClick={onClick}
-      className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
-        active ? "bg-brand-600 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+      className={`rounded-full px-3 py-1.5 text-sm font-medium transition-colors ${
+        active ? "bg-slate-900 text-[#f7f1e7]" : "bg-slate-100 text-slate-600 hover:bg-slate-200"
       }`}
     >
       {children}

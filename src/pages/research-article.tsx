@@ -189,7 +189,7 @@ export function ResearchArticlePage() {
               <div className="text-4xl font-extrabold tracking-tight text-brand-600 sm:text-5xl">
                 {article.ticker || "TrimmTrack"}
               </div>
-              <div className="mt-1 text-[11px] font-medium uppercase tracking-widest text-slate-400">
+              <div className="mt-1 text-[11px] font-medium text-slate-400">
                 TrimmTrack Research
               </div>
             </div>

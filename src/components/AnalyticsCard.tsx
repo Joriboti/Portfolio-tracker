@@ -60,7 +60,7 @@ function Metric({
         : "text-slate-900";
   return (
     <div className="bg-slate-50 rounded-lg p-3">
-      <div className="text-xs text-slate-500 uppercase tracking-wide">
+      <div className="text-xs text-slate-500">
         <Tooltip text={tooltip}>{label}</Tooltip>
       </div>
       <div className={`mt-1 text-xl font-semibold ${color}`}>{value}</div>

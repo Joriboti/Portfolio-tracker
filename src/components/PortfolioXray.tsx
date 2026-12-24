@@ -479,7 +479,7 @@ export function PortfolioXray() {
       ) : (
         <div>
           <div className="space-y-2">
-            <div className="hidden gap-2 px-1 text-[11px] uppercase tracking-wide text-slate-400 sm:grid sm:grid-cols-[1fr_90px_110px_32px]">
+            <div className="hidden gap-2 px-1 text-xs text-slate-500 sm:grid sm:grid-cols-[1fr_90px_110px_32px]">
               <span>{t("xray.manualTicker")}</span>
               <span className="text-right">{t("xray.manualShares")}</span>
               <span className="text-right">{t("xray.manualAvg")}</span>
@@ -638,8 +638,8 @@ function TabBtn({ active, onClick, children }: { active: boolean; onClick: () =>
   return (
     <button
       onClick={onClick}
-      className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
-        active ? "bg-brand-600 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+      className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${
+        active ? "bg-slate-900 text-[#f7f1e7]" : "bg-slate-100 text-slate-600 hover:bg-slate-200"
       }`}
     >
       {children}
@@ -814,7 +814,7 @@ function XrayResult({
       </Section>
 
       {/* Convert CTA */}
-      <div className="rounded-2xl bg-gradient-to-br from-brand-50 to-brand-100/60 p-6 ring-1 ring-brand-200">
+      <div className="rounded-2xl bg-brand-50 p-6 ring-1 ring-brand-200">
         <h3 className="text-lg font-semibold text-slate-900">{t("xray.convertTitle")}</h3>
         <p className="mt-1 text-sm text-slate-600">{t("xray.convertBody")}</p>
         <div className="mt-4 flex flex-wrap gap-3">
@@ -837,7 +837,7 @@ const SECTOR_PALETTE = ["#e0762a", "#3b6ea5", "#2fa37a", "#6b5bd0", "#d0a03a", "
 function Tile({ label, value, tone }: { label: string; value: string; tone?: "pos" | "neg" }) {
   return (
     <div className="rounded-xl border border-slate-200 px-4 py-3">
-      <p className="text-[10px] uppercase tracking-wide text-slate-400">{label}</p>
+      <p className="text-xs text-slate-500">{label}</p>
       <p
         className={`mt-1 text-lg font-semibold tabular-nums ${
           tone === "pos" ? "text-emerald-600" : tone === "neg" ? "text-rose-600" : "text-slate-800"
@@ -852,7 +852,7 @@ function Tile({ label, value, tone }: { label: string; value: string; tone?: "po
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="rounded-xl border border-slate-200 p-5">
-      <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500">{title}</h3>
+      <h3 className="mb-3 text-sm font-semibold text-slate-500">{title}</h3>
       {children}
     </div>
   );

@@ -159,7 +159,7 @@ export function AddHoldingForm({
       <div className="mt-4 flex flex-wrap items-end gap-3">
         {/* Ticker search */}
         <div ref={boxRef} className="relative">
-          <label className="mb-1 block text-[10px] uppercase tracking-wide text-slate-400">
+          <label className="mb-1 block text-xs text-slate-500">
             {t("addHolding.ticker")}
           </label>
           <div className="flex items-center gap-2">
@@ -201,7 +201,7 @@ export function AddHoldingForm({
 
         {/* Shares */}
         <label className="flex flex-col gap-1">
-          <span className="text-[10px] uppercase tracking-wide text-slate-400">
+          <span className="text-xs text-slate-500">
             {t("addHolding.shares")}
           </span>
           <input
@@ -216,7 +216,7 @@ export function AddHoldingForm({
 
         {/* Avg price (EUR, matching the EUR book) */}
         <label className="flex flex-col gap-1">
-          <span className="text-[10px] uppercase tracking-wide text-slate-400">
+          <span className="text-xs text-slate-500">
             {t("addHolding.avgPrice")}
           </span>
           <input
@@ -231,7 +231,7 @@ export function AddHoldingForm({
 
         {/* Buy date */}
         <label className="flex flex-col gap-1">
-          <span className="text-[10px] uppercase tracking-wide text-slate-400">
+          <span className="text-xs text-slate-500">
             {t("addHolding.buyDate")}
           </span>
           <input

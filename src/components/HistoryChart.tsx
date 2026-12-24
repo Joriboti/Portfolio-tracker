@@ -244,15 +244,15 @@ export function HistoryChart({
         <div className="flex items-center gap-3 flex-wrap">
           <h2 className="text-lg font-medium text-slate-900">{t("history.title")}</h2>
           {state.kind === "ready" && (
-            <div className="flex rounded-lg border border-slate-200 overflow-hidden text-xs">
+            <div className="flex rounded-full bg-[#efe5d3] p-0.5 text-xs">
               {(["value", "pnl"] as const).map((m) => (
                 <button
                   key={m}
                   onClick={() => setMode(m)}
-                  className={`px-2.5 py-1 ${
+                  className={`rounded-full px-2.5 py-1 font-medium ${
                     mode === m
-                      ? "bg-brand-600 text-white"
-                      : "bg-white text-slate-600 hover:bg-slate-50"
+                      ? "bg-slate-900 text-[#f7f1e7]"
+                      : "text-slate-600 hover:text-slate-900"
                   }`}
                 >
                   {t(m === "value" ? "history.modeValue" : "history.modePnl")}

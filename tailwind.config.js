@@ -1,6 +1,11 @@
 /** @type {import('tailwindcss').Config} */
 export default {
-  content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
+  content: [
+    "./index.html",
+    "./src/**/*.{js,ts,jsx,tsx}",
+    // The class list Neon Auth's sign-in and account forms are written with.
+    "./node_modules/@neondatabase/neon-js/dist/ui/.safelist.html",
+  ],
   theme: {
     extend: {
       fontFamily: {
@@ -23,6 +28,19 @@ export default {
           "0 1px 2px rgba(122,86,32,0.06), 0 26px 50px -24px rgba(209,85,15,0.28)",
       },
       colors: {
+        // The names Neon Auth's forms use for their colours, in our palette.
+        background: "#fffdf8",
+        foreground: "#221d15",
+        card: { DEFAULT: "#fffdf8", foreground: "#221d15" },
+        popover: { DEFAULT: "#fffdf8", foreground: "#221d15" },
+        primary: { DEFAULT: "#d1550f", foreground: "#ffffff" },
+        secondary: { DEFAULT: "#efe5d3", foreground: "#221d15" },
+        muted: { DEFAULT: "#efe9df", foreground: "#655c4e" },
+        accent: { DEFAULT: "#efe5d3", foreground: "#221d15" },
+        destructive: { DEFAULT: "#be123c", foreground: "#ffffff" },
+        border: "#ece0cb",
+        input: "#e0d2b8",
+        ring: "#e76b1c",
         // Warm neutral — overrides Tailwind's cool blue-gray `slate` app-wide so
         // every hardcoded bg-slate-*/text-slate-*/border-slate-* across the 30+
         // internal components picks up the warm, branded ground in one place

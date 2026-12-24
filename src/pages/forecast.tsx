@@ -159,15 +159,15 @@ export function ForecastPage() {
       {/* Inputs */}
       <section className="card space-y-4">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[10px] uppercase tracking-wide text-slate-400">{t("forecast.currency")}</span>
-          <div className="inline-flex rounded-full border border-slate-200 p-0.5" role="group" aria-label={t("forecast.currency")}>
+          <span className="text-xs text-slate-500">{t("forecast.currency")}</span>
+          <div className="inline-flex rounded-full bg-[#efe5d3] p-0.5" role="group" aria-label={t("forecast.currency")}>
             {SIM_CURRENCIES.map((c) => (
               <button
                 key={c}
                 type="button"
                 aria-pressed={currency === c}
                 className={`rounded-full px-3 py-1 text-xs font-medium ${
-                  currency === c ? "bg-brand-600 text-white" : "text-slate-600 hover:bg-slate-50"
+                  currency === c ? "bg-slate-900 text-[#f7f1e7]" : "text-slate-600 hover:text-slate-900"
                 }`}
                 onClick={() => setCurrency(c)}
               >
@@ -191,7 +191,7 @@ export function ForecastPage() {
           <Field label={t("forecast.years")} value={years} step={1} min={1} max={60} onChange={setYears} />
           <Field label={t("forecast.contribution", { currency })} value={amount} step={50} min={0} onChange={setAmount} />
           <label className="flex flex-col gap-1">
-            <span className="text-[10px] uppercase tracking-wide text-slate-400">{t("forecast.frequency")}</span>
+            <span className="text-xs text-slate-500">{t("forecast.frequency")}</span>
             <select
               className="w-32 rounded-md border border-slate-200 px-2 py-1.5 text-sm"
               value={frequency}
@@ -315,7 +315,7 @@ function Field({
 }) {
   return (
     <label className="flex flex-col gap-1">
-      <span className="text-[10px] uppercase tracking-wide text-slate-400">{label}</span>
+      <span className="text-xs text-slate-500">{label}</span>
       <span className="inline-flex items-center gap-1">
         <input
           type="number"
@@ -351,7 +351,7 @@ function Stat({
 }) {
   return (
     <div className={`rounded-xl border px-4 py-3 ${accent ? "border-brand-300" : "border-slate-200"}`}>
-      <p className="text-[10px] uppercase tracking-wide text-slate-400">{label}</p>
+      <p className="text-xs text-slate-500">{label}</p>
       <p
         className={`text-base font-semibold tabular-nums ${
           tone === "pos" ? "text-emerald-600" : tone === "neg" ? "text-rose-600" : accent ? "text-brand-700" : "text-slate-800"

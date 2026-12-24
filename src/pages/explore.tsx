@@ -307,7 +307,7 @@ function ExploreInner({ routeTicker }: { routeTicker: string | null }) {
               </p>
             </div>
             <div className="ml-auto text-right">
-              <p className="text-[10px] uppercase tracking-wide text-slate-400">
+              <p className="text-xs text-slate-500">
                 {t("explore.price")}
               </p>
               <p className="text-lg font-semibold text-slate-900">

@@ -24,18 +24,18 @@ function AccountInner() {
           {t("account.preferences")}
         </h2>
         <div className="grid gap-4 sm:grid-cols-2">
-          <label className="flex flex-col gap-1">
+          <div className="flex flex-col items-start gap-1">
             <span className="text-sm text-slate-600">
               {t("account.language")}
             </span>
             <LanguageSwitcher />
-          </label>
+          </div>
           <label className="flex flex-col gap-1">
             <span className="text-sm text-slate-600">
               {t("account.displayCurrency")}
             </span>
             <select
-              className="rounded-md border border-slate-200 px-3 py-2 text-sm"
+              className="rounded-md border border-slate-200 bg-white px-3 py-2 text-sm"
               value={currency}
               onChange={(e) =>
                 setCurrency(
@@ -53,7 +53,7 @@ function AccountInner() {
         </div>
       </section>
 
-      <section className="card">
+      <section>
         <AuthShell>
           {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
           <AccountView path={path as any} />

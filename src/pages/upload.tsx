@@ -207,7 +207,7 @@ function UploadInner() {
         )}
       </section>
 
-      <div className="flex items-center gap-3 text-xs uppercase tracking-wide text-slate-400">
+      <div className="flex items-center gap-3 text-xs text-slate-400">
         <span className="h-px flex-1 bg-slate-200" />
         {t("upload.orExcel")}
         <span className="h-px flex-1 bg-slate-200" />

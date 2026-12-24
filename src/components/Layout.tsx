@@ -145,7 +145,7 @@ export function Layout() {
             </svg>
           </button>
           <LocaleLink to="/" className="flex items-center gap-2.5 transition-opacity hover:opacity-80">
-            <Logo className="h-8 w-8" />
+            <Logo className="h-8 w-8" light={dark} />
             <Wordmark className="text-lg" light={dark} />
           </LocaleLink>
           <nav aria-label={t("nav.menu")} className="ml-5 hidden h-full items-stretch lg:flex xl:ml-8">
@@ -215,7 +215,7 @@ export function Layout() {
           }`}
         >
           <span className="flex items-center gap-1.5">
-            <Logo className="h-4 w-4" />© {new Date().getFullYear()} TrimmTrack
+            <Logo className="h-4 w-4" light={dark} />© {new Date().getFullYear()} TrimmTrack
           </span>
           <span className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <LocaleLink
