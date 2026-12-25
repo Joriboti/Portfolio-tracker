@@ -6,7 +6,7 @@
 // so nothing here has to be guessed: the real number of companies is always at
 // least the one reported.
 
-import { herfindahl, type Slice } from "./xray-core";
+import { herfindahl, type Slice } from "./xray-core.js";
 
 export type FundHolding = { symbol: string; name: string; weight: number };
 export type FundData = {

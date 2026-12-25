@@ -10,7 +10,8 @@ import {
   type Interest,
   type Position,
 } from "@/lib/excel-parser";
-import { getLiveCompany, getPortfolio, getSotpQuotes, splitAdjusted, type LiveFund } from "@/lib/api";
+import { getPortfolio, getSotpQuotes, splitAdjusted } from "@/lib/api";
+import { lookUpCompanies } from "@/lib/company-lookup";
 import { SplitNotices } from "@/components/SplitNotices";
 import type { SplitNotice } from "@/lib/splits";
 import { formatMoney, formatPct } from "@/lib/currency";
@@ -26,10 +27,8 @@ import {
   type XrayReport,
   type XrayHoldingInput,
   type Region,
-  type FundData,
 } from "@/lib/xray";
-import { canOpen } from "@/lib/lookthrough";
-import { countriesForFund, regionsFromCountries } from "@/lib/etf-index";
+import { withCountries } from "@/lib/etf-index";
 import { localeUrl } from "@/lib/locale";
 import { useLocale } from "@/components/LocaleLink";
 
@@ -37,7 +36,6 @@ import { useLocale } from "@/components/LocaleLink";
 // cost-sorted, so the largest holdings (the ones that actually move the grade)
 // are always covered; a very long tail is truncated to keep the run snappy.
 const MAX_LOOKUPS = 40;
-const CONCURRENCY = 5;
 
 // Ceiling for the dashboard-portfolio fetch. It normally answers in ~3s; past
 // this the panel stops spinning and offers a retry instead of hanging.
@@ -71,40 +69,12 @@ const REGION_COLORS: Record<Region | "Unknown", string> = {
   Other: "#8a7f6d",
 };
 
-// Yahoo's view of a fund plus the country split we keep ourselves.
-function withCountries(ticker: string, live: LiveFund): FundData {
-  const c = canOpen({ ...live, regions: null }) ? countriesForFund(ticker, live.name) : null;
-  if (!c) return { ...live, regions: null };
-  return {
-    ...live,
-    regions: regionsFromCountries(c.countries),
-    countries: c.countries,
-    countrySource: { fundName: c.fundName, asOf: c.asOf, exact: c.exact },
-  };
-}
-
 function gradeColor(grade: string): string {
   if (grade.startsWith("A")) return "#2fa37a";
   if (grade.startsWith("B")) return "#6fae3a";
   if (grade.startsWith("C")) return "#d69a2a";
   if (grade.startsWith("D")) return "#d9722a";
   return "#d1442a";
-}
-
-// Run an async mapper over `items` with a fixed concurrency ceiling, preserving
-// input order. Keeps the Yahoo fan-out bounded (no 40 simultaneous requests).
-async function mapLimit<T, R>(items: T[], limit: number, fn: (t: T) => Promise<R>): Promise<R[]> {
-  const out = new Array<R>(items.length);
-  let next = 0;
-  const workers = Array.from({ length: Math.min(limit, items.length) }, async () => {
-    for (;;) {
-      const idx = next++;
-      if (idx >= items.length) break;
-      out[idx] = await fn(items[idx]);
-    }
-  });
-  await Promise.all(workers);
-  return out;
 }
 
 // Convert an amount in `ccy` to EUR using {currency: priceInUSD} rates (the
@@ -328,11 +298,10 @@ export function PortfolioXray() {
 
     try {
       // 1) Fetch live company data (price, currency, sector, P/E) per holding.
-      const companies = await mapLimit(positions, CONCURRENCY, async (p) => {
-        const c = await getLiveCompany(p.ticker).catch(() => null);
-        setProgress((prev) => ({ ...prev, done: prev.done + 1 }));
-        return c;
-      });
+      const companies = await lookUpCompanies(
+        positions.map((p) => p.ticker),
+        () => setProgress((prev) => ({ ...prev, done: prev.done + 1 })),
+      );
 
       // 2) One batched FX call for every distinct non-USD quote currency present
       //    (plus EUR, our base). GBp is priced off GBP.

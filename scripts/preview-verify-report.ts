@@ -71,6 +71,10 @@ const report: XrayReport = {
   sectorCoverage: 0.92,
   weightedPe: 31.2,
   peCoverage: 0.88,
+  funds: [],
+  lookedThrough: false,
+  companyCount: tickers.length,
+  companies: [],
   score: 68,
   grade: "B",
   scoreParts: { concentration: 24, count: 18, region: 14, sector: 12 },
@@ -118,6 +122,8 @@ const labels: ReportLabels = {
   code: "Codi",
   digest: "Empremta",
   revoked: "Revocat",
+  fundNotes: [],
+  fundCard: [],
   disclaimer:
     "TrimmTrack no és un assessor financer registrat. Aquest document és informatiu i no constitueix una recomanació d'inversió.",
   regionNames: {

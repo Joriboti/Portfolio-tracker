@@ -1,4 +1,6 @@
-{
+// Written by scripts/build-etf-countries.mjs. A module rather than a .json file
+// so the serverless functions can import it too.
+export default {
   "indexes": {
     "msci-world": {
       "fund": "URTH",
@@ -393,4 +395,4 @@
       }
     }
   }
-}
+};

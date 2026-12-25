@@ -39,7 +39,7 @@ describe("toEur", () => {
 
 describe("buildBrokerBody", () => {
   const build = (positions: BrokerPosition[], amounts = false) =>
-    buildBrokerBody({ positions, rates: RATES, sectors: {}, amounts, broker: "ibkr" });
+    buildBrokerBody({ positions, rates: RATES, instruments: {}, amounts, broker: "ibkr" });
 
   it("issues at the broker tier and records which broker", () => {
     const r = build([pos(), pos({ ticker: "MSFT", value: 2200, cost: 1500 })]);
@@ -131,7 +131,8 @@ describe("buildBrokerBody", () => {
         pos({ ticker: "MSFT", currency: "EUR", value: 100 }),
       ],
       rates: RATES,
-      sectors: { MSFT: "Technology" }, // only 10% of value
+      // only 10% of value
+      instruments: { MSFT: { currency: "USD", sector: "Technology", fund: null } },
       amounts: false,
       broker: "ibkr",
     });

@@ -26,6 +26,7 @@
 // fields means the server never re-serialises anything: it digests bytes it was
 // given, and the verify page can redo the same computation in the browser.
 
+import type { Diversification } from "./diversification";
 import type { XrayReport } from "./xray";
 
 /** How much the issuer could attest about the numbers. */
@@ -67,6 +68,24 @@ export type SnapshotBody = {
   } | null;
   score: number;
   grade: string;
+  /**
+   * What the grade could and could not see inside the funds. Absent on a
+   * portfolio without funds and on cards issued before funds were opened.
+   */
+  funds?: SnapshotFunds;
+};
+
+export type SnapshotFunds = {
+  /** Funds measured by the companies they hold. */
+  open: number;
+  /** Funds we could not open: each counts as a single holding. */
+  shut: number;
+  /** Companies counted. A floor, not an exact number, when `open` > 0. */
+  companies: number;
+  /** Opened funds whose countries are borrowed from a similar fund. */
+  estimated: number;
+  /** Opened funds whose countries we do not know. */
+  unplaced: number;
 };
 
 /** A snapshot as issued: the body plus the fields the server assigns. */
@@ -102,23 +121,14 @@ const round = roundTo;
 const roundOrNull = (x: number | null | undefined, dp: number): number | null =>
   x == null || !Number.isFinite(x) ? null : round(x, dp);
 
-/**
- * Turn an X-ray report into a snapshot body.
- *
- * Weights are rounded to 6 dp and euro amounts to cents *here*, before the body
- * is ever serialised, so the digest is taken over the same numbers the card
- * prints. Anything rounded afterwards could print a figure that isn't the one
- * that was signed.
- */
-export function buildSnapshotBody(input: {
-  report: XrayReport;
-  amounts: boolean;
-  tier?: VerifiedTier;
-  broker?: string | null;
-}): SnapshotBody {
-  const { report, amounts } = input;
-  const tier = input.tier ?? "self";
-
+/** The part of a body that describes the spread; the same for both tiers. */
+export function spreadFields(
+  report: Diversification,
+  amounts: boolean,
+): Pick<
+  SnapshotBody,
+  "holdingsCount" | "holdings" | "regions" | "sectors" | "conc" | "score" | "grade" | "funds"
+> {
   const top = report.weights.slice(0, SNAPSHOT_TOP_HOLDINGS);
   const rest = report.weights.slice(SNAPSHOT_TOP_HOLDINGS);
   const holdings: SnapshotHolding[] = top.map((w) => ({
@@ -139,23 +149,61 @@ export function buildSnapshotBody(input: {
     });
   }
 
-  const si = report.sinceInception;
+  const { top1, top3, effectiveN } = report.concentration;
+  const opened = report.funds.filter((f) => f.opened);
   return {
-    v: 1,
-    tier,
-    broker: input.broker ?? null,
-    amounts,
-    holdingsCount: report.holdingsCount,
+    holdingsCount: report.weights.length,
     holdings,
     regions: report.regions.map((r) => ({ k: r.key, w: round(r.weight, 6) })),
     sectors: report.sectors
       ? report.sectors.map((s) => ({ k: s.key, w: round(s.weight, 6) }))
       : null,
     conc: {
-      top1: round(report.concentration.top1, 6),
-      top3: round(report.concentration.top3, 6),
-      effN: round(report.concentration.effectiveN, 3),
+      top1: round(top1, 6),
+      top3: round(top3, 6),
+      // With funds opened this is a floor, so it must never round up.
+      effN: report.lookedThrough ? Math.floor(effectiveN * 1000) / 1000 : round(effectiveN, 3),
     },
+    score: report.score,
+    grade: report.grade,
+    ...(report.funds.length > 0
+      ? {
+          funds: {
+            open: opened.length,
+            shut: report.funds.length - opened.length,
+            companies: report.companyCount,
+            estimated: opened.filter((f) => f.data.countrySource?.exact === false).length,
+            unplaced: opened.filter((f) => !f.data.regions).length,
+          },
+        }
+      : {}),
+  };
+}
+
+/**
+ * Turn an X-ray report into a snapshot body.
+ *
+ * Weights are rounded to 6 dp and euro amounts to cents *here*, before the body
+ * is ever serialised, so the digest is taken over the same numbers the card
+ * prints. Anything rounded afterwards could print a figure that isn't the one
+ * that was signed.
+ */
+export function buildSnapshotBody(input: {
+  report: XrayReport;
+  amounts: boolean;
+  tier?: VerifiedTier;
+  broker?: string | null;
+}): SnapshotBody {
+  const { report, amounts } = input;
+  const tier = input.tier ?? "self";
+
+  const si = report.sinceInception;
+  return {
+    v: 1,
+    tier,
+    broker: input.broker ?? null,
+    amounts,
+    ...spreadFields(report, amounts),
     ret: {
       total: roundOrNull(si.returnPct, 6),
       irr: roundOrNull(si.irr, 6),
@@ -168,8 +216,6 @@ export function buildSnapshotBody(input: {
           dividends: round(si.dividends, 2),
         }
       : null,
-    score: report.score,
-    grade: report.grade,
   };
 }
 
@@ -189,6 +235,18 @@ export function canonicalizeBody(body: SnapshotBody): string {
     amounts: body.amounts,
     broker: body.broker,
     conc: { effN: body.conc.effN, top1: body.conc.top1, top3: body.conc.top3 },
+    // Left out, not null, without funds: those bodies read as they always have.
+    ...(body.funds
+      ? {
+          funds: {
+            companies: body.funds.companies,
+            estimated: body.funds.estimated,
+            open: body.funds.open,
+            shut: body.funds.shut,
+            unplaced: body.funds.unplaced,
+          },
+        }
+      : {}),
     grade: body.grade,
     holdings: body.holdings.map(holding),
     holdingsCount: body.holdingsCount,

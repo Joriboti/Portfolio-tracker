@@ -8,8 +8,9 @@ import {
   listSnapshots,
   revokeSnapshot,
 } from "@/lib/api";
-import { convert, type Currency } from "@/lib/currency";
-import { computeXray, type XrayHoldingInput } from "@/lib/xray";
+import { cardHoldings } from "@/lib/card-holdings";
+import { lookUpCompanies } from "@/lib/company-lookup";
+import { computeXray } from "@/lib/xray";
 import {
   buildSnapshotBody,
   canonicalizeBody,
@@ -21,6 +22,7 @@ import {
 } from "@/lib/verify";
 import { buildReportPdf, buildVerifiedCardSvg } from "@/lib/verify-report";
 import { buildReportFormat, buildReportLabels } from "@/lib/verify-labels";
+import { FundNotes } from "@/components/FundNotes";
 import { downloadBlob, downloadSvgAsPng } from "@/lib/download";
 
 const CARD_W = 1200;
@@ -75,6 +77,8 @@ export function PortfolioVerifier({
   const [flexToken, setFlexToken] = useState("");
   const [flexQueryId, setFlexQueryId] = useState("");
   const [skipped, setSkipped] = useState<string[]>([]);
+  // Positions nobody could tell us about, so an ETF among them stays closed.
+  const [unread, setUnread] = useState<string[]>([]);
 
   const fmt = useMemo(() => buildReportFormat(i18n.language), [i18n.language]);
 
@@ -90,49 +94,42 @@ export function PortfolioVerifier({
     };
   }, [userId]);
 
-  // Everything the report needs, derived from data the dashboard already holds
-  // — no extra network round-trip to publish a card.
-  const report = useMemo(() => {
-    // A cost that could not be converted yet must never be signed.
-    if (positions.some((p) => !Number.isFinite(p.totalCost))) return null;
-    const holdings: XrayHoldingInput[] = positions.map((p) => {
-      const quote = quotes[p.ticker];
-      const marketValueEur = quote
-        ? convert(quote.price, (quote.currency ?? "EUR") as Currency, "EUR", fxRates) *
-          p.shares
-        : null;
-      return {
-        ticker: p.ticker,
-        shares: p.shares,
-        costEur: p.totalCost,
-        avgCostEur: p.avgCost,
-        realizedPlEur: p.realizedPL,
-        marketValueEur,
-        currency: quote?.currency ?? null,
-        sector: fundamentals[p.ticker]?.sector ?? null,
-        trailingPe: fundamentals[p.ticker]?.trailingPe ?? null,
-      };
-    });
-    if (holdings.length === 0) return null;
-    return computeXray({ holdings, txns, dividends, interests });
-  }, [positions, quotes, fxRates, fundamentals, txns, dividends, interests]);
+  // A cost that could not be converted yet must never be signed.
+  const ready = positions.length > 0 && positions.every((p) => Number.isFinite(p.totalCost));
+
+  /**
+   * The same report the X-ray page draws, valued at the dashboard's prices.
+   * What each position is, and what an ETF holds, is looked up here, when a
+   * card is asked for, rather than on every dashboard visit.
+   */
+  async function buildReport() {
+    const companies = await lookUpCompanies(positions.map((p) => p.ticker));
+    const holdings = cardHoldings({ positions, companies, quotes, fxRates, fundamentals });
+    return {
+      report: computeXray({ holdings, txns, dividends, interests }),
+      unread: positions.filter((_, i) => !companies[i]).map((p) => p.ticker),
+    };
+  }
 
   const labels = useMemo(
     () =>
       buildReportLabels(t, {
         code: state.status === "issued" ? state.snapshot.code : "",
         origin: typeof window !== "undefined" ? window.location.origin : "",
-        tier: state.status === "issued" ? state.snapshot.body.tier : "self",
-        broker: state.status === "issued" ? state.snapshot.body.broker : null,
+        body: state.status === "issued" ? state.snapshot.body : null,
+        fmt,
       }),
-    [t, state],
+    [t, state, fmt],
   );
 
   async function issue() {
-    if (!report) return;
+    if (!ready) return;
     setState({ status: "issuing" });
     setCopied(false);
+    setSkipped([]);
+    setUnread([]);
     try {
+      const { report, unread: missing } = await buildReport();
       const body = buildSnapshotBody({ report, amounts });
       const canonical = canonicalizeBody(body);
       const { code, issuedAt, digest } = await createSnapshot(userId, canonical);
@@ -150,6 +147,7 @@ export function PortfolioVerifier({
         status: "issued",
         snapshot: { code, issuedAt, body, canonical, digest, signatureValid: true },
       });
+      setUnread(missing);
       setIssued((prev) => [
         {
           code,
@@ -176,6 +174,7 @@ export function PortfolioVerifier({
     setState({ status: "issuing" });
     setCopied(false);
     setSkipped([]);
+    setUnread([]);
     try {
       const r = await createBrokerSnapshot(userId, flexToken, flexQueryId, amounts);
       const local = await recomputeDigest({
@@ -189,6 +188,7 @@ export function PortfolioVerifier({
       }
       const body = JSON.parse(r.canonical) as SnapshotBody;
       setSkipped(r.skipped);
+      setUnread(r.unread ?? []);
       setState({
         status: "issued",
         snapshot: {
@@ -283,7 +283,7 @@ export function PortfolioVerifier({
             </p>
             {/* A broker card is built from the broker's data, so an empty local
                 portfolio only blocks the self-reported route. */}
-            {source === "self" && !report && (
+            {source === "self" && !ready && (
               <p className="mt-2 text-sm text-slate-400">{t("verify.noPositions")}</p>
             )}
           </div>
@@ -337,12 +337,12 @@ export function PortfolioVerifier({
                 state.status === "issuing" ||
                 (source === "ibkr"
                   ? flexToken.length < 6 || flexQueryId.length < 3
-                  : !report)
+                  : !ready)
               }
               className="btn-primary ml-auto text-sm px-4 py-2 disabled:opacity-50"
             >
               {state.status === "issuing"
-                ? t("verify.issuing")
+                ? t(source === "ibkr" ? "verify.issuing" : "verify.issuingSelf")
                 : source === "ibkr"
                   ? t("verify.generateVerified")
                   : t("verify.generate")}
@@ -352,6 +352,12 @@ export function PortfolioVerifier({
           {skipped.length > 0 && (
             <p className="mt-3 text-xs text-amber-600">
               {t("verify.skipped", { tickers: skipped.join(", ") })}
+            </p>
+          )}
+
+          {unread.length > 0 && (
+            <p className="mt-3 text-xs text-amber-600">
+              {t("verify.unread", { tickers: unread.join(", ") })}
             </p>
           )}
 
@@ -366,6 +372,8 @@ export function PortfolioVerifier({
                 // Our own generated SVG string — no user-supplied markup.
                 dangerouslySetInnerHTML={{ __html: cardSvg }}
               />
+
+              <FundNotes notes={labels.fundNotes} />
 
               <div className="flex flex-wrap items-center gap-3">
                 <button onClick={downloadPdf} className="btn-primary text-sm px-4 py-2">

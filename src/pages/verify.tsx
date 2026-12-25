@@ -11,6 +11,7 @@ import {
 } from "@/lib/verify";
 import { buildVerifiedCardSvg } from "@/lib/verify-report";
 import { buildReportFormat, buildReportLabels } from "@/lib/verify-labels";
+import { FundNotes } from "@/components/FundNotes";
 import { useSeo } from "@/lib/seo";
 
 // Public check for a shared portfolio card. Anyone handed a code can open this
@@ -127,10 +128,10 @@ export function VerifyPage() {
       buildReportLabels(t, {
         code: verdict.kind === "checked" ? verdict.snapshot.code : "",
         origin: typeof window !== "undefined" ? window.location.origin : "",
-        tier: verdict.kind === "checked" ? verdict.snapshot.body.tier : "self",
-        broker: verdict.kind === "checked" ? verdict.snapshot.body.broker : null,
+        body: verdict.kind === "checked" ? verdict.snapshot.body : null,
+        fmt,
       }),
-    [t, verdict],
+    [t, verdict, fmt],
   );
 
   function submit(e: React.FormEvent) {
@@ -205,6 +206,8 @@ export function VerifyPage() {
               __html: buildVerifiedCardSvg(verdict.snapshot, labels, fmt),
             }}
           />
+
+          <FundNotes notes={labels.fundNotes} />
 
           <dl className="grid gap-x-8 gap-y-2 text-sm sm:grid-cols-[10rem_1fr]">
             <Row label={t("verify.code")} value={verdict.snapshot.code} />

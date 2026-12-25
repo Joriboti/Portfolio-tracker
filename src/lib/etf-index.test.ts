@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { countriesForFund, indexForFund, regionsFromCountries } from "./etf-index";
 import { parseNport } from "../../scripts/nport.mjs";
-import data from "@/data/etf-countries.json";
+import data from "@/data/etf-countries";
 
 describe("indexForFund", () => {
   // Names exactly as Yahoo writes them.

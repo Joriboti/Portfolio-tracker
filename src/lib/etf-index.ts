@@ -1,13 +1,14 @@
 // Which countries an ETF invests in.
 //
-// Yahoo does not publish it, so it comes from src/data/etf-countries.json: the
+// Yahoo does not publish it, so it comes from src/data/etf-countries.ts: the
 // full portfolios that US-registered funds file with the SEC (Form N-PORT),
 // summed by country by scripts/build-etf-countries.mjs. European (UCITS) funds
 // file nothing there, so they borrow the figures of the US fund that follows the
 // same index, or the closest one. That is an estimate and is shown as one.
 
-import data from "@/data/etf-countries.json";
-import type { Region, Slice } from "./xray-core";
+import data from "../data/etf-countries.js";
+import { canOpen, type FundData } from "./lookthrough.js";
+import type { Region, Slice } from "./xray-core.js";
 
 export type CountryProfile = {
   /** Ticker and name of the US fund the figures come from. */
@@ -97,4 +98,19 @@ export function regionsFromCountries(countries: Record<string, number>): Slice[]
     map.set(r, (map.get(r) ?? 0) + w);
   }
   return [...map].map(([key, weight]) => ({ key, weight })).sort((a, b) => b.weight - a.weight);
+}
+
+/** Yahoo's view of a fund plus the country split we keep ourselves. */
+export function withCountries(
+  ticker: string,
+  live: Pick<FundData, "name" | "stock" | "top" | "sectors">,
+): FundData {
+  const c = canOpen({ ...live, regions: null }) ? countriesForFund(ticker, live.name) : null;
+  if (!c) return { ...live, regions: null };
+  return {
+    ...live,
+    regions: regionsFromCountries(c.countries),
+    countries: c.countries,
+    countrySource: { fundName: c.fundName, asOf: c.asOf, exact: c.exact },
+  };
 }
