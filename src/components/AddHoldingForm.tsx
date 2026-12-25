@@ -7,12 +7,15 @@ import {
   refreshHistoricalPrices,
   type TickerSearchResult,
 } from "@/lib/api";
-import type { Transaction } from "@/lib/excel-parser";
+import { SUPPORTED_CURRENCIES, type Currency } from "@/lib/currency";
+import { manualTransaction } from "@/lib/manual-holding";
+import { BOOK_CURRENCY } from "@/lib/money";
+import { useDisplayCurrency } from "@/lib/preferences";
 import { addTrialHolding, TRIAL_MAX_POSITIONS } from "@/lib/trial";
 import { CompanyLogo } from "@/components/CompanyLogo";
 
 // Manual "Add holding" form: search a ticker (Yahoo autocomplete), enter shares,
-// average price paid and the buy date, and append it to the portfolio without
+// average price paid (and its currency) and the buy date, and append it to the portfolio without
 // touching the rest (portfolio-import append mode). Complements the Excel
 // upload for anyone who'd rather add positions one by one.
 export function AddHoldingForm({
@@ -30,6 +33,11 @@ export function AddHoldingForm({
   const [shares, setShares] = useState("");
   const [avgPrice, setAvgPrice] = useState("");
   const [buyDate, setBuyDate] = useState("");
+  // The price is read in the display currency, like an imported file that does
+  // not say, until the user picks another one here.
+  const { currency: displayCurrency } = useDisplayCurrency();
+  const [pickedCurrency, setPickedCurrency] = useState<Currency | null>(null);
+  const currency = pickedCurrency ?? displayCurrency;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
@@ -101,19 +109,13 @@ export function AddHoldingForm({
       setError(t("addHolding.errorPrice"));
       return;
     }
-    const txn: Transaction = {
-      ticker: selected.symbol.toUpperCase(),
+    const txn = manualTransaction({
+      ticker: selected.symbol,
       shares: sh,
-      buyPrice: px,
-      buyValue: sh * px,
-      buyDate: buyDate || null,
-      sellShares: null,
-      sellPrice: null,
-      sellValue: null,
-      sellDate: null,
-      result: null,
-      portfolio: "manual",
-    };
+      price: px,
+      currency,
+      buyDate,
+    });
     // Anonymous trial (no userId): store locally, no API. Capped at
     // TRIAL_MAX_POSITIONS distinct tickers — the cap prompts sign-up.
     if (!userId) {
@@ -214,20 +216,35 @@ export function AddHoldingForm({
           />
         </label>
 
-        {/* Avg price (EUR, matching the EUR book) */}
-        <label className="flex flex-col gap-1">
-          <span className="text-xs text-slate-500">
+        {/* Avg price, in the currency picked next to it */}
+        <div className="flex flex-col gap-1">
+          <label htmlFor="add-holding-price" className="text-xs text-slate-500">
             {t("addHolding.avgPrice")}
-          </span>
-          <input
-            type="number"
-            step="any"
-            min="0"
-            className="w-32 rounded-md border border-slate-200 px-3 py-2 text-sm text-right"
-            value={avgPrice}
-            onChange={(e) => setAvgPrice(e.target.value)}
-          />
-        </label>
+          </label>
+          <div className="flex gap-1">
+            <input
+              id="add-holding-price"
+              type="number"
+              step="any"
+              min="0"
+              className="w-32 rounded-md border border-slate-200 px-3 py-2 text-sm text-right"
+              value={avgPrice}
+              onChange={(e) => setAvgPrice(e.target.value)}
+            />
+            <select
+              aria-label={t("addHolding.currency")}
+              className="rounded-md border border-slate-200 bg-white px-2 py-2 text-sm"
+              value={currency}
+              onChange={(e) => setPickedCurrency(e.target.value as Currency)}
+            >
+              {SUPPORTED_CURRENCIES.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
 
         {/* Buy date */}
         <label className="flex flex-col gap-1">
@@ -246,6 +263,12 @@ export function AddHoldingForm({
           {busy ? t("common.loading") : t("addHolding.add")}
         </button>
       </div>
+
+      {currency !== BOOK_CURRENCY && (
+        <p className="mt-3 text-xs text-slate-500">
+          {t("addHolding.currencyNote", { currency })}
+        </p>
+      )}
 
       {error && <p className="mt-3 text-sm text-rose-600">{error}</p>}
       {done && <p className="mt-3 text-sm text-emerald-600">{done}</p>}
