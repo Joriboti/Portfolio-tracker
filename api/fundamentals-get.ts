@@ -2,6 +2,7 @@ import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { authenticateCronOrUser } from "./_auth.js";
 // Type-only, so the refresh core is still loaded lazily inside handleRefresh.
 import type { SqlClient as FundamentalsSqlClient } from "./_fundamentals-core.js";
+import { parseFund } from "./_fund-core.js";
 
 // Read-only market-data lookup for the dashboard. Two modes:
 //   • ?tickers=A,B  → cached rows from the `fundamentals` table (default).
@@ -37,6 +38,8 @@ type QuoteSummaryShape = {
   financialData?: Record<string, unknown>;
   assetProfile?: Record<string, unknown>;
   price?: Record<string, unknown>;
+  quoteType?: Record<string, unknown>;
+  topHoldings?: Record<string, unknown>;
 };
 type YahooLiveClient = {
   quote: (symbol: string, q?: unknown, m?: ModuleOpts) => Promise<YahooLiveQuote>;
@@ -149,6 +152,8 @@ async function handleLiveCompany(req: VercelRequest, res: VercelResponse) {
           "financialData",
           "assetProfile",
           "price",
+          "quoteType",
+          "topHoldings",
         ],
       },
       { validateResult: false },
@@ -203,7 +208,10 @@ async function handleLiveCompany(req: VercelRequest, res: VercelResponse) {
   };
 
   res.status(200).end(
-    JSON.stringify({ ok: true, company: { ticker, price, currency, quoteCurrency, fundamentals } }),
+    JSON.stringify({
+      ok: true,
+      company: { ticker, price, currency, quoteCurrency, fundamentals, fund: parseFund(qs) },
+    }),
   );
 }
 

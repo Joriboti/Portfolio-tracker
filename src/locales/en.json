@@ -1160,7 +1160,7 @@
     "manualAvg": "Avg price ({{currency}})",
     "manualRemove": "Remove row",
     "manualAdd": "+ Add a holding",
-    "manualHint": "Yahoo Finance ticker (e.g. AAPL, SAN.MC, ASML). Average price in {{currency}}; switch currency at the top.",
+    "manualHint": "Yahoo Finance ticker (e.g. AAPL, SAN.MC, or IWDA.AS for an ETF). Average price in {{currency}}; switch currency at the top.",
     "generate": "Generate the X-ray",
     "loading": "Analyzing {{done}}/{{total}} holdings…",
     "tryAgain": "Try again",
@@ -1181,7 +1181,8 @@
       "topPos": "Top position",
       "effN": "Effective holdings",
       "return": "Total return",
-      "irr": "Annualized return (IRR)"
+      "irr": "Annualized return (IRR)",
+      "topCompany": "Largest company"
     },
     "geoTitle": "Exposure by region",
     "regions": {
@@ -1190,7 +1191,8 @@
       "UK": "UK",
       "Asia": "Asia-Pacific",
       "Crypto": "Crypto",
-      "Other": "Other"
+      "Other": "Other",
+      "Unknown": "Unknown"
     },
     "sectorTitle": "Exposure by sector",
     "coverage": "Data coverage: {{pct}}",
@@ -1222,6 +1224,14 @@
       "manyTiny": {
         "title": "Too many tiny positions",
         "desc": "You hold {{value}} positions under 1%; they may scatter more than they diversify."
+      },
+      "closedFunds": {
+        "title": "Funds we couldn't open",
+        "desc": "Funds counted as a single holding: {{value}}. The grade may be lower than it should be."
+      },
+      "unknownRegion": {
+        "title": "Unknown countries",
+        "desc": "We don't know which countries {{value}} of the portfolio is invested in, so we can't tell you if it depends too much on one."
       }
     },
     "convertTitle": "Want to track it live?",
@@ -1246,7 +1256,7 @@
       }
     },
     "whatTitle": "What does the X-ray look at?",
-    "whatBody": "The grade blends four signals: how many effective positions you hold (concentration), the breadth of the portfolio, geographic exposure and, when data is available, the sector mix. On top we add total return, IRR and a list of concrete risks like concentration in a single position, region or currency. It's a starting point to think, not a recommendation.",
+    "whatBody": "The grade blends four signals: how many effective companies you hold (concentration), how many there are in total, geographic exposure and, when data is available, the sector mix. Stock ETFs are measured by the companies inside them. On top we add total return, IRR and a list of concrete risks like concentration in a single position, region or currency. It's a starting point to think, not a recommendation.",
     "faqTitle": "Frequently asked questions",
     "faq": {
       "what": {
@@ -1259,11 +1269,15 @@
       },
       "grade": {
         "q": "How is the grade calculated?",
-        "a": "We combine concentration (effective holdings), the number of positions, exposure by region and the sector mix into a 0–100 score, mapped to a letter from A+ to F."
+        "a": "We combine concentration (effective holdings), the number of companies, exposure by region and the sector mix into a 0–100 score, mapped to a letter from A+ to F. A stock ETF counts as the companies it holds, not as one position."
       },
       "free": {
         "q": "Is it free?",
         "a": "Yes, and no sign-up. If you want to track the portfolio live with prices, dividends and valuations, you can create a free account."
+      },
+      "etfs": {
+        "q": "Does the X-ray look inside my ETFs?",
+        "a": "Yes, for stock ETFs. The largest companies and the sectors come from Yahoo Finance. It only lists the top ten, so for the rest we work out a minimum. Countries come from the reports US funds file with the SEC; for a European ETF we use the fund that follows the same index or a very similar one, and mark it as an estimate. Bond, gold and mixed funds count as a single holding."
       }
     },
     "disclaimer": "This X-ray is an educational tool, not financial advice. Prices are public and may be delayed.",
@@ -1274,10 +1288,33 @@
       "topPos": "Top position",
       "effN": "Effective holdings",
       "return": "Return",
-      "cta": "X-ray your portfolio free · trimmtrack.com"
+      "cta": "X-ray your portfolio free · trimmtrack.com",
+      "topCompany": "Largest company"
     },
     "tryExample": "Try it with a sample portfolio",
-    "exampleNote": "Sample portfolio, with made-up purchase prices."
+    "exampleNote": "Sample portfolio, with made-up purchase prices.",
+    "sectors": {
+      "Technology": "Technology",
+      "Financial Services": "Financial Services",
+      "Healthcare": "Healthcare",
+      "Consumer Cyclical": "Consumer Cyclical",
+      "Consumer Defensive": "Consumer Defensive",
+      "Communication Services": "Communication Services",
+      "Industrials": "Industrials",
+      "Energy": "Energy",
+      "Basic Materials": "Basic Materials",
+      "Real Estate": "Real Estate",
+      "Utilities": "Utilities"
+    },
+    "funds": {
+      "title": "Inside your funds",
+      "atLeast": "{{n}}+",
+      "intro": "Your grade counts the companies inside your funds: {{n}} in total. These weigh the most:",
+      "sourceExact": "Countries: {{fund}}'s filing with the SEC, {{date}}.",
+      "sourceEstimate": "Countries are an estimate: they come from {{fund}}, which follows the same index or a very similar one ({{date}}).",
+      "noCountries": "We have no country data for this fund. The grade assumes the worst case, so it may be too low.",
+      "closed": "We can't see enough of what this fund holds (for example, bonds, gold or a mix of funds), so it counts as a single holding."
+    }
   },
   "tools": {
     "faqHeading": "Frequently asked questions",

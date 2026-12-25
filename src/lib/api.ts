@@ -517,6 +517,15 @@ export type LiveCompany = {
   /** The currency the share trades in. Use THIS to convert `price`. */
   quoteCurrency: string | null;
   fundamentals: Fundamentals;
+  /** What it holds, when the symbol is a fund. Null for a company. */
+  fund?: LiveFund | null;
+};
+
+export type LiveFund = {
+  name: string;
+  stock: number | null;
+  top: { symbol: string; name: string; weight: number }[];
+  sectors: { key: string; weight: number }[];
 };
 
 // Live full fundamentals + price for an arbitrary symbol (not necessarily in
@@ -534,6 +543,7 @@ export async function getLiveCompany(ticker: string): Promise<LiveCompany | null
       currency: string | null;
       quoteCurrency?: string | null;
       fundamentals: Fundamentals;
+      fund?: LiveFund | null;
     } | null;
   }>(`/api/fundamentals-get?${params.toString()}`);
   if (!data.company) return null;
@@ -545,6 +555,7 @@ export async function getLiveCompany(ticker: string): Promise<LiveCompany | null
     // is then the best available label, as before.
     quoteCurrency: data.company.quoteCurrency ?? data.company.currency,
     fundamentals: normaliseFundamentals(data.company.fundamentals),
+    fund: data.company.fund ?? null,
   };
 }
 

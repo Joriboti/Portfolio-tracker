@@ -1160,7 +1160,7 @@
     "manualAvg": "Preu mitjà ({{currency}})",
     "manualRemove": "Treu la fila",
     "manualAdd": "+ Afegeix una posició",
-    "manualHint": "Ticker de Yahoo Finance (p. ex. AAPL, SAN.MC, ASML). El preu mitjà en {{currency}}; canvia la divisa a dalt.",
+    "manualHint": "Ticker de Yahoo Finance (p. ex. AAPL, SAN.MC o IWDA.AS per a un ETF). El preu mitjà en {{currency}}; canvia la divisa a dalt.",
     "generate": "Genera la radiografia",
     "loading": "Analitzant {{done}}/{{total}} posicions…",
     "tryAgain": "Torna-ho a provar",
@@ -1181,7 +1181,8 @@
       "topPos": "Posició principal",
       "effN": "Posicions efectives",
       "return": "Rendiment total",
-      "irr": "Rendiment anual (TIR)"
+      "irr": "Rendiment anual (TIR)",
+      "topCompany": "Empresa principal"
     },
     "geoTitle": "Exposició per regió",
     "regions": {
@@ -1190,7 +1191,8 @@
       "UK": "Regne Unit",
       "Asia": "Àsia-Pacífic",
       "Crypto": "Cripto",
-      "Other": "Altres"
+      "Other": "Altres",
+      "Unknown": "Desconeguda"
     },
     "sectorTitle": "Exposició per sector",
     "coverage": "Cobertura de dades: {{pct}}",
@@ -1222,6 +1224,14 @@
       "manyTiny": {
         "title": "Massa posicions residuals",
         "desc": "Tens {{value}} posicions per sota de l'1%; potser dispersen més que no diversifiquen."
+      },
+      "closedFunds": {
+        "title": "Fons que no hem pogut obrir",
+        "desc": "Fons que compten com una sola posició: {{value}}. La nota pot ser més baixa del que toca."
+      },
+      "unknownRegion": {
+        "title": "Països desconeguts",
+        "desc": "No sabem en quins països està invertit un {{value}} de la cartera, així que no et podem dir si depèn massa d'un."
       }
     },
     "convertTitle": "Vols seguir-la en directe?",
@@ -1246,7 +1256,7 @@
       }
     },
     "whatTitle": "Què mira la radiografia?",
-    "whatBody": "La nota combina quatre senyals: quantes posicions efectives tens (concentració), l'amplada de la cartera, l'exposició geogràfica i, quan hi ha dades, la barreja sectorial. A sobre hi afegim el rendiment total, la TIR i una llista de riscos concrets com la concentració en una sola posició, regió o divisa. És un punt de partida per pensar, no una recomanació.",
+    "whatBody": "La nota combina quatre senyals: quantes empreses efectives tens (concentració), quantes n'hi ha en total, l'exposició geogràfica i, quan hi ha dades, la barreja sectorial. Els ETFs d'accions es mesuren per les empreses que tenen a dins. A sobre hi afegim el rendiment total, la TIR i una llista de riscos concrets com la concentració en una sola posició, regió o divisa. És un punt de partida per pensar, no una recomanació.",
     "faqTitle": "Preguntes freqüents",
     "faq": {
       "what": {
@@ -1259,11 +1269,15 @@
       },
       "grade": {
         "q": "Com es calcula la nota?",
-        "a": "Combinem la concentració (posicions efectives), el nombre de posicions, l'exposició per regió i la barreja sectorial en una puntuació de 0 a 100 traduïda a una lletra d'A+ a F."
+        "a": "Combinem la concentració (posicions efectives), el nombre d'empreses, l'exposició per regió i la barreja sectorial en una puntuació de 0 a 100 traduïda a una lletra d'A+ a F. Un ETF d'accions compta com les empreses que té, no com una posició."
       },
       "free": {
         "q": "És gratis?",
         "a": "Sí, i sense registre. Si vols seguir la cartera en directe amb preus, dividends i valoracions, pots crear un compte gratuït."
+      },
+      "etfs": {
+        "q": "Mira dins dels meus ETFs?",
+        "a": "Sí, en els ETFs d'accions. Les empreses principals i els sectors surten de Yahoo Finance. Només publica les deu més grans, així que de la resta en calculem un mínim. Els països surten dels informes que els fons dels Estats Units presenten a la SEC; per a un ETF europeu fem servir el fons que segueix el mateix índex o un de molt semblant, i ho marquem com a estimació. Els fons de bons, d'or o mixtos compten com una sola posició."
       }
     },
     "disclaimer": "Aquesta radiografia és una eina educativa, no assessorament financer. Els preus són públics i poden estar endarrerits.",
@@ -1274,10 +1288,33 @@
       "topPos": "Posició principal",
       "effN": "Posicions efectives",
       "return": "Rendiment",
-      "cta": "Analitza la teva cartera gratis · trimmtrack.com"
+      "cta": "Analitza la teva cartera gratis · trimmtrack.com",
+      "topCompany": "Empresa principal"
     },
     "tryExample": "Prova-ho amb una cartera d'exemple",
-    "exampleNote": "Cartera d'exemple, amb preus de compra inventats."
+    "exampleNote": "Cartera d'exemple, amb preus de compra inventats.",
+    "sectors": {
+      "Technology": "Tecnologia",
+      "Financial Services": "Serveis financers",
+      "Healthcare": "Salut",
+      "Consumer Cyclical": "Consum cíclic",
+      "Consumer Defensive": "Consum defensiu",
+      "Communication Services": "Serveis de comunicació",
+      "Industrials": "Indústria",
+      "Energy": "Energia",
+      "Basic Materials": "Materials bàsics",
+      "Real Estate": "Immobiliari",
+      "Utilities": "Serveis públics"
+    },
+    "funds": {
+      "title": "Dins dels teus fons",
+      "atLeast": "{{n}}+",
+      "intro": "La nota compta les empreses que hi ha dins dels teus fons: {{n}} en total. Les que pesen més:",
+      "sourceExact": "Països: informe de {{fund}} a la SEC, {{date}}.",
+      "sourceEstimate": "Els països són una estimació: surten de {{fund}}, que segueix el mateix índex o un de molt semblant ({{date}}).",
+      "noCountries": "No tenim els països d'aquest fons. La nota suposa el pitjor cas, així que pot quedar curta.",
+      "closed": "No podem veure prou bé què té aquest fons (per exemple, bons, or o una barreja de fons), així que compta com una sola posició."
+    }
   },
   "tools": {
     "faqHeading": "Preguntes freqüents",
