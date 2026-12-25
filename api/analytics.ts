@@ -380,6 +380,7 @@ type TxnRow = {
   sellValue: string | number | null;
   sellDate: string | null;
   result: string | number | null;
+  currency: string | null; // null = EUR
 };
 type HistRow = {
   ticker: string;
@@ -461,8 +462,9 @@ export default async function handler(
         sell_price AS "sellPrice",
         sell_value AS "sellValue",
         to_char(sell_date, 'YYYY-MM-DD') AS "sellDate",
-        result
-      FROM transactions
+        result,
+        to_jsonb(tx) ->> 'source_currency' AS currency
+      FROM transactions tx
       WHERE user_id = ${userId}
     `) as TxnRow[];
 
@@ -535,7 +537,7 @@ export default async function handler(
     const costByTicker = new Map<string, number>();
     for (const t of txnRows) {
       const ticker = storageKey(t.ticker);
-      const cost = toNum(t.buyValue);
+      const cost = toEUR(toNum(t.buyValue), t.currency || "EUR");
       costByTicker.set(ticker, (costByTicker.get(ticker) ?? 0) + cost);
     }
 

@@ -3,6 +3,7 @@ import { LocaleLink } from "@/components/LocaleLink";
 
 import { useTranslation } from "react-i18next";
 import { aggregatePositions } from "@/lib/excel-parser";
+import { transactionsIn } from "@/lib/txn-currency";
 import { buildPositionRow } from "@/lib/money";
 import { NativeAwarePrice } from "@/components/NativePrice";
 import { convert, formatMoney, formatPct, type Currency } from "@/lib/currency";
@@ -43,8 +44,8 @@ export function TrialDashboard() {
   }, []);
 
   const positions = useMemo(
-    () => aggregatePositions(txns).filter((p) => p.isOpen),
-    [txns],
+    () => aggregatePositions(transactionsIn(txns, "EUR", fxRates)).filter((p) => p.isOpen),
+    [txns, fxRates],
   );
 
   const tickerKey = useMemo(
@@ -80,7 +81,7 @@ export function TrialDashboard() {
   const rows = useMemo(() => {
     return positions.map((p) => {
       const q = quotes[p.ticker.toUpperCase()];
-      // Cost basis is EUR (manual entry + the EUR book); the live quote is in
+      // Cost basis is EUR (dollar purchases come through transactionsIn); the live quote is in
       // the ticker's own currency. buildPositionRow brings both into the
       // display currency once and keeps the native quote for the cell.
       const money = buildPositionRow({
@@ -223,6 +224,7 @@ export function TrialDashboard() {
                               shares={r.p.shares}
                               avgCostEur={r.p.avgCost}
                               currency={currency}
+                              fxRates={fxRates}
                             />
                           </td>
                         </tr>
@@ -246,11 +248,13 @@ function TrialValuation({
   shares,
   avgCostEur,
   currency,
+  fxRates,
 }: {
   ticker: string;
   shares: number;
   avgCostEur: number;
   currency: Currency;
+  fxRates: Record<string, number>;
 }) {
   const { t } = useTranslation();
   const [company, setCompany] = useState<LiveCompany | null>(null);
@@ -285,7 +289,7 @@ function TrialValuation({
       fundamentals={company.fundamentals}
       totalPortfolioValueEur={0}
       displayCurrency={currency}
-      fxRates={{}}
+      fxRates={fxRates}
     />
   );
 }
