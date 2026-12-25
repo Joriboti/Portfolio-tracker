@@ -55,6 +55,17 @@ it("the committed country data adds up", () => {
   }
 });
 
+it("parseNport places Cayman-registered companies where they trade", () => {
+  const sec = (value: number, currency: string) =>
+    `<invstOrSec><valUSD>${value}</valUSD>${currency}<assetCat>EC</assetCat><invCountry>KY</invCountry></invstOrSec>`;
+  const r = parseNport(
+    sec(50, `<currencyConditional curCd="HKD" exchangeRt="7.8"/>`) +
+      sec(25, `<currencyConditional curCd="TWD" exchangeRt="31"/>`) +
+      sec(25, "<curCd>USD</curCd>"),
+  );
+  expect(r.countries).toEqual({ CN: 0.5, TW: 0.25, KY: 0.25 });
+});
+
 it("parseNport sums long equity by country", () => {
   const sec = (value: number, cat: string, country: string) =>
     `<invstOrSec><name>X</name><valUSD>${value}</valUSD><pctVal>1</pctVal><assetCat>${cat}</assetCat><invCountry>${country}</invCountry></invstOrSec>`;
