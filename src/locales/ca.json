@@ -1144,7 +1144,7 @@
       "more_other": "i {{count}} posicions més · {{all}} en total",
       "total_one": "1 posició oberta",
       "total_other": "{{count}} posicions obertes",
-      "hint": "Analitzem només les posicions obertes, amb el cost en euros del panell.",
+      "hint": "Analitzem només les posicions obertes, amb el cost del panell.",
       "empty": "Encara no tens cap cartera al panell.",
       "upload": "Puja el teu Excel",
       "useExcel": "Fes servir un Excel ara",

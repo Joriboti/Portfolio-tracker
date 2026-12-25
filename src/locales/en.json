@@ -1144,7 +1144,7 @@
       "more_other": "and {{count}} more positions · {{all}} in total",
       "total_one": "1 open position",
       "total_other": "{{count}} open positions",
-      "hint": "We only analyse open positions, using the euro cost from your dashboard.",
+      "hint": "We only analyse open positions, using the cost from your dashboard.",
       "empty": "You don't have a portfolio in the dashboard yet.",
       "upload": "Upload your Excel",
       "useExcel": "Use an Excel now",
