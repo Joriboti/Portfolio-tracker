@@ -2,6 +2,8 @@ import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { authenticateCronOrUser } from "./_auth.js";
 // Type-only, so the refresh core is still loaded lazily inside handleRefresh.
 import type { SqlClient as FundamentalsSqlClient } from "./_fundamentals-core.js";
+import { loadFreeCashflow, normaliseSubUnit, type YahooFcfClient } from "./_fcf-core.js";
+import { sharesBehindPrice } from "../src/lib/trailing.js";
 import { parseFund } from "./_fund-core.js";
 
 // Read-only market-data lookup for the dashboard. Two modes:
@@ -41,7 +43,7 @@ type QuoteSummaryShape = {
   quoteType?: Record<string, unknown>;
   topHoldings?: Record<string, unknown>;
 };
-type YahooLiveClient = {
+type YahooLiveClient = YahooFcfClient & {
   quote: (symbol: string, q?: unknown, m?: ModuleOpts) => Promise<YahooLiveQuote>;
   search: (query: string, q?: unknown, m?: ModuleOpts) => Promise<{ quotes?: YahooSearchQuote[] }>;
   quoteSummary: (
@@ -94,23 +96,6 @@ async function handleSearch(req: VercelRequest, res: VercelResponse) {
 function toNum(v: unknown): number | null {
   const n = typeof v === "number" ? v : parseFloat(String(v));
   return Number.isFinite(n) ? n : null;
-}
-
-// Markets that quote in a sub-unit of the major currency (London in pence).
-// Mirrors SUB_UNITS in src/lib/money.ts and SUB_UNIT_TO_MAJOR in prices-update.
-const SUB_UNIT_TO_MAJOR: Record<string, { major: string; divisor: number }> = {
-  GBp: { major: "GBP", divisor: 100 },
-  GBX: { major: "GBP", divisor: 100 },
-  ZAc: { major: "ZAR", divisor: 100 },
-  ILA: { major: "ILS", divisor: 100 },
-};
-function normaliseSubUnit(
-  price: number,
-  currency: string | null,
-): { price: number; currency: string } | null {
-  if (!currency) return null;
-  const conv = SUB_UNIT_TO_MAJOR[currency];
-  return conv ? { price: price / conv.divisor, currency: conv.major } : { price, currency };
 }
 
 // Yahoo numbers sometimes arrive as {raw: n} wrappers depending on the module.
@@ -183,6 +168,33 @@ async function handleLiveCompany(req: VercelRequest, res: VercelResponse) {
   const forwardEps =
     pickNum(ks.forwardEps) ??
     (forwardPe && forwardPe !== 0 && price != null ? price / forwardPe : null);
+  const marketCap =
+    pickNum(sd.marketCap) ?? pickNum(fd.marketCap) ?? pickNum(pr.marketCap);
+  const industry = pickStr(ap.industry);
+
+  // The statements on file are optional here: without a database the figure is
+  // worked out from Yahoo's cash-flow statements directly.
+  let sql: FundamentalsSqlClient | null = null;
+  if (process.env.DATABASE_URL) {
+    try {
+      const mod = await import("@neondatabase/serverless");
+      sql = mod.neon(process.env.DATABASE_URL) as unknown as FundamentalsSqlClient;
+    } catch {
+      sql = null;
+    }
+  }
+  // Funds file no cash-flow statement, and the X-ray looks up every ETF held.
+  const isCompany = (pickStr(pr.quoteType) ?? "EQUITY") === "EQUITY";
+  const freeCashflow = isCompany
+    ? await loadFreeCashflow({
+        sql,
+        yahoo,
+        symbol: ticker,
+        industry,
+        filingCurrency: currency,
+        quoteCurrency,
+      })
+    : null;
 
   const fundamentals = {
     ticker,
@@ -193,15 +205,19 @@ async function handleLiveCompany(req: VercelRequest, res: VercelResponse) {
     profitMargin: pickNum(fd.profitMargins) ?? pickNum(ks.profitMargins),
     debtToEquity: pickNum(fd.debtToEquity),
     dividendYield: pickNum(sd.dividendYield),
-    marketCap: pickNum(sd.marketCap) ?? pickNum(fd.marketCap) ?? pickNum(pr.marketCap),
+    marketCap,
     eps: pickNum(ks.trailingEps),
     forwardEps,
-    freeCashflow: pickNum(fd.freeCashflow),
-    sharesOutstanding: pickNum(ks.sharesOutstanding) ?? pickNum(sd.sharesOutstanding),
+    freeCashflow,
+    sharesOutstanding: sharesBehindPrice(
+      marketCap,
+      price,
+      pickNum(ks.sharesOutstanding) ?? pickNum(sd.sharesOutstanding),
+    ),
     totalDebt: pickNum(fd.totalDebt),
     totalCash: pickNum(fd.totalCash),
     sector: pickStr(ap.sector),
-    industry: pickStr(ap.industry),
+    industry,
     currency,
     website: pickStr(ap.website),
     updatedAt: new Date().toISOString(),

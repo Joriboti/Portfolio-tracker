@@ -159,6 +159,13 @@ const CA: Record<TrustId, Copy> = {
               és el preu màxim que et pots permetre pagar avui per obtenir aquesta rendibilitat.
             </p>
             <p>
+              El <strong>flux de caixa lliure</strong> surt dels comptes de l'empresa: el dels
+              últims quatre trimestres o, si en falta algun, el de l'últim any complet. Es divideix
+              entre totes les classes d'accions i es passa a la moneda en què cotitza. No el
+              calculem per als bancs, perquè els dipòsits i els préstecs el distorsionen. En anys
+              de molta inversió pot quedar molt per sota del benefici.
+            </p>
+            <p>
               <strong>DCF invers</strong>: el mateix model resolt al revés. Donat el preu d'avui,
               quin creixement constant hauria d'estar descomptant el mercat?
             </p>
@@ -543,6 +550,13 @@ const ES: Record<TrustId, Copy> = {
               resultado es el precio máximo que puedes pagar hoy para obtener esa rentabilidad.
             </p>
             <p>
+              El <strong>flujo de caja libre</strong> sale de las cuentas de la empresa: el de los
+              últimos cuatro trimestres o, si falta alguno, el del último año completo. Se divide
+              entre todas las clases de acciones y se pasa a la moneda en la que cotiza. No lo
+              calculamos para los bancos, porque los depósitos y los préstamos lo distorsionan. En
+              años de mucha inversión puede quedar muy por debajo del beneficio.
+            </p>
+            <p>
               <strong>DCF inverso</strong>: el mismo modelo resuelto al revés. Dado el precio de
               hoy, ¿qué crecimiento constante tendría que estar descontando el mercado?
             </p>
@@ -921,6 +935,13 @@ const EN: Record<TrustId, Copy> = {
               at a growth rate for N years, applies an exit multiple to get a future price, and
               discounts that back at the return you require. The result is the highest price you can
               pay today and still earn that return.
+            </p>
+            <p>
+              <strong>Free cash flow</strong> comes from the company's own accounts: the last four
+              quarters or, when one is missing, the last full year. It is divided by every class of
+              share and converted to the currency the share trades in. We do not calculate it for
+              banks, because deposits and loans distort it. In years of heavy investment it can sit
+              far below earnings.
             </p>
             <p>
               <strong>Reverse DCF</strong>: the same model solved backwards. Given today's price,
