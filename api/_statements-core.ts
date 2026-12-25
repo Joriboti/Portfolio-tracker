@@ -1,4 +1,5 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
+import { fetchSplits } from "./_splits.js";
 import { fetchCodedSeries, type CodedMetrics } from "./_yahoo-codes.js";
 
 // Quarterly/annual financial statements for the company dashboard ("Resum" tab
@@ -32,9 +33,12 @@ type YahooStatementsClient = {
   ) => Promise<Record<string, Record<string, unknown> | undefined>>;
   chart: (
     symbol: string,
-    opts: { period1: Date; period2: Date; interval: string },
+    opts: { period1: Date; period2: Date; interval: string; events?: string },
     m?: ModuleOpts,
-  ) => Promise<{ quotes?: Array<{ date?: Date | string; close?: number | null }> }>;
+  ) => Promise<{
+    quotes?: Array<{ date?: Date | string; close?: number | null }>;
+    events?: { splits?: Array<{ date?: Date | string; numerator?: number; denominator?: number }> };
+  }>;
   setGlobalConfig?: (cfg: { validation?: { logErrors?: boolean } }) => void;
 };
 
@@ -593,7 +597,9 @@ export async function handleStatements(req: VercelRequest, res: VercelResponse) 
   //   • ENRICH the row we do have, filling ONLY the metrics that are null.
   //
   // Enrichment never overwrites a value Yahoo already reported, so the two
-  // sources can't disagree on screen; it only turns nulls into numbers. The
+  // sources can't disagree on screen; it only turns nulls into numbers. The one
+  // exception is an old EPS left on a share count from before a split, which
+  // is replaced by the restated figure (isStaleEps). The
   // ±20-day proximity guard still decides which row an EDGAR period belongs
   // to, so fiscal-vs-calendar drift updates the right quarter instead of
   // minting a near-duplicate bar beside it. Tickers absent from EDGAR / EDGAR
@@ -606,10 +612,13 @@ export async function handleStatements(req: VercelRequest, res: VercelResponse) 
   // ordinary shares, TSM's is five).
   if (sql && req.query.backfill === "edgar") {
     try {
-      const { epsShareRatio, fetchEdgarStatements, scaleEps } = await import(
-        "./_edgar-core.js"
-      );
-      const found = await fetchEdgarStatements(ticker);
+      const { epsShareRatio, fetchEdgarStatements, isStaleEps, recentRows, scaleEps } =
+        await import("./_edgar-core.js");
+      // Filings are never restated, so without the split history half of their
+      // EPS would be on another share count. Better to write nothing.
+      const splits = await fetchSplits(yahoo, ticker);
+      const found = splits ? await fetchEdgarStatements(ticker, splits) : null;
+      if (!splits) skipped = "split history unavailable";
       const filingCcy = panel?.financialCurrency ?? null;
       const currencyClash =
         !!found && !!filingCcy && found.currency !== filingCcy;
@@ -617,11 +626,14 @@ export async function handleStatements(req: VercelRequest, res: VercelResponse) 
       const ratio = found
         ? epsShareRatio(
             found.rows,
-            cached.map((r) => ({
-              periodEnd: r.period_end,
-              periodType: r.period_type,
-              eps: r.data.eps,
-            })),
+            recentRows(
+              cached.map((r) => ({
+                periodEnd: r.period_end,
+                periodType: r.period_type,
+                eps: r.data.eps,
+              })),
+              Date.now(),
+            ),
           )
         : null;
       const edgar =
@@ -671,7 +683,18 @@ export async function handleStatements(req: VercelRequest, res: VercelResponse) 
                 filled++;
               }
             }
-            if (filled === 0) continue;
+            const restated =
+              isStaleEps({
+                periodEnd: hit.end,
+                periodType: row.periodType,
+                stored: hit.data.eps,
+                filed: row.metrics.eps,
+                hasSplits: !!splits?.length,
+                adrRatio: ratio ?? 1,
+                now: Date.now(),
+              }) && row.metrics.eps != null;
+            if (restated) merged.eps = row.metrics.eps;
+            if (filled === 0 && !restated) continue;
             try {
               await sql`
                 UPDATE financial_statements
