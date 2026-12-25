@@ -1,4 +1,5 @@
-import { convertMoney } from "./money";
+import i18next from "i18next";
+import { convertMoney, numberLocale } from "./money";
 
 export type Currency = "EUR" | "USD" | "GBP" | "CHF";
 export const SUPPORTED_CURRENCIES: Currency[] = ["EUR", "USD", "GBP", "CHF"];
@@ -8,7 +9,7 @@ export function formatMoney(
   // Any ISO 4217 code: the app-wide display currencies above, plus the extra
   // ones a pure simulation can label (e.g. CAD on /forecast).
   currency: Currency | string,
-  locale = "ca-ES",
+  locale = numberLocale(i18next.language),
 ): string {
   if (amount == null || !Number.isFinite(amount)) return "—";
   return new Intl.NumberFormat(locale, {
@@ -20,7 +21,7 @@ export function formatMoney(
 
 export function formatPct(
   ratio: number | null | undefined,
-  locale = "ca-ES",
+  locale = numberLocale(i18next.language),
 ): string {
   if (ratio == null || !Number.isFinite(ratio)) return "—";
   return new Intl.NumberFormat(locale, {

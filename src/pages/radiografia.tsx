@@ -5,6 +5,9 @@ import { LocaleLink, useLocale } from "@/components/LocaleLink";
 import { useTranslation } from "react-i18next";
 import { PortfolioXray } from "@/components/PortfolioXray";
 import { useSeo } from "@/lib/seo";
+import { RelatedTools } from "@/components/tools/RelatedTools";
+import { GuideFaqs, faqSchema } from "@/components/tools/ToolGuide";
+import { XRAY_FAQS_EN, XrayGuideEn } from "@/components/tools/en-guides";
 
 // Public, indexable landing for the Portfolio X-Ray ("Radiografia") tool: drop a
 // broker Excel (parsed in the browser, never uploaded) or type a few holdings
@@ -19,6 +22,14 @@ export function RadiografiaPage() {
   const { t } = useTranslation();
   const locale = useLocale();
 
+  const faqs = useMemo(
+    () => [
+      ...FAQ_KEYS.map((k) => ({ q: t(`xray.faq.${k}.q`), a: t(`xray.faq.${k}.a`) })),
+      ...(locale === "en" ? XRAY_FAQS_EN : []),
+    ],
+    [t, locale],
+  );
+
   const jsonLd = useMemo(
     () => ({
       "@context": "https://schema.org",
@@ -31,17 +42,10 @@ export function RadiografiaPage() {
           url: localeUrl("/radiografia", locale),
           offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" },
         },
-        {
-          "@type": "FAQPage",
-          mainEntity: FAQ_KEYS.map((k) => ({
-            "@type": "Question",
-            name: t(`xray.faq.${k}.q`),
-            acceptedAnswer: { "@type": "Answer", text: t(`xray.faq.${k}.a`) },
-          })),
-        },
+        faqSchema(faqs),
       ],
     }),
-    [t, locale],
+    [t, locale, faqs],
   );
 
   useSeo({
@@ -77,17 +81,9 @@ export function RadiografiaPage() {
         <p className="text-sm leading-relaxed text-slate-600">{t("xray.whatBody")}</p>
       </section>
 
-      <section className="space-y-4">
-        <h2 className="text-xl font-semibold text-slate-900">{t("xray.faqTitle")}</h2>
-        <dl className="space-y-4">
-          {FAQ_KEYS.map((k) => (
-            <div key={k}>
-              <dt className="font-medium text-slate-900">{t(`xray.faq.${k}.q`)}</dt>
-              <dd className="mt-1 text-sm leading-relaxed text-slate-600">{t(`xray.faq.${k}.a`)}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
+      {locale === "en" && <XrayGuideEn />}
+
+      <GuideFaqs title={t("xray.faqTitle")} faqs={faqs} />
 
       <section className="rounded-2xl bg-brand-50 p-6 ring-1 ring-brand-200">
         <h2 className="text-lg font-semibold text-slate-900">{t("xray.ctaTitle")}</h2>
@@ -101,6 +97,8 @@ export function RadiografiaPage() {
           </LocaleLink>
         </div>
       </section>
+
+      <RelatedTools />
 
       <p className="text-xs text-slate-400">{t("xray.disclaimer")}</p>
     </div>

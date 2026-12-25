@@ -355,8 +355,8 @@
     "taxNote": "This calculator is a general calculation aid and does not constitute tax advice. Consult a professional for your tax return."
   },
   "forecast": {
-    "seoTitle": "ETF portfolio forecast & simulation calculator | TrimmTrack",
-    "title": "ETF Simulator",
+    "seoTitle": "ETF Simulator — free Monte Carlo growth projection | TrimmTrack",
+    "title": "Free ETF Simulator",
     "subtitle": "Project how an investment could grow with recurring contributions, fees and an uncertainty band (Monte Carlo). Not a prediction — a range of scenarios.",
     "anyAsset": "It doesn't have to be ETFs: use it to simulate any yield — a stock, a fund, bonds, a savings deposit or a mixed portfolio. Just set the expected annual return and the volatility.",
     "currency": "Currency",
@@ -800,7 +800,7 @@
   },
   "fifo": {
     "title": "FIFO calculator",
-    "intro": "If you sell in several batches or at different prices, compute the realized result here using the FIFO method (shares bought first are sold first). Enter the operations in chronological order; each sell's result is what goes in the «Resultat» column.",
+    "intro": "Enter your trades from oldest to newest. Each sale is matched against the oldest shares you still hold, and its gain or loss appears on that row. Use one currency throughout; fees are optional.",
     "opType": "Operation",
     "buy": "Buy",
     "sell": "Sell",
@@ -813,7 +813,9 @@
     "oversold": "Selling more shares than you hold",
     "remaining": "Remaining shares",
     "remainingCost": "Remaining avg cost",
-    "totalRealized": "Total realized result"
+    "totalRealized": "Total realized result",
+    "fee": "Fee",
+    "example": "Fill in an example"
   },
   "howTo": {
     "title": "How to prepare my Excel",
@@ -1125,10 +1127,10 @@
     "disclaimer": "TrimmTrack is not a registered financial adviser. This document is informational and is not an investment recommendation."
   },
   "xray": {
-    "seoTitle": "Free portfolio X-ray | Analyze your stock portfolio — TrimmTrack",
-    "seoDesc": "Drop your broker Excel or type your holdings and instantly get a diversification grade, concentration, geographic exposure and risk flags. Free, no sign-up.",
+    "seoTitle": "Free Portfolio X-Ray Tool — grade your diversification | TrimmTrack",
+    "seoDesc": "Free portfolio X-ray: type your holdings or drop an Excel and get a diversification grade from A+ to F, concentration, region and sector exposure and risk flags. No signup.",
     "eyebrow": "Free tool",
-    "h1": "Your portfolio X-ray",
+    "h1": "Free Portfolio X-Ray Tool",
     "lead": "Drop your broker Excel (or type a few holdings) and in seconds get a diversification grade, your concentration, exposure by region and the hidden risks. No account. Nothing is stored.",
     "short": "X-Ray",
     "tabSaved": "My dashboard Excel",
@@ -1155,10 +1157,10 @@
     "needFormatLink": "See how to prepare the Excel",
     "manualTicker": "Ticker",
     "manualShares": "Shares",
-    "manualAvg": "Avg price (€)",
+    "manualAvg": "Avg price ({{currency}})",
     "manualRemove": "Remove row",
     "manualAdd": "+ Add a holding",
-    "manualHint": "Yahoo Finance ticker (e.g. AAPL, SAN.MC, ASML). Average price in euros.",
+    "manualHint": "Yahoo Finance ticker (e.g. AAPL, SAN.MC, ASML). Average price in {{currency}}; switch currency at the top.",
     "generate": "Generate the X-ray",
     "loading": "Analyzing {{done}}/{{total}} holdings…",
     "tryAgain": "Try again",
@@ -1166,7 +1168,8 @@
       "noPositions": "We found no open positions. Check the Excel or add holdings manually.",
       "parse": "We couldn't read this file. Make sure it's the Excel in the expected format.",
       "manual": "Enter at least one holding with a ticker, shares and average price.",
-      "rates": "We couldn't get the exchange rate to read your purchase prices. Please try again in a moment."
+      "rates": "We couldn't get the exchange rate to read your purchase prices. Please try again in a moment.",
+      "fx": "We couldn't get the exchange rate. Try again, or enter prices in euros."
     },
     "downloadImage": "Download the image",
     "continue": "Continue to the full dashboard",
@@ -1272,7 +1275,9 @@
       "effN": "Effective holdings",
       "return": "Return",
       "cta": "X-ray your portfolio free · trimmtrack.com"
-    }
+    },
+    "tryExample": "Try it with a sample portfolio",
+    "exampleNote": "Sample portfolio, with made-up purchase prices."
   },
   "tools": {
     "faqHeading": "Frequently asked questions",
@@ -1281,7 +1286,8 @@
     "grahamShort": "Graham number",
     "monteCarloShort": "Monte Carlo",
     "groupLabel": "Calculators",
-    "currencyLine": "Free, no signup. Works in US dollars (USD) or euros (EUR) — pick your currency above."
+    "currencyLine": "Free, no signup. Works in US dollars (USD) or euros (EUR) — pick your currency above.",
+    "related": "Related tools"
   },
   "notFound": {
     "title": "Page not found (404) | TrimmTrack",
