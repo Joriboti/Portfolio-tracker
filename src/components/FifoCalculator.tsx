@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { matchFifo } from "@/lib/fifo-calc";
 
 type OpType = "buy" | "sell";
 
@@ -8,22 +9,12 @@ interface Op {
   type: OpType;
   shares: string;
   price: string;
-}
-
-interface Lot {
-  shares: number;
-  price: number;
-}
-
-interface Computed {
-  // FIFO realized result for a sell op (null for buys / invalid rows).
-  result: number | null;
-  oversold: boolean;
+  fee: string;
 }
 
 let nextId = 1;
-function makeOp(type: OpType): Op {
-  return { id: nextId++, type, shares: "", price: "" };
+function makeOp(type: OpType, shares = "", price = ""): Op {
+  return { id: nextId++, type, shares, price, fee: "" };
 }
 
 /**
@@ -37,53 +28,7 @@ export function FifoCalculator() {
   const { t } = useTranslation();
   const [ops, setOps] = useState<Op[]>(() => [makeOp("buy"), makeOp("sell")]);
 
-  const { rows, remainingShares, remainingCost, totalRealized } = useMemo(() => {
-    const lots: Lot[] = [];
-    const rows: Computed[] = [];
-    let totalRealized = 0;
-
-    for (const op of ops) {
-      const shares = Number(op.shares);
-      const price = Number(op.price);
-      const valid =
-        op.shares !== "" &&
-        op.price !== "" &&
-        Number.isFinite(shares) &&
-        Number.isFinite(price) &&
-        shares > 0;
-
-      if (!valid) {
-        rows.push({ result: null, oversold: false });
-        continue;
-      }
-
-      if (op.type === "buy") {
-        lots.push({ shares, price });
-        rows.push({ result: null, oversold: false });
-        continue;
-      }
-
-      // Sell: consume earliest lots first (FIFO).
-      let toSell = shares;
-      let result = 0;
-      while (toSell > 0 && lots.length > 0) {
-        const lot = lots[0];
-        const take = Math.min(toSell, lot.shares);
-        result += take * (price - lot.price);
-        lot.shares -= take;
-        toSell -= take;
-        if (lot.shares <= 1e-9) lots.shift();
-      }
-      totalRealized += result;
-      rows.push({ result, oversold: toSell > 1e-9 });
-    }
-
-    const remainingShares = lots.reduce((s, l) => s + l.shares, 0);
-    const remainingValue = lots.reduce((s, l) => s + l.shares * l.price, 0);
-    const remainingCost = remainingShares > 0 ? remainingValue / remainingShares : 0;
-
-    return { rows, remainingShares, remainingCost, totalRealized };
-  }, [ops]);
+  const { rows, remainingShares, remainingCost, totalRealized } = useMemo(() => matchFifo(ops), [ops]);
 
   function update(id: number, patch: Partial<Op>) {
     setOps((prev) => prev.map((o) => (o.id === id ? { ...o, ...patch } : o)));
@@ -93,6 +38,10 @@ export function FifoCalculator() {
   }
   function removeRow(id: number) {
     setOps((prev) => prev.filter((o) => o.id !== id));
+  }
+  // Same trades as the worked example on the English landing page.
+  function loadExample() {
+    setOps([makeOp("buy", "10", "100"), makeOp("buy", "10", "150"), makeOp("sell", "15", "200")]);
   }
   function reset() {
     setOps([makeOp("buy"), makeOp("sell")]);
@@ -106,12 +55,13 @@ export function FifoCalculator() {
       <p className="text-sm text-slate-600">{t("fifo.intro")}</p>
 
       <div className="mt-4 overflow-x-auto">
-        <table className="table-base">
+        <table className="table-base max-sm:[&_td]:!px-1 max-sm:[&_th]:!px-1">
           <thead className="bg-slate-50">
             <tr>
               <th className="text-left">{t("fifo.opType")}</th>
               <th className="text-left">{t("fifo.shares")}</th>
               <th className="text-left">{t("fifo.price")}</th>
+              <th className="text-left">{t("fifo.fee")}</th>
               <th className="text-right">{t("fifo.result")}</th>
               <th />
             </tr>
@@ -140,7 +90,7 @@ export function FifoCalculator() {
                       step="any"
                       value={op.shares}
                       onChange={(e) => update(op.id, { shares: e.target.value })}
-                      className="w-24 rounded-md border border-slate-200 px-2 py-1 text-sm text-right"
+                      className="w-14 rounded-md border border-slate-200 px-1.5 sm:w-24 sm:px-2 py-1 text-sm text-right"
                     />
                   </td>
                   <td>
@@ -150,7 +100,19 @@ export function FifoCalculator() {
                       step="any"
                       value={op.price}
                       onChange={(e) => update(op.id, { price: e.target.value })}
-                      className="w-24 rounded-md border border-slate-200 px-2 py-1 text-sm text-right"
+                      className="w-14 rounded-md border border-slate-200 px-1.5 sm:w-24 sm:px-2 py-1 text-sm text-right"
+                    />
+                  </td>
+                  <td>
+                    <input
+                      type="number"
+                      min="0"
+                      step="any"
+                      value={op.fee}
+                      placeholder="0"
+                      aria-label={t("fifo.fee")}
+                      onChange={(e) => update(op.id, { fee: e.target.value })}
+                      className="w-11 rounded-md border border-slate-200 px-1.5 sm:w-20 sm:px-2 py-1 text-sm text-right"
                     />
                   </td>
                   <td className="text-right tabular-nums">
@@ -186,9 +148,12 @@ export function FifoCalculator() {
         </table>
       </div>
 
-      <div className="mt-3 flex gap-3">
+      <div className="mt-3 flex flex-wrap gap-3">
         <button onClick={addRow} className="btn-ghost text-xs px-3 py-1.5">
           + {t("fifo.addRow")}
+        </button>
+        <button onClick={loadExample} className="btn-ghost text-xs px-3 py-1.5">
+          {t("fifo.example")}
         </button>
         <button onClick={reset} className="btn-ghost text-xs px-3 py-1.5">
           {t("fifo.reset")}

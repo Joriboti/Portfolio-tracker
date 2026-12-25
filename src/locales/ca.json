@@ -794,7 +794,9 @@
     "oversold": "Vens més títols dels que tens",
     "remaining": "Títols restants",
     "remainingCost": "Cost mitjà restant",
-    "totalRealized": "Resultat realitzat total"
+    "totalRealized": "Resultat realitzat total",
+    "fee": "Comissió",
+    "example": "Omple amb un exemple"
   },
   "howTo": {
     "title": "Com preparar el meu Excel",
@@ -1135,17 +1137,18 @@
     "needFormatLink": "Mira com preparar l'Excel",
     "manualTicker": "Ticker",
     "manualShares": "Accions",
-    "manualAvg": "Preu mitjà (€)",
+    "manualAvg": "Preu mitjà ({{currency}})",
     "manualRemove": "Treu la fila",
     "manualAdd": "+ Afegeix una posició",
-    "manualHint": "Ticker de Yahoo Finance (p. ex. AAPL, SAN.MC, ASML). El preu mitjà en euros.",
+    "manualHint": "Ticker de Yahoo Finance (p. ex. AAPL, SAN.MC, ASML). El preu mitjà en {{currency}}; canvia la divisa a dalt.",
     "generate": "Genera la radiografia",
     "loading": "Analitzant {{done}}/{{total}} posicions…",
     "tryAgain": "Torna-ho a provar",
     "errors": {
       "noPositions": "No hem trobat cap posició oberta. Comprova l'Excel o afegeix posicions a mà.",
       "parse": "No hem pogut llegir aquest fitxer. Assegura't que és l'Excel amb el format esperat.",
-      "manual": "Escriu almenys una posició amb ticker, accions i preu mitjà."
+      "manual": "Escriu almenys una posició amb ticker, accions i preu mitjà.",
+      "fx": "No hem pogut obtenir el canvi de divisa. Torna-ho a provar o entra els preus en euros."
     },
     "downloadImage": "Descarrega la imatge",
     "continue": "Continua al panell complet",
@@ -1251,7 +1254,9 @@
       "effN": "Posicions efectives",
       "return": "Rendiment",
       "cta": "Analitza la teva cartera gratis · trimmtrack.com"
-    }
+    },
+    "tryExample": "Prova-ho amb una cartera d'exemple",
+    "exampleNote": "Cartera d'exemple, amb preus de compra inventats."
   },
   "tools": {
     "faqHeading": "Preguntes freqüents",
@@ -1260,7 +1265,8 @@
     "grahamShort": "Número de Graham",
     "monteCarloShort": "Monte Carlo",
     "groupLabel": "Calculadores",
-    "currencyLine": "Gratuït i sense registre. Funciona en dòlars dels EUA (USD) o en euros (EUR): tria la divisa a dalt."
+    "currencyLine": "Gratuït i sense registre. Funciona en dòlars dels EUA (USD) o en euros (EUR): tria la divisa a dalt.",
+    "related": "Eines relacionades"
   },
   "notFound": {
     "title": "Pàgina no trobada (404) | TrimmTrack",

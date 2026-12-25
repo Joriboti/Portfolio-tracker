@@ -12,6 +12,8 @@ import {
 } from "@/lib/excel-parser";
 import { getLiveCompany, getPortfolio, getSotpQuotes } from "@/lib/api";
 import { formatMoney, formatPct } from "@/lib/currency";
+import { numberLocale } from "@/lib/money";
+import { useDisplayCurrency } from "@/lib/preferences";
 import { useUser } from "@/hooks/useUser";
 import { getTrialTxns, hasTrial, setTrialFromExcel } from "@/lib/trial";
 import { SPREADSHEET_ACCEPT } from "@/lib/sheet-link";
@@ -105,8 +107,22 @@ function toEur(amount: number, ccy: string | null, rates: Record<string, number>
   return usd / eur;
 }
 
+type Source = Tab | "example";
 type Mode = "input" | "loading" | "result" | "error";
 type Tab = "saved" | "excel" | "manual";
+// What a visitor without a file at hand can run to see a finished X-ray.
+// Shares and purchase prices (EUR) are invented and labelled as such.
+const EXAMPLE: [ticker: string, shares: number, avgCostEur: number][] = [
+  ["AAPL", 20, 230],
+  ["MSFT", 10, 390],
+  ["JNJ", 15, 170],
+  ["KO", 40, 52],
+  ["ASML", 3, 950],
+  ["SAN.MC", 300, 8],
+  ["ULVR.L", 30, 45],
+  ["7203.T", 100, 15],
+];
+
 type ManualRow = { ticker: string; shares: string; avgCost: string };
 
 // The portfolio the visitor already has in the app — the Excel they imported
@@ -136,7 +152,11 @@ export function PortfolioXray() {
   const [txns, setTxns] = useState<Transaction[]>([]);
   // Where the analysed transactions came from. "saved" ones already live in the
   // dashboard, so the "continue" CTA must not re-import them.
-  const [source, setSource] = useState<Tab>("excel");
+  const [source, setSource] = useState<Source>("excel");
+  // USD per EUR seen by the last run, to show the total in dollars.
+  const [usdPerEur, setUsdPerEur] = useState<number | null>(null);
+  const { currency } = useDisplayCurrency();
+  const manualCurrency = currency === "USD" ? "USD" : "EUR";
   const [progress, setProgress] = useState({ done: 0, total: 0 });
   const [error, setError] = useState<string>("");
   const [truncated, setTruncated] = useState(false);
@@ -285,6 +305,8 @@ export function PortfolioXray() {
         if (price != null) rates[c] = price;
       }
 
+      setUsdPerEur(rates["EUR"] ?? null);
+
       // 3) Assemble the pure X-ray input.
       const holdings: XrayHoldingInput[] = positions.map((p, i) => {
         const c = companies[i];
@@ -335,20 +357,8 @@ export function PortfolioXray() {
     void generate(saved.txns, saved.dividends, saved.interests);
   }
 
-  function onManualSubmit() {
-    const rows = manual
-      .map((r) => ({
-        ticker: r.ticker.trim().toUpperCase(),
-        shares: parseFloat(r.shares.replace(",", ".")),
-        avgCost: parseFloat(r.avgCost.replace(",", ".")),
-      }))
-      .filter((r) => r.ticker && Number.isFinite(r.shares) && r.shares > 0 && Number.isFinite(r.avgCost) && r.avgCost > 0);
-    if (rows.length === 0) {
-      setError(t("xray.errors.manual"));
-      setMode("error");
-      return;
-    }
-    const built: Transaction[] = rows.map((r) => ({
+  function toBuys(rows: { ticker: string; shares: number; avgCost: number }[]): Transaction[] {
+    return rows.map((r) => ({
       ticker: r.ticker,
       shares: r.shares,
       buyPrice: r.avgCost,
@@ -361,6 +371,44 @@ export function PortfolioXray() {
       result: null,
       portfolio: "manual",
     }));
+  }
+
+  function onExample() {
+    setSource("example");
+    void generate(
+      toBuys(EXAMPLE.map(([ticker, shares, avgCost]) => ({ ticker, shares, avgCost }))),
+      [],
+      [],
+    );
+  }
+
+  async function onManualSubmit() {
+    const rows = manual
+      .map((r) => ({
+        ticker: r.ticker.trim().toUpperCase(),
+        shares: parseFloat(r.shares.replace(",", ".")),
+        avgCost: parseFloat(r.avgCost.replace(",", ".")),
+      }))
+      .filter((r) => r.ticker && Number.isFinite(r.shares) && r.shares > 0 && Number.isFinite(r.avgCost) && r.avgCost > 0);
+    if (rows.length === 0) {
+      setError(t("xray.errors.manual"));
+      setMode("error");
+      return;
+    }
+    // The transaction book is in euros: dollar prices are converted at today's
+    // rate, and the X-ray stops rather than read dollars as euros.
+    let perEur = 1;
+    if (manualCurrency === "USD") {
+      const fx = await getSotpQuotes(["EURUSD=X"]).catch(() => null);
+      const rate = fx?.["EURUSD=X"]?.price;
+      if (!rate) {
+        setError(t("xray.errors.fx"));
+        setMode("error");
+        return;
+      }
+      perEur = rate;
+    }
+    const built = toBuys(rows.map((r) => ({ ...r, avgCost: r.avgCost / perEur })));
     setSource("manual");
     void generate(built, [], []);
   }
@@ -376,6 +424,7 @@ export function PortfolioXray() {
   function continueToDashboard() {
     // A saved portfolio is already in the dashboard (account or trial);
     // re-seeding the trial would duplicate it on the way in.
+    if (source === "example") return navigate("/upload");
     if (source !== "saved") setTrialFromExcel(txns);
     navigate("/dashboard");
   }
@@ -409,6 +458,8 @@ export function PortfolioXray() {
       <XrayResult
         report={report}
         truncated={truncated}
+        example={source === "example"}
+        usdPerEur={currency === "USD" ? usdPerEur : null}
         onReset={reset}
         onContinue={continueToDashboard}
       />
@@ -482,7 +533,7 @@ export function PortfolioXray() {
             <div className="hidden gap-2 px-1 text-xs text-slate-500 sm:grid sm:grid-cols-[1fr_90px_110px_32px]">
               <span>{t("xray.manualTicker")}</span>
               <span className="text-right">{t("xray.manualShares")}</span>
-              <span className="text-right">{t("xray.manualAvg")}</span>
+              <span className="text-right">{t("xray.manualAvg", { currency: manualCurrency })}</span>
               <span />
             </div>
             {manual.map((r, i) => (
@@ -523,11 +574,18 @@ export function PortfolioXray() {
           >
             {t("xray.manualAdd")}
           </button>
-          <p className="mt-2 text-xs text-slate-400">{t("xray.manualHint")}</p>
-          <button onClick={onManualSubmit} className="btn-primary mt-4 w-full">
+          <p className="mt-2 text-xs text-slate-400">{t("xray.manualHint", { currency: manualCurrency })}</p>
+          <button onClick={() => void onManualSubmit()} className="btn-primary mt-4 w-full">
             {t("xray.generate")}
           </button>
         </div>
+      )}
+      {tab !== "saved" && (
+        <p className="mt-4 text-center">
+          <button onClick={onExample} className="text-sm font-medium text-brand-700 hover:underline">
+            {t("xray.tryExample")}
+          </button>
+        </p>
       )}
     </div>
   );
@@ -548,7 +606,7 @@ function SavedPanel({
   onRetry: () => void;
   onUseExcel: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   if (saved.status === "loading" || saved.status === "idle") {
     return (
@@ -609,7 +667,7 @@ function SavedPanel({
           >
             <span className="font-medium text-slate-800">{p.ticker}</span>
             <span className="tabular-nums text-slate-500">
-              {p.shares.toLocaleString("ca-ES", { maximumFractionDigits: 4 })} ·{" "}
+              {p.shares.toLocaleString(numberLocale(i18n.language), { maximumFractionDigits: 4 })} ·{" "}
               {formatMoney(p.totalCost, "EUR")}
             </span>
           </div>
@@ -654,15 +712,20 @@ function TabBtn({ active, onClick, children }: { active: boolean; onClick: () =>
 function XrayResult({
   report,
   truncated,
+  example,
+  usdPerEur,
   onReset,
   onContinue,
 }: {
   report: XrayReport;
   truncated: boolean;
+  example: boolean;
+  /** Set when the total should be shown in dollars; null keeps euros. */
+  usdPerEur: number | null;
   onReset: () => void;
   onContinue: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const si = report.sinceInception;
 
   const cardSvg = useMemo(() => buildCardSvg(report, {
@@ -707,6 +770,7 @@ function XrayResult({
         </button>
       </div>
 
+      {example && <p className="text-sm text-slate-500">{t("xray.exampleNote")}</p>}
       {truncated && (
         <p className="text-xs text-amber-600">{t("xray.truncated", { max: MAX_LOOKUPS })}</p>
       )}
@@ -714,11 +778,13 @@ function XrayResult({
       {/* Metric tiles */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <Tile label={t("xray.metrics.holdings")} value={String(report.holdingsCount)} />
-        <Tile label={t("xray.metrics.value")} value={formatMoney(report.totalValueEur, "EUR")} />
+        <Tile label={t("xray.metrics.value")} value={usdPerEur
+              ? formatMoney(report.totalValueEur * usdPerEur, "USD")
+              : formatMoney(report.totalValueEur, "EUR")} />
         <Tile label={t("xray.metrics.topPos")} value={formatPct(report.concentration.top1)} />
         <Tile
           label={t("xray.metrics.effN")}
-          value={report.concentration.effectiveN.toLocaleString("ca-ES", { maximumFractionDigits: 1 })}
+          value={report.concentration.effectiveN.toLocaleString(numberLocale(i18n.language), { maximumFractionDigits: 1 })}
         />
         <Tile
           label={t("xray.metrics.return")}
@@ -769,7 +835,7 @@ function XrayResult({
           <p className="text-slate-700">
             {t("xray.weightedPe")}:{" "}
             <span className="font-semibold text-slate-900">
-              {report.weightedPe.toLocaleString("ca-ES", { maximumFractionDigits: 1 })}×
+              {report.weightedPe.toLocaleString(numberLocale(i18n.language), { maximumFractionDigits: 1 })}×
             </span>
           </p>
           {report.peCoverage < 0.95 && (
@@ -1001,8 +1067,8 @@ function buildCardSvg(report: XrayReport, L: CardLabels): string {
   <text x="64" y="180" font-family="${sans}" font-size="18" letter-spacing="3" fill="${muted}">${esc(L.kicker.toUpperCase())}</text>
 
   <circle cx="230" cy="336" r="128" fill="none" stroke="${gc}" stroke-width="8" stroke-opacity="0.9"/>
-  <text x="230" y="360" text-anchor="middle" font-family="${serif}" font-size="150" font-weight="700" fill="${cream}">${esc(report.grade)}</text>
-  <text x="230" y="512" text-anchor="middle" font-family="${sans}" font-size="24" fill="${muted}">${esc(L.scoreOf)}</text>
+  <text x="230" y="368" text-anchor="middle" font-family="${serif}" font-size="130" font-weight="700" fill="${cream}">${esc(report.grade)}</text>
+  <text x="230" y="418" text-anchor="middle" font-family="${sans}" font-size="24" fill="${muted}">${esc(L.scoreOf)}</text>
 
   ${rowSvg}
 

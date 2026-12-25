@@ -794,7 +794,9 @@
     "oversold": "Vendes más títulos de los que tienes",
     "remaining": "Títulos restantes",
     "remainingCost": "Coste medio restante",
-    "totalRealized": "Resultado realizado total"
+    "totalRealized": "Resultado realizado total",
+    "fee": "Comisión",
+    "example": "Rellena con un ejemplo"
   },
   "howTo": {
     "title": "Cómo preparar mi Excel",
@@ -1135,17 +1137,18 @@
     "needFormatLink": "Mira cómo preparar el Excel",
     "manualTicker": "Ticker",
     "manualShares": "Acciones",
-    "manualAvg": "Precio medio (€)",
+    "manualAvg": "Precio medio ({{currency}})",
     "manualRemove": "Quitar fila",
     "manualAdd": "+ Añadir una posición",
-    "manualHint": "Ticker de Yahoo Finance (p. ej. AAPL, SAN.MC, ASML). El precio medio en euros.",
+    "manualHint": "Ticker de Yahoo Finance (p. ej. AAPL, SAN.MC, ASML). El precio medio en {{currency}}; cambia la divisa arriba.",
     "generate": "Genera la radiografía",
     "loading": "Analizando {{done}}/{{total}} posiciones…",
     "tryAgain": "Vuelve a intentarlo",
     "errors": {
       "noPositions": "No hemos encontrado ninguna posición abierta. Revisa el Excel o añade posiciones a mano.",
       "parse": "No hemos podido leer este archivo. Asegúrate de que es el Excel con el formato esperado.",
-      "manual": "Escribe al menos una posición con ticker, acciones y precio medio."
+      "manual": "Escribe al menos una posición con ticker, acciones y precio medio.",
+      "fx": "No hemos podido obtener el cambio de divisa. Vuelve a intentarlo o introduce los precios en euros."
     },
     "downloadImage": "Descarga la imagen",
     "continue": "Continúa al panel completo",
@@ -1251,7 +1254,9 @@
       "effN": "Posiciones efectivas",
       "return": "Rentabilidad",
       "cta": "Analiza tu cartera gratis · trimmtrack.com"
-    }
+    },
+    "tryExample": "Pruébalo con una cartera de ejemplo",
+    "exampleNote": "Cartera de ejemplo, con precios de compra inventados."
   },
   "tools": {
     "faqHeading": "Preguntas frecuentes",
@@ -1260,7 +1265,8 @@
     "grahamShort": "Número de Graham",
     "monteCarloShort": "Monte Carlo",
     "groupLabel": "Calculadoras",
-    "currencyLine": "Gratis y sin registro. Funciona en dólares estadounidenses (USD) o en euros (EUR): elige la divisa arriba."
+    "currencyLine": "Gratis y sin registro. Funciona en dólares estadounidenses (USD) o en euros (EUR): elige la divisa arriba.",
+    "related": "Herramientas relacionadas"
   },
   "notFound": {
     "title": "Página no encontrada (404) | TrimmTrack",

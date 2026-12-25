@@ -5,6 +5,7 @@ import { LocaleLink, useLocale } from "@/components/LocaleLink";
 import { useTranslation } from "react-i18next";
 import { FifoCalculator } from "@/components/FifoCalculator";
 import { useSeo } from "@/lib/seo";
+import { RelatedTools } from "@/components/tools/RelatedTools";
 
 // Public, indexable landing page for the FIFO realized-gain calculator. The
 // calculator itself already lives inside /upload; this standalone page targets
@@ -97,6 +98,8 @@ export function FifoCalculatorPage() {
           </LocaleLink>
         </div>
       </section>
+
+      <RelatedTools />
 
       <p className="text-xs text-slate-400">{t("fifoPage.taxNote")}</p>
     </div>
