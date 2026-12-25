@@ -3,10 +3,12 @@ import {
   annualLabel,
   cashFlowPanel,
   estimateBar,
+  latestFxRate,
   quarterLabel,
   series,
   ttm,
   yoyLatest,
+  type CompanyStatements,
   type QuarterEstimate,
   type StatementMetrics,
   type StatementRow,
@@ -87,6 +89,42 @@ describe("ttm", () => {
       row("2025-12-31", { sbc: 4 }),
     ];
     expect(ttm(gap, "sbc")).toBeNull();
+  });
+  it("is not thrown off by share-count-only rows between quarters", () => {
+    const rows = [
+      row("2025-12-31", { sbc: 1 }),
+      row("2026-01-22", { shares: 9 }),
+      row("2026-03-31", { sbc: 2 }),
+      row("2026-06-30", { sbc: 3 }),
+      row("2026-07-23", { shares: 9 }),
+      row("2026-09-30", { sbc: 4 }),
+    ];
+    expect(ttm(rows, "sbc")).toBe(10);
+  });
+});
+
+describe("latestFxRate", () => {
+  const payload = (from: string, to: string, fx?: CompanyStatements["fx"]) =>
+    ({
+      ticker: "X",
+      panel: { financialCurrency: from, quoteCurrency: to },
+      prices: [],
+      fx,
+      quarters: [],
+      annual: [],
+    }) as unknown as CompanyStatements;
+  it("is 1 for one currency, the newest rate for two, null when unknown", () => {
+    expect(latestFxRate(payload("USD", "USD"))).toBe(1);
+    expect(latestFxRate(payload("GBP", "GBp"))).toBe(1);
+    expect(
+      latestFxRate(
+        payload("TWD", "USD", [
+          { date: "2026-12-18", rate: 0.031 },
+          { date: "2026-12-25", rate: 0.03 },
+        ]),
+      ),
+    ).toBe(0.03);
+    expect(latestFxRate(payload("TWD", "USD"))).toBeNull();
   });
 });
 

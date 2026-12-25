@@ -17,6 +17,7 @@ import {
   estimateBar,
   formatCompact,
   formatSignedPct,
+  latestFxRate,
   quarterLabel,
   ttm,
   yoyLatest,
@@ -95,16 +96,17 @@ export function CompanyOverview({ company }: { company: LiveCompany }) {
   const panel = data?.panel ?? null;
   const quarters = data?.quarters ?? [];
 
-  const cf = useMemo(
-    () =>
-      cashFlowPanel({
-        freeCashflow: f.freeCashflow,
-        sharesOutstanding: f.sharesOutstanding,
-        price: company.price,
-        sbcTtm: ttm(quarters, "sbc"),
-      }),
-    [f.freeCashflow, f.sharesOutstanding, company.price, quarters],
-  );
+  const cf = useMemo(() => {
+    // Free cash flow arrives in the quote currency; the statements do not.
+    const sbc = ttm(quarters, "sbc");
+    const rate = latestFxRate(data);
+    return cashFlowPanel({
+      freeCashflow: f.freeCashflow,
+      sharesOutstanding: f.sharesOutstanding,
+      price: company.price,
+      sbcTtm: sbc != null && rate != null ? sbc * rate : null,
+    });
+  }, [f.freeCashflow, f.sharesOutstanding, company.price, quarters, data]);
 
   const revenueYoY = useMemo(() => yoyLatest(quarters, "revenue"), [quarters]);
   const earningsYoY = useMemo(() => yoyLatest(quarters, "netIncome"), [quarters]);

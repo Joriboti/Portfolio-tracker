@@ -12,7 +12,9 @@
 // click or next weekly cron) continues where it left off. Every field can be
 // null/undefined; rows are written with whatever came back.
 
+import { loadFreeCashflow, normaliseSubUnit, type YahooFcfClient } from "./_fcf-core.js";
 import { symbolPairs } from "./_ticker-resolve.js";
+import { sharesBehindPrice } from "../src/lib/trailing.js";
 
 const DELAY_BETWEEN_TICKERS_MS = 400;
 
@@ -46,7 +48,7 @@ type QuoteSummaryShape = {
   price?: Record<string, unknown>;
 };
 
-type YahooClient = {
+type YahooClient = YahooFcfClient & {
   quoteSummary: (
     symbol: string,
     opts: { modules: string[] },
@@ -88,8 +90,9 @@ export async function ensureFundamentalsTable(sql: SqlClient): Promise<void> {
     ALTER TABLE fundamentals
       ADD COLUMN IF NOT EXISTS forward_eps NUMERIC(14, 4)
   `;
-  // Additive columns powering the DCF / Reverse-DCF panel. Absolute values in
-  // the company's financial currency.
+  // Additive columns powering the DCF / Reverse-DCF panel. Absolute values:
+  // free_cashflow in the currency the share is quoted in, debt and cash in the
+  // company's financial currency.
   await sql`ALTER TABLE fundamentals ADD COLUMN IF NOT EXISTS free_cashflow NUMERIC(24, 0)`;
   await sql`ALTER TABLE fundamentals ADD COLUMN IF NOT EXISTS shares_outstanding NUMERIC(24, 0)`;
   await sql`ALTER TABLE fundamentals ADD COLUMN IF NOT EXISTS total_debt NUMERIC(24, 0)`;
@@ -225,11 +228,25 @@ export async function refreshFundamentals(
       const industry = pickStr(ap.industry);
       const currency = pickStr(fd.financialCurrency) ?? pickStr(sd.currency);
       const website = pickStr(ap.website);
-      // DCF inputs. freeCashflow + totalDebt + totalCash live in financialData;
-      // sharesOutstanding in defaultKeyStatistics (fall back to summaryDetail).
-      const freeCashflow = pickNum(fd.freeCashflow);
-      const sharesOutstanding =
-        pickNum(ks.sharesOutstanding) ?? pickNum(sd.sharesOutstanding);
+      // DCF inputs. Free cash flow comes from the statements, in the currency
+      // the share is quoted in (see _fcf-core); the share count covers every
+      // class. totalDebt + totalCash live in financialData.
+      const rawPrice = pickNum(fd.currentPrice);
+      const rawQuoteCcy = pickStr(sd.currency);
+      const quote = rawPrice != null ? normaliseSubUnit(rawPrice, rawQuoteCcy) : null;
+      const freeCashflow = await loadFreeCashflow({
+        sql,
+        yahoo,
+        symbol: info.yahoo,
+        industry,
+        filingCurrency: currency,
+        quoteCurrency: quote?.currency ?? rawQuoteCcy,
+      });
+      const sharesOutstanding = sharesBehindPrice(
+        marketCap,
+        quote?.price ?? rawPrice,
+        pickNum(ks.sharesOutstanding) ?? pickNum(sd.sharesOutstanding),
+      );
       const totalDebt = pickNum(fd.totalDebt);
       const totalCash = pickNum(fd.totalCash);
 

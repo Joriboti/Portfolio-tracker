@@ -453,10 +453,12 @@ export type Fundamentals = {
   marketCap: number | null;
   eps: number | null;
   forwardEps: number | null;
-  // DCF inputs (quote/financial currency, absolute values). Captured from
-  // Yahoo financialData / defaultKeyStatistics; null when not reported.
+  // DCF inputs, absolute values; null when not reported.
+  /** Last twelve months from the statements, in the QUOTE currency. */
   freeCashflow: number | null;
+  /** Every share class, in units of the quoted share (market cap / price). */
   sharesOutstanding: number | null;
+  // Debt and cash stay in the company's financial currency.
   totalDebt: number | null;
   totalCash: number | null;
   sector: string | null;

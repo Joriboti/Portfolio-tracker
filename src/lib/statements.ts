@@ -3,6 +3,7 @@
 // React here — covered by statements.test.ts.
 
 import { formatLargeMoney } from "./money";
+import { trailingSum } from "./trailing";
 
 export type StatementMetrics = {
   revenue: number | null;
@@ -211,17 +212,27 @@ export function estimateBar(
   return null;
 }
 
-/** Sum of the metric over the last 4 quarters; null unless all 4 report it. */
+/**
+ * Sum of the metric over the latest four quarters that report it; null unless
+ * they are four consecutive quarters (see trailingSum for why that is checked).
+ */
 export function ttm(quarters: StatementRow[], key: keyof StatementMetrics): number | null {
-  const last4 = quarters.slice(-4);
-  if (last4.length < 4) return null;
-  let sum = 0;
-  for (const r of last4) {
-    const v = r.metrics[key];
-    if (v == null) return null;
-    sum += v;
-  }
-  return sum;
+  return (
+    trailingSum(quarters.map((r) => ({ periodEnd: r.periodEnd, value: r.metrics[key] })))
+      ?.value ?? null
+  );
+}
+
+/**
+ * Latest filing-currency → quote-currency rate: 1 when they are the same, null
+ * when they differ and the payload carries no rate to convert with.
+ */
+export function latestFxRate(s: CompanyStatements | null): number | null {
+  const from = s?.panel?.financialCurrency;
+  const to = s?.panel?.quoteCurrency;
+  // Statements are always in the major unit; London quotes in pence.
+  if (!from || !to || from.toUpperCase() === to.toUpperCase()) return 1;
+  return s?.fx?.[s.fx.length - 1]?.rate ?? null;
 }
 
 /**
@@ -274,7 +285,10 @@ export function formatSignedPct(fraction: number): string {
   return pct;
 }
 
-/** Derived stat-panel figures that mix live fundamentals with TTM statements. */
+/**
+ * Derived stat-panel figures that mix live fundamentals with TTM statements.
+ * All four inputs in the quote currency.
+ */
 export function cashFlowPanel(input: {
   freeCashflow: number | null;
   sharesOutstanding: number | null;

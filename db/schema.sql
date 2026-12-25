@@ -150,9 +150,11 @@ CREATE TABLE IF NOT EXISTS holding_scenarios (
 ALTER TABLE fundamentals
   ADD COLUMN IF NOT EXISTS forward_eps NUMERIC(14, 4);
 
--- DCF / Reverse-DCF inputs captured from Yahoo (financialData.freeCashflow /
--- totalDebt / totalCash, defaultKeyStatistics.sharesOutstanding). Absolute
--- values in the company's financial currency. Additive for existing DBs.
+-- DCF / Reverse-DCF inputs, absolute values. free_cashflow is twelve months
+-- from the statements, in the currency the share is QUOTED in;
+-- shares_outstanding is market cap / price, so it covers every share class
+-- (api/_fcf-core.ts, src/lib/trailing.ts). total_debt / total_cash come from
+-- Yahoo in the company's financial currency. Additive for existing DBs.
 ALTER TABLE fundamentals
   ADD COLUMN IF NOT EXISTS free_cashflow NUMERIC(24, 0);
 ALTER TABLE fundamentals
