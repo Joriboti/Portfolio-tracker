@@ -7,7 +7,6 @@ import {
   computeAutoDividends,
   computeRealizedPLByYear,
   type Position,
-  type ComputedDividend,
   type YearlyPL,
 } from "@/lib/excel-parser";
 import { convert, formatMoney, formatPct, type Currency } from "@/lib/currency";
@@ -29,6 +28,7 @@ import {
 } from "@/lib/api";
 import { runPriceRefresh } from "@/lib/price-refresh";
 import { transactionsIn } from "@/lib/txn-currency";
+import { dividendIncome, totalIncome, type DividendIncomeRow } from "@/lib/dividend-income";
 import { holdFor } from "@/lib/phases";
 import { buildPositionRow, formatLargeMoney, numberLocale } from "@/lib/money";
 import { NativeAwarePrice } from "@/components/NativePrice";
@@ -234,13 +234,14 @@ function DashboardInner() {
     () => transactionsIn(visibleData?.transactions ?? [], currency, fxRates),
     [visibleData, currency, fxRates],
   );
-  const displayIncome = useMemo(() => {
-    const x = (amount: number) => toDisplay(amount, "EUR", currency, fxRates);
-    return {
-      dividends: (visibleData?.dividends ?? []).map((d) => ({ ...d, amount: x(d.amount) })),
-      interests: (visibleData?.interests ?? []).map((i) => ({ ...i, amount: x(i.amount) })),
-    };
-  }, [visibleData, currency, fxRates]);
+  const displayInterests = useMemo(
+    () =>
+      (visibleData?.interests ?? []).map((i) => ({
+        ...i,
+        amount: toDisplay(i.amount, "EUR", currency, fxRates),
+      })),
+    [visibleData, currency, fxRates],
+  );
   const openPositions = useMemo(
     () => aggregatePositions(eurTxns).filter((p) => p.isOpen),
     [eurTxns],
@@ -258,6 +259,23 @@ function DashboardInner() {
     [visibleData],
   );
 
+  // One list of dividends for every figure on the page. The verifier signs in
+  // EUR, so it gets the same list in EUR.
+  const incomeInput = useMemo(
+    () => ({
+      auto: autoDividends,
+      recorded: visibleData?.dividends ?? [],
+      txns: visibleData?.transactions ?? [],
+      fxRates,
+    }),
+    [autoDividends, visibleData, fxRates],
+  );
+  const income = useMemo(() => dividendIncome({ ...incomeInput, currency }), [incomeInput, currency]);
+  const eurIncome = useMemo(
+    () => dividendIncome({ ...incomeInput, currency: "EUR" }),
+    [incomeInput],
+  );
+
   const openTickers = useMemo(
     () => new Set(openPositions.map((p) => p.ticker)),
     [openPositions],
@@ -271,19 +289,6 @@ function DashboardInner() {
     [allPositions, openTickers],
   );
 
-  const openAutoDividends = useMemo(
-    () => autoDividends.filter((d) => openTickers.has(d.ticker)),
-    [autoDividends, openTickers],
-  );
-
-  const autoDividendsTotal = useMemo(() => {
-    let total = 0;
-    for (const d of openAutoDividends) {
-      total += toDisplay(d.total, d.currency, currency, fxRates);
-    }
-    return total;
-  }, [openAutoDividends, currency, fxRates]);
-
   const yearlyPL = useMemo(
     () => computeRealizedPLByYear(displayTxns),
     [displayTxns],
@@ -291,8 +296,8 @@ function DashboardInner() {
 
   const yearlyBreakdown = useMemo(
     () =>
-      computeYearlyBreakdown(displayTxns, displayIncome.dividends, displayIncome.interests),
-    [displayTxns, displayIncome],
+      computeYearlyBreakdown(displayTxns, income.rows, displayInterests),
+    [displayTxns, income, displayInterests],
   );
 
   // Keyed on the set of open tickers, not the positions array: a portfolio
@@ -468,12 +473,7 @@ function DashboardInner() {
     );
   }
 
-  const manualDividendsTotal = displayIncome.dividends.reduce(
-    (s, d) => s + d.amount,
-    0,
-  );
-  const totalDividends =
-    openAutoDividends.length > 0 ? autoDividendsTotal : manualDividendsTotal;
+  const totalDividends = totalIncome(income.rows);
 
   const realizedPL = allPositions.reduce((s, p) => s + p.realizedPL, 0);
 
@@ -504,8 +504,8 @@ function DashboardInner() {
 
   const since = computeSinceInception({
     txns: displayTxns,
-    dividends: displayIncome.dividends,
-    interests: displayIncome.interests,
+    dividends: income.rows,
+    interests: displayInterests,
     currentValue: totalValue,
     openCost: totalCost,
     realized: realizedPL,
@@ -655,11 +655,10 @@ function DashboardInner() {
       )}
 
       <DividendsCard
-        autoDividends={autoDividends}
-        manualDividends={visibleData?.dividends ?? []}
+        income={income}
         totalValue={totalValue}
         currency={currency}
-        fxRates={fxRates}
+        ratesLoaded={Object.keys(fxRates).length > 0}
       />
 
       {openPositions.length > 0 && (
@@ -762,21 +761,20 @@ function DashboardInner() {
           fxRates={fxRates}
           fundamentals={fundamentals}
           txns={eurTxns}
-          dividends={visibleData?.dividends ?? []}
+          dividends={eurIncome.rows}
           interests={visibleData?.interests ?? []}
         />
       )}
 
-      {openAutoDividends.length > 0 && (
+      {income.rows.length > 0 && (
         <section className="card overflow-x-auto">
           <h2 className="text-lg font-medium text-slate-900 mb-3">
             {t("dashboard.dividendsSection")}
           </h2>
           <DividendsTable
-            dividends={openAutoDividends}
+            dividends={income.rows}
             positions={openInDisplay}
             currency={currency}
-            fxRates={fxRates}
           />
         </section>
       )}
@@ -1484,19 +1482,17 @@ type TickerDividendSummary = {
   ticker: string;
   payments: number;
   total: number;
-  currency: string;
 };
 
 function DividendsTable({
   dividends,
   positions,
   currency,
-  fxRates,
 }: {
-  dividends: ComputedDividend[];
+  /** Already in the display currency; sold holdings included. */
+  dividends: DividendIncomeRow[];
   positions: Position[];
   currency: Currency;
-  fxRates: Record<string, number>;
 }) {
   const { t } = useTranslation();
 
@@ -1507,14 +1503,13 @@ function DividendsTable({
         ticker: d.ticker,
         payments: 0,
         total: 0,
-        currency: d.currency,
       };
       entry.payments++;
-      entry.total += toDisplay(d.total, d.currency, currency, fxRates);
+      entry.total += d.amount;
       map.set(d.ticker, entry);
     }
     return [...map.values()].sort((a, b) => b.total - a.total);
-  }, [dividends, currency, fxRates]);
+  }, [dividends]);
 
   const costByTicker = useMemo(() => {
     const map = new Map<string, number>();
@@ -1543,7 +1538,14 @@ function DividendsTable({
           const yieldOnCost = cost > 0 ? d.total / cost : null;
           return (
             <tr key={d.ticker}>
-              <td className="font-medium">{d.ticker}</td>
+              <td className="font-medium">
+                {d.ticker}
+                {!costByTicker.has(d.ticker) && (
+                  <span className="ml-2 text-xs font-normal text-slate-500">
+                    {t("dividends.soldTag")}
+                  </span>
+                )}
+              </td>
               <td className="text-right">{d.payments}</td>
               <td className="text-right text-brand-700">
                 {formatMoney(d.total, currency)}

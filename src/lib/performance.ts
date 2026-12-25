@@ -11,7 +11,7 @@ import { computeRealizedPLByYear, dedupeTransactions } from "./excel-parser";
 export type YearlyBreakdown = {
   year: number;
   realized: number; // realized P&L from closed sales that year
-  dividends: number; // recorded dividends received that year
+  dividends: number; // dividends that year (see dividend-income.ts)
   interests: number; // recorded interest received that year
   total: number; // realized + dividends + interests
 };
@@ -203,7 +203,7 @@ export type SinceInception = {
   currentValue: number; // current market value of open positions
   unrealized: number; // currentValue − openCost
   realized: number; // lifetime realized P&L from all closed sales
-  dividends: number; // lifetime recorded dividends
+  dividends: number; // lifetime dividends (see dividend-income.ts)
   interests: number; // lifetime recorded interest
   totalGain: number; // unrealized + realized + dividends + interests
   returnPct: number | null; // totalGain / netInvested (cumulative, simple)

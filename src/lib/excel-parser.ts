@@ -899,7 +899,7 @@ const POSITION_ALIASES: Record<string, string> = {
   "PHYSICAL PALLADIUM ETF": "PPFA",
 };
 
-function normalizeTicker(raw: string): string {
+export function normalizeTicker(raw: string): string {
   const upper = raw.trim().toUpperCase();
   return POSITION_ALIASES[upper] ?? upper;
 }
@@ -1104,6 +1104,14 @@ export function computeRealizedPLByYear(txns: Transaction[]): YearlyPL[] {
   return results.sort((a, b) => b.year - a.year);
 }
 
+/**
+ * What each ex-date paid on the shares held that day: bought before it and not
+ * sold before it (selling ON the ex-date still collects, buying on it does not).
+ *
+ * A sale with no date takes its shares out of every ex-date: we can't tell
+ * which dividends came before it, and income that was never received is worse
+ * than income left out.
+ */
 export function computeAutoDividends(
   txns: Transaction[],
   events: DividendEvent[],
@@ -1131,7 +1139,7 @@ export function computeAutoDividends(
         if (t.buyDate < ev.exDate) shares += t.shares;
       }
       if (t.sellShares != null && t.sellShares > 0) {
-        if ((t.sellDate ?? "9999-12-31") < ev.exDate) shares -= t.sellShares;
+        if (t.sellDate == null || t.sellDate < ev.exDate) shares -= t.sellShares;
       }
     }
     shares = Math.max(shares, 0);

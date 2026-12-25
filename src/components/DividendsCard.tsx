@@ -1,67 +1,30 @@
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { convert, formatMoney, formatPct, type Currency } from "@/lib/currency";
-import type { ComputedDividend, Dividend } from "@/lib/excel-parser";
+import { formatMoney, formatPct, type Currency } from "@/lib/currency";
+import type { DividendIncome } from "@/lib/dividend-income";
 import { CompanyLogo } from "@/components/CompanyLogo";
 
-// Dividend income card: what the portfolio actually pays. Everything is
-// derived client-side from data the dashboard already holds — the computed
-// per-ex-date dividends (preferred) or the manual Excel dividend rows as a
-// fallback, mirroring how the dashboard's "Dividends" stat picks its source.
+// Dividend income card: what the portfolio pays, from the same list of
+// dividends the rest of the dashboard adds up (src/lib/dividend-income.ts).
 // Shows trailing-12-month income + portfolio yield, an income-per-year bar
 // chart and a per-ticker breakdown. Hand-rolled SVG, no chart library.
 
-type IncomeEvent = {
-  ticker: string;
-  /** ISO date, or null for undated manual rows (counted in totals only). */
-  date: string | null;
-  /** Amount in the display currency. */
-  amount: number;
-};
-
-function toDisplay(
-  amount: number,
-  fromCurrency: string | null | undefined,
-  display: Currency,
-  fxRates: Record<string, number>,
-): number {
-  if (!fromCurrency || fromCurrency === display) return amount;
-  return convert(amount, fromCurrency as Currency, display, fxRates);
-}
-
 export function DividendsCard({
-  autoDividends,
-  manualDividends,
+  income,
   totalValue,
   currency,
-  fxRates,
+  ratesLoaded,
 }: {
-  /** Computed dividends (per ex-date), full history including closed names. */
-  autoDividends: ComputedDividend[];
-  /** Manual dividend rows from the Excel (EUR book values). */
-  manualDividends: Dividend[];
+  /** In the display currency, full history including closed names. */
+  income: DividendIncome;
   /** Current portfolio market value in the display currency (for the yield). */
   totalValue: number;
   currency: Currency;
-  fxRates: Record<string, number>;
+  /** False until exchange rates arrive: a missing one is not news before that. */
+  ratesLoaded: boolean;
 }) {
   const { t, i18n } = useTranslation();
-
-  const events = useMemo<IncomeEvent[]>(() => {
-    if (autoDividends.length > 0) {
-      return autoDividends.map((d) => ({
-        ticker: d.ticker,
-        date: d.exDate,
-        amount: toDisplay(d.total, d.currency, currency, fxRates),
-      }));
-    }
-    // Manual rows are recorded in EUR (the account/book currency).
-    return manualDividends.map((d) => ({
-      ticker: d.ticker,
-      date: d.date,
-      amount: toDisplay(d.amount, "EUR", currency, fxRates),
-    }));
-  }, [autoDividends, manualDividends, currency, fxRates]);
+  const events = income.rows;
 
   const stats = useMemo(() => {
     const now = Date.now();
@@ -72,7 +35,7 @@ export function DividendsCard({
     const ttmByTicker = new Map<string, number>();
     const allByTicker = new Map<string, number>();
     for (const e of events) {
-      if (!Number.isFinite(e.amount) || e.amount <= 0) continue;
+      if (!Number.isFinite(e.amount)) continue;
       allTime += e.amount;
       allByTicker.set(e.ticker, (allByTicker.get(e.ticker) ?? 0) + e.amount);
       if (!e.date) continue;
@@ -170,6 +133,20 @@ export function DividendsCard({
           )}
         </div>
       </div>
+
+      <div className="space-y-1 text-xs text-slate-500">
+        <p>{t("dividends.grossNote")}</p>
+        {ratesLoaded && income.noRate.length > 0 && (
+          <p className="text-amber-800">
+            {t("dividends.noRate", { list: income.noRate.join(", ") })}
+          </p>
+        )}
+        {income.unmatched.length > 0 && (
+          <p className="text-amber-800">
+            {t("dividends.unmatched", { list: income.unmatched.join(", ") })}
+          </p>
+        )}
+      </div>
     </section>
   );
 }
@@ -193,7 +170,7 @@ function YearBars({
   const barW = Math.min(48, (W - gap * (n + 1)) / n);
   const usedW = n * barW + (n + 1) * gap;
   const offX = Math.max(0, (W - usedW) / 2);
-  const barH = (v: number) => ((H - padT - padB) * v) / maxV;
+  const barH = (v: number) => ((H - padT - padB) * Math.max(v, 0)) / maxV;
 
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="w-full max-w-md" role="img">

@@ -269,7 +269,11 @@
     "title": "Dividends",
     "ttm": "Ingressos últims 12 mesos",
     "yield": "Rendibilitat per dividend (sobre valor)",
-    "allTime": "Total rebut (històric)",
+    "soldTag": "ja venuda",
+    "grossNote": "Imports bruts, sense restar la retenció ni altres impostos. Són una estimació: accions que tenies a la data ex-dividend × dividend per acció, al canvi d'avui. De les empreses que ja has venut, només hi comptem els dividends d'abans de la venda. Si una empresa no té dividends automàtics, fem servir els del teu Excel, tal com els vas escriure.",
+    "noRate": "No inclou {{list}}: falta el tipus de canvi.",
+    "unmatched": "No inclou aquests dividends del teu Excel, perquè el nom no coincideix amb cap operació: {{list}}.",
+    "allTime": "Total brut (històric)",
     "byYear": "Ingressos per any",
     "byTicker": "Per posició (últims 12 mesos)",
     "byTickerAll": "Per posició (històric)",
@@ -492,7 +496,7 @@
     "totalCost": "Cost total",
     "totalPL": "P&L no realitzat",
     "realizedPL": "P&L realitzat",
-    "dividends": "Dividends rebuts",
+    "dividends": "Dividends (bruts)",
     "positions": "Posicions obertes",
     "closedPositions": "Posicions tancades",
     "transactions": "Transaccions",
@@ -528,7 +532,7 @@
     "pieOther": "Altres",
     "pieDownload": "Descarrega imatge",
     "pieEmpty": "No hi ha dades per mostrar el gràfic.",
-    "dividendsSection": "Dividends rebuts per ticker",
+    "dividendsSection": "Dividends per ticker (bruts)",
     "yearAll": "Tot",
     "yearPL": "P&L realitzat {{year}}",
     "headers": {
@@ -545,7 +549,7 @@
     "closedTotal": "Total P&L realitzat (tancades)",
     "divHeaders": {
       "payments": "Pagaments",
-      "total": "Total rebut",
+      "total": "Total brut",
       "yield": "Rendiment"
     },
     "rename": {
@@ -583,7 +587,7 @@
     "realized": "Resultat realitzat",
     "dividends": "Dividends",
     "interests": "Interessos",
-    "sinceHint": "Guany total = plusvàlua latent (obert) + resultat realitzat + dividends + interessos. El rendiment % es calcula sobre el capital net aportat (totes les compres menys totes les vendes) — els diners que has posat realment de la teva butxaca, no el capital reciclat d'una operació a una altra.",
+    "sinceHint": "Guany total = plusvàlua latent (obert) + resultat realitzat + dividends bruts + interessos. El rendiment % es calcula sobre el capital net aportat (totes les compres menys totes les vendes) — els diners que has posat realment de la teva butxaca, no el capital reciclat d'una operació a una altra.",
     "byYear": "Rendiment per any",
     "valueWindow": "Rendiment % disponible des de {{year}}",
     "yearCol": "Any",
@@ -594,7 +598,7 @@
     "needsBackfill": "Per veure el rendiment % de cada any cal descarregar l'històric de preus.",
     "valueError": "No s'ha pogut calcular el rendiment per valor",
     "noYears": "Encara no hi ha dades per any.",
-    "byYearHint": "«Rendiment %» i «Guany de valor» reconstrueixen el valor de mercat de la cartera a final d'any (inclou plusvàlues latents, ~3 anys d'històric). «€ realitzats» són vendes tancades + dividends + interessos d'aquell any, exactes sobre tota la història."
+    "byYearHint": "«Rendiment %» i «Guany de valor» reconstrueixen el valor de mercat de la cartera a final d'any (inclou plusvàlues latents, ~3 anys d'històric). «€ realitzats» són vendes tancades + dividends bruts (estimats) + interessos d'aquell any, sobre tota la història."
   },
   "fundamentals": {
     "perCard": "PER mitjà cartera",
