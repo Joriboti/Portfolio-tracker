@@ -11,6 +11,7 @@ import {
 } from "@/lib/excel-parser";
 import { getPortfolio } from "@/lib/api";
 import { getTrialTxns, hasTrial } from "@/lib/trial";
+import { hasForeignCurrency } from "@/lib/txn-currency";
 import { SPREADSHEET_ACCEPT } from "@/lib/sheet-link";
 import { SheetLinkImport } from "@/components/SheetLinkImport";
 import { useUser } from "@/hooks/useUser";
@@ -164,12 +165,21 @@ export function TaxesPage() {
     goTo("review");
   }
 
+  // The Spanish return needs each amount in euros at the rate of its own day,
+  // which this page does not have. Better no report than dollars in euro boxes.
+  function refuseForeign(txns: TaxData["transactions"]): boolean {
+    if (!hasForeignCurrency(txns)) return false;
+    setSourceError(t("taxes.source.foreignCurrency"));
+    return true;
+  }
+
   async function loadPortfolio() {
     if (!user) return;
     setLoadingPortfolio(true);
     setSourceError(null);
     try {
       const p = await getPortfolio(user.id);
+      if (refuseForeign(p.transactions)) return;
       applyData({
         transactions: p.transactions,
         dividends: p.dividends,
@@ -185,11 +195,12 @@ export function TaxesPage() {
   async function onExcel(file: File) {
     setSourceError(null);
     try {
-      const parsed = parseWorkbook(await file.arrayBuffer());
+      const parsed = parseWorkbook(await file.arrayBuffer(), { fallbackCurrency: "EUR" });
       if (parsed.transactions.length === 0 && parsed.dividends.length === 0) {
         setSourceError(t("taxes.source.excel.empty"));
         return;
       }
+      if (refuseForeign(parsed.transactions)) return;
       applyData({
         transactions: parsed.transactions,
         dividends: parsed.dividends,
@@ -201,7 +212,9 @@ export function TaxesPage() {
   }
 
   function loadTrial() {
-    applyData({ transactions: getTrialTxns(), dividends: [], interests: [] });
+    const txns = getTrialTxns();
+    if (refuseForeign(txns)) return;
+    applyData({ transactions: txns, dividends: [], interests: [] });
   }
 
   const stepIndex = STEPS.indexOf(step);

@@ -429,7 +429,7 @@
     "howToToggle": "Cómo preparar el Excel",
     "orExcel": "o sube un Excel",
     "drop": "Arrastra tu archivo aquí o haz clic para seleccionar",
-    "supports": "Formatos: .xlsx, .xls, .ods o Google Sheets. En el móvil, también puedes elegirlo desde Drive.",
+    "supports": "Formatos: .xlsx, .xls, .ods, .csv o Google Sheets. En el móvil, también puedes elegirlo desde Drive.",
     "preview": {
       "ticker": "Ticker",
       "shares": "Acciones",
@@ -462,9 +462,28 @@
     "excludedHint": "Puedes excluir filas concretas pintando la celda del ticker (columna A) con cualquier color de fondo. Estas no se importarán a la cartera.",
     "errors": {
       "noSheets": "No se ha encontrado ninguna hoja reconocida en el Excel.",
-      "parseFailed": "No se ha podido leer el archivo. Comprueba que siga el formato correcto."
+      "parseFailed": "No se ha podido leer el archivo. Comprueba que siga el formato correcto.",
+      "noCost": "Este archivo no tiene precios de compra, solo los actuales, y no podemos calcular tu ganancia. Exporta una lista con el coste de adquisición o el precio medio, o el historial de operaciones."
     },
-    "previewTitle": "Vista previa"
+    "previewTitle": "Vista previa",
+    "currency": {
+      "label": "Los precios de este archivo están en",
+      "fromFile": "Leído del archivo. Cámbialo si no es correcto.",
+      "assumed": "El archivo no lo dice. Compruébalo antes de importar: el coste y la ganancia dependen de ello.",
+      "mixed": "Cada fila mantiene la moneda que indica el archivo.",
+      "incomeInEur": "Los dividendos, intereses y patrimonio de este archivo se siguen leyendo en euros."
+    },
+    "notices": {
+      "noCost": "Una de las tablas no tiene precios de compra y no se ha importado.",
+      "skippedRows": "Filas no importadas porque no son compras ni ventas (dividendos, ingresos, comisiones…): {{n}}.",
+      "unsupportedTrades": "Las opciones y las ventas en corto no están soportadas. No importadas: {{list}}.",
+      "corporateActions": "Los splits, traspasos y fusiones no se aplican. Comprueba el número de acciones de: {{list}}.",
+      "unreadableRows": "Filas que no se han podido leer porque falta la fecha, la cantidad o el precio: {{n}} (fila {{list}}).",
+      "missingPurchases": "El archivo tiene ventas de {{list}} sin sus compras, y la ganancia y las acciones restantes pueden ser incorrectas. Exporta el historial completo.",
+      "unsupportedCurrency": "No se han importado las filas en {{list}}. Aceptamos EUR, USD, GBP y CHF.",
+      "ambiguousDates": "Las fechas se han leído como mes/día/año. Compruébalas en la vista previa.",
+      "trialCap": "Sin cuenta solo se importan las primeras {{rows}} filas, y los totales pueden quedar incompletos."
+    }
   },
   "dashboard": {
     "title": "Mi cartera",
@@ -886,7 +905,8 @@
         "title": "Datos de prueba",
         "desc": "Continúa con la cartera de prueba que has creado en esta sesión.",
         "use": "Usar la prueba"
-      }
+      },
+      "foreignCurrency": "Estas operaciones están en dólares u otra moneda. La declaración necesita cada importe en euros al cambio de su día, y todavía no lo hacemos. Usa un archivo con los importes en euros."
     },
     "review": {
       "title": "Esto es lo que hemos encontrado de {{year}}",
@@ -1129,7 +1149,7 @@
       "error": "No hemos podido leer la cartera del panel."
     },
     "dropTitle": "Arrastra tu Excel aquí",
-    "dropHint": "o haz clic para elegirlo (.xlsx, .xls, .ods; también desde Drive)",
+    "dropHint": "o haz clic para elegirlo (.xlsx, .xls, .ods, .csv; también desde Drive)",
     "privacy": "Tu Excel se procesa en el navegador. No se envía a ningún sitio ni se guarda.",
     "needFormat": "¿No tienes el formato?",
     "needFormatLink": "Mira cómo preparar el Excel",
@@ -1145,7 +1165,8 @@
     "errors": {
       "noPositions": "No hemos encontrado ninguna posición abierta. Revisa el Excel o añade posiciones a mano.",
       "parse": "No hemos podido leer este archivo. Asegúrate de que es el Excel con el formato esperado.",
-      "manual": "Escribe al menos una posición con ticker, acciones y precio medio."
+      "manual": "Escribe al menos una posición con ticker, acciones y precio medio.",
+      "rates": "No hemos podido obtener el tipo de cambio para leer los precios de compra. Vuelve a intentarlo en un momento."
     },
     "downloadImage": "Descarga la imagen",
     "continue": "Continúa al panel completo",

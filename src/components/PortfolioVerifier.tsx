@@ -93,6 +93,8 @@ export function PortfolioVerifier({
   // Everything the report needs, derived from data the dashboard already holds
   // — no extra network round-trip to publish a card.
   const report = useMemo(() => {
+    // A cost that could not be converted yet must never be signed.
+    if (positions.some((p) => !Number.isFinite(p.totalCost))) return null;
     const holdings: XrayHoldingInput[] = positions.map((p) => {
       const quote = quotes[p.ticker];
       const marketValueEur = quote

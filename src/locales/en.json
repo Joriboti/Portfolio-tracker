@@ -425,11 +425,11 @@
     "title": "Build your portfolio",
     "sectionManual": "Search and add positions",
     "sectionExcel": "From an Excel",
-    "sectionExcelHint": "Upload an Excel with your full transaction history. Below you'll find how to prepare it and a calculator for sell results.",
+    "sectionExcelHint": "Upload an Excel or CSV with your transaction history or your holdings, with English column names or in our template. Below you'll find the template and a calculator for sell results.",
     "howToToggle": "How to prepare the Excel",
     "orExcel": "or upload an Excel",
     "drop": "Drop your file here or click to browse",
-    "supports": "Formats: .xlsx, .xls, .ods or Google Sheets. On your phone you can also pick it from Drive.",
+    "supports": "Formats: .xlsx, .xls, .ods, .csv or Google Sheets. On your phone you can also pick it from Drive.",
     "preview": {
       "ticker": "Ticker",
       "shares": "Shares",
@@ -462,9 +462,28 @@
     "excludedHint": "You can opt out of specific rows by giving the ticker cell (column A) any background colour. Those rows won't be imported into the portfolio.",
     "errors": {
       "noSheets": "No recognized sheet was found in the Excel.",
-      "parseFailed": "Could not read the file. Make sure it follows the expected format."
+      "parseFailed": "Could not read the file. Make sure it follows the expected format.",
+      "noCost": "This file has no purchase prices, only current ones, so we can't work out your gain. Export a list that includes cost basis or average cost, or your transaction history."
     },
-    "previewTitle": "Preview"
+    "previewTitle": "Preview",
+    "currency": {
+      "label": "Prices in this file are in",
+      "fromFile": "Read from the file. Change it if it's wrong.",
+      "assumed": "The file doesn't say. Check it before importing: your cost and gain depend on it.",
+      "mixed": "Each row keeps the currency given in the file.",
+      "incomeInEur": "Dividends, interest and net worth from this file are still read as euros."
+    },
+    "notices": {
+      "noCost": "One of the tables has no purchase prices and was left out.",
+      "skippedRows": "Rows left out because they aren't purchases or sales (dividends, deposits, fees…): {{n}}.",
+      "unsupportedTrades": "Options and short sales aren't supported. Left out: {{list}}.",
+      "corporateActions": "Splits, transfers and mergers aren't applied. Check the number of shares of: {{list}}.",
+      "unreadableRows": "Rows that couldn't be read because the date, quantity or price is missing: {{n}} (row {{list}}).",
+      "missingPurchases": "The file has sales of {{list}} without their purchases, so their gain and remaining shares may be wrong. Export your full history.",
+      "unsupportedCurrency": "Rows in {{list}} were left out. We support EUR, USD, GBP and CHF.",
+      "ambiguousDates": "Dates were read as month/day/year. Check them in the preview.",
+      "trialCap": "Without an account only the first {{rows}} rows are imported, so totals may be incomplete."
+    }
   },
   "dashboard": {
     "title": "My portfolio",
@@ -798,7 +817,7 @@
   },
   "howTo": {
     "title": "How to prepare my Excel",
-    "intro": "If your Excel doesn't follow the expected structure, use the prompt below with an AI (Claude, ChatGPT, Gemini) to convert it. Upload your file + the prompt and it will return a ready-to-use Excel.",
+    "intro": "A table with English column names (symbol, quantity, date and price, or cost basis) can usually be uploaded as it is. If yours isn't read, use the prompt below with an AI (Claude, ChatGPT, Gemini) to convert it. Upload your file + the prompt and it will return a ready-to-use Excel.",
     "promptTitle": "Copyable prompt",
     "copy": "Copy prompt",
     "copied": "Copied!",
@@ -886,7 +905,8 @@
         "title": "Trial data",
         "desc": "Continue with the trial portfolio you built in this session.",
         "use": "Use the trial"
-      }
+      },
+      "foreignCurrency": "These trades are in dollars or another currency. The Spanish return needs each one in euros at the rate of its day, which we don't do yet. Use a file with the amounts in euros."
     },
     "review": {
       "title": "Here's what we found for {{year}}",
@@ -1129,7 +1149,7 @@
       "error": "We couldn't read the dashboard portfolio."
     },
     "dropTitle": "Drop your Excel here",
-    "dropHint": "or click to choose it (.xlsx, .xls, .ods; Drive works too)",
+    "dropHint": "or click to choose it (.xlsx, .xls, .ods, .csv; Drive works too)",
     "privacy": "Your Excel is processed in the browser. It is never uploaded or stored.",
     "needFormat": "Don't have the format?",
     "needFormatLink": "See how to prepare the Excel",
@@ -1145,7 +1165,8 @@
     "errors": {
       "noPositions": "We found no open positions. Check the Excel or add holdings manually.",
       "parse": "We couldn't read this file. Make sure it's the Excel in the expected format.",
-      "manual": "Enter at least one holding with a ticker, shares and average price."
+      "manual": "Enter at least one holding with a ticker, shares and average price.",
+      "rates": "We couldn't get the exchange rate to read your purchase prices. Please try again in a moment."
     },
     "downloadImage": "Download the image",
     "continue": "Continue to the full dashboard",

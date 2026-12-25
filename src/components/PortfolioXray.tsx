@@ -12,6 +12,8 @@ import {
 } from "@/lib/excel-parser";
 import { getLiveCompany, getPortfolio, getSotpQuotes } from "@/lib/api";
 import { formatMoney, formatPct } from "@/lib/currency";
+import { currencyOf, hasForeignCurrency, transactionsIn } from "@/lib/txn-currency";
+import { useDisplayCurrency } from "@/lib/preferences";
 import { useUser } from "@/hooks/useUser";
 import { getTrialTxns, hasTrial, setTrialFromExcel } from "@/lib/trial";
 import { SPREADSHEET_ACCEPT } from "@/lib/sheet-link";
@@ -129,6 +131,7 @@ export function PortfolioXray() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { user } = useUser();
+  const { currency: displayCurrency } = useDisplayCurrency();
 
   const [mode, setMode] = useState<Mode>("input");
   const [tab, setTab] = useState<Tab>("excel");
@@ -241,12 +244,30 @@ export function PortfolioXray() {
 
   // Preview of what the saved portfolio will analyse (open positions only).
   const savedPositions = useMemo(
-    () => (saved.status === "ready" ? aggregatePositions(saved.txns).filter((p) => p.isOpen) : []),
+    () => (saved.status === "ready" ? aggregatePositions(transactionsIn(saved.txns, "EUR", {})).filter((p) => p.isOpen) : []),
     [saved],
   );
 
-  async function generate(t0: Transaction[], divs: Dividend[], ints: Interest[]) {
+  async function generate(raw: Transaction[], divs: Dividend[], ints: Interest[]) {
     setError("");
+    // The X-ray works in EUR: bring dollar purchases there first, and stop if
+    // the rate can't be had rather than read dollars as euros.
+    let t0 = raw;
+    if (hasForeignCurrency(raw)) {
+      const ccys = [...new Set(["EUR", ...raw.map(currencyOf)])].filter((c) => c !== "USD");
+      const fx = await getSotpQuotes(ccys.map((c) => `${c}USD=X`)).catch(() => null);
+      const perUnit: Record<string, number> = {};
+      for (const c of ccys) {
+        const price = fx?.[`${c}USD=X`]?.price;
+        if (price != null) perUnit[c] = price;
+      }
+      if (ccys.some((c) => !perUnit[c])) {
+        setError(t("xray.errors.rates"));
+        setMode("error");
+        return;
+      }
+      t0 = transactionsIn(raw, "EUR", perUnit);
+    }
     let positions = aggregatePositions(t0).filter((p) => p.isOpen);
     if (positions.length === 0) {
       setError(t("xray.errors.noPositions"));
@@ -256,7 +277,7 @@ export function PortfolioXray() {
     setTruncated(positions.length > MAX_LOOKUPS);
     positions = positions.slice(0, MAX_LOOKUPS);
 
-    setTxns(t0);
+    setTxns(raw);
     setProgress({ done: 0, total: positions.length });
     setMode("loading");
 
@@ -315,9 +336,11 @@ export function PortfolioXray() {
   async function onFile(file: File) {
     try {
       const buf = await file.arrayBuffer();
-      const parsed = parseWorkbook(buf);
+      const parsed = parseWorkbook(buf, { fallbackCurrency: displayCurrency });
       if (parsed.transactions.length === 0) {
-        setError(t("xray.errors.parse"));
+        setError(
+          t(parsed.notices.some((n) => n.code === "noCost") ? "upload.errors.noCost" : "xray.errors.parse"),
+        );
         setMode("error");
         return;
       }
