@@ -32,7 +32,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const FILE = path.join(ROOT, "vercel.json");
 
 /** Language-neutral public paths that exist under every locale, same slug. */
-const SHARED = ["explore", "research", "forecast", "taxes", "radiografia", "disclaimer", "404"];
+const SHARED = ["explore", "research", "forecast", "taxes", "disclaimer", "404"];
 
 /** English-only landings (no ca/es equivalent — those locales must 404). */
 const EN_ONLY = ["etf-growth-calculator", "portfolio-tracker"];
@@ -42,6 +42,13 @@ const APP = ["dashboard", "upload", "account", "auth", "debug", "verify"];
 
 /** Escape a literal for use inside a path-to-regexp custom pattern. */
 const reEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/**
+ * Pages that only got an English slug after the root swap. Their Catalan slug
+ * at the root was the English page, so it goes to the new English URL (step 2)
+ * and not to /ca (step 0).
+ */
+const SPLIT_LATER = new Set(["xray"]);
 
 const seg = (s) => s.replace(/^\//, "");
 
@@ -62,7 +69,7 @@ export function buildRedirects() {
   const enSlugs = new Set(Object.values(ROUTE_SLUGS).map((s) => s.en));
   for (const id of Object.keys(ROUTE_SLUGS)) {
     const ca = ROUTE_SLUGS[id].ca;
-    if (enSlugs.has(ca)) continue;
+    if (enSlugs.has(ca) || SPLIT_LATER.has(id)) continue;
     out.push({ source: ca, destination: `${PREFIX.ca}${ca}`, permanent: true });
   }
 

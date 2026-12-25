@@ -23,8 +23,10 @@ import {
 
 /** Catalan slugs that used to live at the root and now 301 to /ca/<slug>. */
 const LEGACY_CA_SLUGS = new Set(
-  Object.values(ROUTE_SLUGS)
-    .map((s) => s.ca)
+  Object.entries(ROUTE_SLUGS)
+    // /radiografia at the root was the English page, so it is not one of these.
+    .filter(([id]) => id !== "xray")
+    .map(([, s]) => s.ca)
     .filter((ca) => !Object.values(ROUTE_SLUGS).some((s) => s.en === ca)),
 );
 
@@ -331,6 +333,8 @@ describe("root swap (ca at / → en at /)", () => {
     ["/sobre-trimmtrack", "/ca/sobre-trimmtrack"],
     ["/privacitat", "/ca/privacitat"],
     ["/termes", "/ca/termes"],
+    // Shared by all three languages until English got a slug of its own.
+    ["/radiografia", "/portfolio-x-ray"],
   ])("%s → %s", (from, to) => {
     const r = follow(from);
     expect(r.hops).toEqual([to]);

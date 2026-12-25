@@ -185,6 +185,21 @@
       "permanent": true
     },
     {
+      "source": "/ca/portfolio-x-ray",
+      "destination": "/ca/radiografia",
+      "permanent": true
+    },
+    {
+      "source": "/es/portfolio-x-ray",
+      "destination": "/es/radiografia",
+      "permanent": true
+    },
+    {
+      "source": "/radiografia",
+      "destination": "/portfolio-x-ray",
+      "permanent": true
+    },
+    {
       "source": "/ca/about",
       "destination": "/ca/sobre-trimmtrack",
       "permanent": true
@@ -303,7 +318,7 @@
       "destination": "/app.html"
     },
     {
-      "source": "/ca/:seg(explore|research|forecast|taxes|radiografia|disclaimer|404|calculadora-fifo|calculadora-dcf|dcf-invers|numero-de-graham|simulador-monte-carlo|sobre-trimmtrack|privacitat|termes)",
+      "source": "/ca/:seg(explore|research|forecast|taxes|disclaimer|404|calculadora-fifo|calculadora-dcf|dcf-invers|numero-de-graham|simulador-monte-carlo|radiografia|sobre-trimmtrack|privacitat|termes)",
       "destination": "/app.html"
     },
     {
@@ -319,7 +334,7 @@
       "destination": "/app.html"
     },
     {
-      "source": "/es/:seg(explore|research|forecast|taxes|radiografia|disclaimer|404|calculadora-fifo|calculadora-dcf|dcf-inverso|numero-de-graham|simulador-monte-carlo|sobre-trimmtrack|privacidad|terminos)",
+      "source": "/es/:seg(explore|research|forecast|taxes|disclaimer|404|calculadora-fifo|calculadora-dcf|dcf-inverso|numero-de-graham|simulador-monte-carlo|radiografia|sobre-trimmtrack|privacidad|terminos)",
       "destination": "/app.html"
     },
     {
@@ -335,7 +350,7 @@
       "destination": "/app.html"
     },
     {
-      "source": "/:seg(explore|research|forecast|taxes|radiografia|disclaimer|404|fifo-capital-gains-calculator|dcf-calculator|reverse-dcf-calculator|graham-number-calculator|monte-carlo-stock-simulator|about|privacy|terms|etf-growth-calculator|portfolio-tracker)",
+      "source": "/:seg(explore|research|forecast|taxes|disclaimer|404|fifo-capital-gains-calculator|dcf-calculator|reverse-dcf-calculator|graham-number-calculator|monte-carlo-stock-simulator|portfolio-x-ray|about|privacy|terms|etf-growth-calculator|portfolio-tracker)",
       "destination": "/app.html"
     },
     {

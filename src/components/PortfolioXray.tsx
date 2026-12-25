@@ -10,7 +10,7 @@ import {
   type Interest,
   type Position,
 } from "@/lib/excel-parser";
-import { getLiveCompany, getPortfolio, getSotpQuotes } from "@/lib/api";
+import { getLiveCompany, getPortfolio, getSotpQuotes, type LiveFund } from "@/lib/api";
 import { formatMoney, formatPct } from "@/lib/currency";
 import { numberLocale } from "@/lib/money";
 import { useDisplayCurrency } from "@/lib/preferences";
@@ -23,7 +23,12 @@ import {
   type XrayReport,
   type XrayHoldingInput,
   type Region,
+  type FundData,
 } from "@/lib/xray";
+import { canOpen } from "@/lib/lookthrough";
+import { countriesForFund, regionsFromCountries } from "@/lib/etf-index";
+import { localeUrl } from "@/lib/locale";
+import { useLocale } from "@/components/LocaleLink";
 
 // Cap the number of live company lookups a single X-ray triggers. Positions are
 // cost-sorted, so the largest holdings (the ones that actually move the grade)
@@ -53,7 +58,8 @@ function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
   });
 }
 
-const REGION_COLORS: Record<Region, string> = {
+const REGION_COLORS: Record<Region | "Unknown", string> = {
+  Unknown: "#cfc6b6",
   US: "#e0762a",
   Europe: "#3b6ea5",
   UK: "#6b5bd0",
@@ -61,6 +67,18 @@ const REGION_COLORS: Record<Region, string> = {
   Crypto: "#d0a03a",
   Other: "#8a7f6d",
 };
+
+// Yahoo's view of a fund plus the country split we keep ourselves.
+function withCountries(ticker: string, live: LiveFund): FundData {
+  const c = canOpen({ ...live, regions: null }) ? countriesForFund(ticker, live.name) : null;
+  if (!c) return { ...live, regions: null };
+  return {
+    ...live,
+    regions: regionsFromCountries(c.countries),
+    countries: c.countries,
+    countrySource: { fundName: c.fundName, asOf: c.asOf, exact: c.exact },
+  };
+}
 
 function gradeColor(grade: string): string {
   if (grade.startsWith("A")) return "#2fa37a";
@@ -292,7 +310,7 @@ export function PortfolioXray() {
       //    (plus EUR, our base). GBp is priced off GBP.
       const ccys = new Set<string>(["EUR"]);
       for (const c of companies) {
-        const q = c?.currency;
+        const q = c?.quoteCurrency;
         if (q && q !== "USD") ccys.add(q === "GBp" || q === "GBX" ? "GBP" : q);
       }
       const fxSymbols = [...ccys].map((c) => `${c}USD=X`);
@@ -312,7 +330,7 @@ export function PortfolioXray() {
         const c = companies[i];
         const price = c?.price ?? null;
         const mvQc = price != null ? price * p.shares : null;
-        const marketValueEur = mvQc != null ? toEur(mvQc, c?.currency ?? null, rates) : null;
+        const marketValueEur = mvQc != null ? toEur(mvQc, c?.quoteCurrency ?? null, rates) : null;
         return {
           ticker: p.ticker,
           shares: p.shares,
@@ -323,6 +341,7 @@ export function PortfolioXray() {
           currency: c?.currency ?? null,
           sector: c?.fundamentals?.sector ?? null,
           trailingPe: c?.fundamentals?.trailingPe ?? null,
+          fund: c?.fund ? withCountries(p.ticker, c.fund) : null,
         };
       });
 
@@ -726,22 +745,35 @@ function XrayResult({
   onContinue: () => void;
 }) {
   const { t, i18n } = useTranslation();
+  const locale = useLocale();
   const si = report.sinceInception;
+  // Opened funds only give a floor (see lib/lookthrough), so say "at least".
+  const companies = (n: number, digits = 0) => {
+    const s = n.toLocaleString(numberLocale(i18n.language), { maximumFractionDigits: digits });
+    return report.lookedThrough ? t("xray.funds.atLeast", { n: s }) : s;
+  };
+  // Floors are rounded down, so that "at least" stays true.
+  const effN = report.lookedThrough
+    ? companies(Math.floor(report.concentration.effectiveN))
+    : companies(report.concentration.effectiveN, 1);
+  const topLabel = report.lookedThrough ? "topCompany" : "topPos";
 
   const cardSvg = useMemo(() => buildCardSvg(report, {
     brand: "TrimmTrack",
-    url: "trimmtrack.com/radiografia",
+    url: localeUrl("/radiografia", locale).replace("https://www.", ""),
     kicker: t("xray.card.kicker"),
     scoreOf: t("xray.card.scoreOf", { score: report.score }),
     holdings: t("xray.card.holdings"),
-    topPos: t("xray.card.topPos"),
+    topPos: t(`xray.card.${topLabel}`),
     effN: t("xray.card.effN"),
+    effNValue: effN,
+    unknown: t("xray.regions.Unknown"),
     ret: t("xray.card.return"),
     cta: t("xray.card.cta"),
     regions: Object.fromEntries(
       (["US", "Europe", "UK", "Asia", "Crypto", "Other"] as Region[]).map((r) => [r, t(`xray.regions.${r}`)]),
     ) as Record<Region, string>,
-  }), [report, t]);
+  }), [report, t, locale, effN, topLabel]);
 
   function download() {
     downloadPng(cardSvg, "trimmtrack-radiografia.png");
@@ -781,10 +813,10 @@ function XrayResult({
         <Tile label={t("xray.metrics.value")} value={usdPerEur
               ? formatMoney(report.totalValueEur * usdPerEur, "USD")
               : formatMoney(report.totalValueEur, "EUR")} />
-        <Tile label={t("xray.metrics.topPos")} value={formatPct(report.concentration.top1)} />
+        <Tile label={t(`xray.metrics.${topLabel}`)} value={formatPct(report.concentration.top1)} />
         <Tile
           label={t("xray.metrics.effN")}
-          value={report.concentration.effectiveN.toLocaleString(numberLocale(i18n.language), { maximumFractionDigits: 1 })}
+          value={effN}
         />
         <Tile
           label={t("xray.metrics.return")}
@@ -797,6 +829,8 @@ function XrayResult({
           tone={si.irr == null ? undefined : si.irr >= 0 ? "pos" : "neg"}
         />
       </div>
+
+      {report.funds.length > 0 && <FundsSection report={report} companyCount={companies(report.companyCount)} />}
 
       {/* Geography */}
       <Section title={t("xray.geoTitle")}>
@@ -815,7 +849,7 @@ function XrayResult({
         <Section title={t("xray.sectorTitle")}>
           <Legend
             items={report.sectors.slice(0, 8).map((s, i) => ({
-              label: s.key,
+              label: t(`xray.sectors.${s.key}`, { defaultValue: s.key }),
               weight: s.weight,
               color: SECTOR_PALETTE[i % SECTOR_PALETTE.length],
             }))}
@@ -852,13 +886,17 @@ function XrayResult({
           <ul className="space-y-2.5">
             {report.flags.map((f) => {
               const valueStr =
-                f.id === "fewHoldings" || f.id === "manyTiny"
+                f.id === "fewHoldings" || f.id === "manyTiny" || f.id === "closedFunds"
                   ? String(f.value ?? "")
                   : f.value != null
                     ? formatPct(f.value)
                     : "";
               const label =
-                f.id === "regionBias" && f.label ? t(`xray.regions.${f.label}`) : (f.label ?? "");
+                f.id === "regionBias" && f.label
+                  ? t(`xray.regions.${f.label}`)
+                  : f.id === "sectorBias" && f.label
+                    ? t(`xray.sectors.${f.label}`, { defaultValue: f.label })
+                    : (f.label ?? "");
               return (
                 <li key={f.id} className="flex gap-3">
                   <span
@@ -895,6 +933,76 @@ function XrayResult({
 
       <p className="text-xs text-slate-400">{t("xray.disclaimer")}</p>
     </div>
+  );
+}
+
+// What was found inside the funds: the largest companies underneath, and per
+// fund its countries, their source, or why it could not be opened.
+function FundsSection({ report, companyCount }: { report: XrayReport; companyCount: string }) {
+  const { t, i18n } = useTranslation();
+  const lang = numberLocale(i18n.language);
+  const country = useMemo(() => new Intl.DisplayNames([lang], { type: "region" }), [lang]);
+  const closed = new Set(report.funds.filter((f) => !f.opened).map((f) => f.ticker.toUpperCase()));
+  const companies = report.companies.filter((c) => !closed.has(c.symbol));
+  const countryName = (code: string) => {
+    try {
+      return country.of(code) ?? code;
+    } catch {
+      return code; // the filings also use codes outside ISO, such as XX
+    }
+  };
+  return (
+    <Section title={t("xray.funds.title")}>
+      {report.lookedThrough && (
+        <>
+          <p className="text-sm text-slate-600">{t("xray.funds.intro", { n: companyCount })}</p>
+          <Legend
+            items={companies.slice(0, 5).map((c, i) => ({
+              label: c.name,
+              weight: c.weight,
+              color: SECTOR_PALETTE[i % SECTOR_PALETTE.length],
+            }))}
+          />
+        </>
+      )}
+      <ul className="mt-4 space-y-3 border-t border-slate-100 pt-4 text-sm">
+        {report.funds.map((f) => {
+          const src = f.data.countrySource;
+          const top = Object.entries(f.data.countries ?? {})
+            .sort((a, b) => b[1] - a[1])
+            .slice(0, 5)
+            .map(([c, w]) => `${countryName(c)} ${formatPct(w)}`)
+            .join(" · ");
+          return (
+            <li key={f.ticker}>
+              <p className="flex justify-between gap-4 font-medium text-slate-800">
+                <span>{f.data.name || f.ticker}</span>
+                <span className="tabular-nums text-slate-500">{formatPct(f.weight)}</span>
+              </p>
+              {!f.opened ? (
+                <p className="mt-0.5 text-slate-500">{t("xray.funds.closed")}</p>
+              ) : src ? (
+                <>
+                  <p className="mt-0.5 text-slate-600">{top}</p>
+                  <p className="mt-0.5 text-xs text-slate-400">
+                    {t(src.exact ? "xray.funds.sourceExact" : "xray.funds.sourceEstimate", {
+                      fund: src.fundName,
+                      date: new Date(`${src.asOf}T00:00:00Z`).toLocaleDateString(lang, {
+                        year: "numeric",
+                        month: "long",
+                        timeZone: "UTC",
+                      }),
+                    })}
+                  </p>
+                </>
+              ) : (
+                <p className="mt-0.5 text-slate-500">{t("xray.funds.noCountries")}</p>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </Section>
   );
 }
 
@@ -975,6 +1083,8 @@ type CardLabels = {
   holdings: string;
   topPos: string;
   effN: string;
+  effNValue: string;
+  unknown: string;
   ret: string;
   cta: string;
   regions: Record<Region, string>;
@@ -1011,7 +1121,7 @@ function buildCardSvg(report: XrayReport, L: CardLabels): string {
   const rows: Array<[string, string]> = [
     [L.holdings, String(report.holdingsCount)],
     [L.topPos, `${Math.round(report.concentration.top1 * 100)}%`],
-    [L.effN, report.concentration.effectiveN.toLocaleString("en", { maximumFractionDigits: 1 })],
+    [L.effN, L.effNValue],
     [L.ret, retStr],
   ];
 
@@ -1032,7 +1142,7 @@ function buildCardSvg(report: XrayReport, L: CardLabels): string {
     .slice(0, 5)
     .map((r, i) => {
       const lx = barX + i * 210;
-      const label = L.regions[r.key as Region] ?? r.key;
+      const label = r.key === "Unknown" ? L.unknown : (L.regions[r.key as Region] ?? r.key);
       return `<g transform="translate(${lx},${barY + 40})">
         <rect x="0" y="-9" width="11" height="11" rx="2" fill="${REGION_COLORS[r.key as Region] ?? REGION_COLORS.Other}"/>
         <text x="18" y="0" font-family="${sans}" font-size="17" fill="${muted}">${esc(label)} ${Math.round(r.weight * 100)}%</text>

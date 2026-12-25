@@ -85,7 +85,7 @@ function publicRoutes(locale: Locale) {
     <Route key={k("exploreTicker")} path={at("/explore/:ticker")} element={<ExplorePage />} />,
     <Route key={k("forecast")} path={at("/forecast")} element={<ForecastPage />} />,
     <Route key={k("fifo")} path={at(ROUTE_SLUGS.fifo[locale])} element={<FifoPageFor locale={locale} />} />,
-    <Route key={k("xray")} path={at("/radiografia")} element={<RadiografiaPage />} />,
+    <Route key={k("xray")} path={at(ROUTE_SLUGS.xray[locale])} element={<RadiografiaPage />} />,
     <Route key={k("taxes")} path={at("/taxes")} element={<TaxesPage />} />,
     <Route key={k("about")} path={at(ROUTE_SLUGS.about[locale])} element={<TrustPage id="about" locale={locale} />} />,
     <Route key={k("privacy")} path={at(ROUTE_SLUGS.privacy[locale])} element={<TrustPage id="privacy" locale={locale} />} />,

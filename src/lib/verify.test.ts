@@ -39,6 +39,10 @@ function makeReport(overrides: Partial<XrayReport> = {}): XrayReport {
       irr: 0.1234567,
     },
     weights,
+    funds: [],
+    lookedThrough: false,
+    companyCount: 3,
+    companies: [],
     concentration: { hhi: 0.345, effectiveN: 2.898551, top1: 0.4, top3: 1 },
     regions: [
       { key: "US", weight: 0.75 },

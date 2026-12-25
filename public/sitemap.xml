@@ -7,7 +7,7 @@
     <xhtml:link rel="alternate" hreflang="es" href="https://www.trimmtrack.com/es"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.trimmtrack.com/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.trimmtrack.com/"/>
-    <lastmod>2026-11-16</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -17,7 +17,7 @@
     <xhtml:link rel="alternate" hreflang="es" href="https://www.trimmtrack.com/es"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.trimmtrack.com/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.trimmtrack.com/"/>
-    <lastmod>2026-11-16</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -27,7 +27,7 @@
     <xhtml:link rel="alternate" hreflang="es" href="https://www.trimmtrack.com/es"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.trimmtrack.com/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.trimmtrack.com/"/>
-    <lastmod>2026-11-16</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
@@ -116,8 +116,8 @@
     <loc>https://www.trimmtrack.com/ca/radiografia</loc>
     <xhtml:link rel="alternate" hreflang="ca" href="https://www.trimmtrack.com/ca/radiografia"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://www.trimmtrack.com/es/radiografia"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.trimmtrack.com/radiografia"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.trimmtrack.com/radiografia"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.trimmtrack.com/portfolio-x-ray"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.trimmtrack.com/portfolio-x-ray"/>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -125,17 +125,17 @@
     <loc>https://www.trimmtrack.com/es/radiografia</loc>
     <xhtml:link rel="alternate" hreflang="ca" href="https://www.trimmtrack.com/ca/radiografia"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://www.trimmtrack.com/es/radiografia"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.trimmtrack.com/radiografia"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.trimmtrack.com/radiografia"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.trimmtrack.com/portfolio-x-ray"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.trimmtrack.com/portfolio-x-ray"/>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.trimmtrack.com/radiografia</loc>
+    <loc>https://www.trimmtrack.com/portfolio-x-ray</loc>
     <xhtml:link rel="alternate" hreflang="ca" href="https://www.trimmtrack.com/ca/radiografia"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://www.trimmtrack.com/es/radiografia"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.trimmtrack.com/radiografia"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.trimmtrack.com/radiografia"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.trimmtrack.com/portfolio-x-ray"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.trimmtrack.com/portfolio-x-ray"/>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
