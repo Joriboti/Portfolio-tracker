@@ -528,7 +528,7 @@
     "priceUnavailablePending": "No price fetched yet. Refresh to try again.",
     "unresolvedBanner": "No market symbol found for {{list}}.",
     "splits": {
-      "adjusted": "Shares counted after stock splits: {{list}}. The price you paid shows you bought before the split. Your saved data hasn't changed.",
+      "adjusted": "Shares counted after stock splits: {{list}}. The price you paid shows you bought before the split. Your own data stays as you entered it.",
       "unclear": "These holdings had a stock split and we can't tell whether your shares are counted before or after it, so we left them as you wrote them: {{list}}. If the number of shares is not the one your broker shows today, write today's shares and price per share in your file and import it again."
     },
     "missingPrices": "Some prices haven't loaded yet. Click",

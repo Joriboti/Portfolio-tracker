@@ -528,7 +528,7 @@
     "priceUnavailablePending": "Aún no se ha obtenido ningún precio. Actualiza para volver a intentarlo.",
     "unresolvedBanner": "No se ha encontrado símbolo de mercado para {{list}}.",
     "splits": {
-      "adjusted": "Acciones contadas después del split: {{list}}. El precio que pagaste indica que compraste antes del split. Tus datos guardados no han cambiado.",
+      "adjusted": "Acciones contadas después del split: {{list}}. El precio que pagaste indica que compraste antes del split. Tus datos siguen como los escribiste.",
       "unclear": "Estas posiciones han tenido un split y no podemos saber si tus acciones están contadas antes o después, así que las dejamos como las escribiste: {{list}}. Si el número de acciones no es el que ves hoy en tu bróker, escribe en tu archivo las acciones y el precio por acción actuales y vuelve a importarlo."
     },
     "missingPrices": "Algunos precios no se han cargado todavía. Haz clic",
