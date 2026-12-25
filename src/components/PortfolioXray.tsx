@@ -10,8 +10,10 @@ import {
   type Interest,
   type Position,
 } from "@/lib/excel-parser";
-import { getPortfolio, getSotpQuotes } from "@/lib/api";
+import { getPortfolio, getSotpQuotes, splitAdjusted } from "@/lib/api";
 import { lookUpCompanies } from "@/lib/company-lookup";
+import { SplitNotices } from "@/components/SplitNotices";
+import type { SplitNotice } from "@/lib/splits";
 import { formatMoney, formatPct } from "@/lib/currency";
 import { currencyOf, hasForeignCurrency, transactionsIn } from "@/lib/txn-currency";
 import { numberLocale } from "@/lib/money";
@@ -149,6 +151,7 @@ export function PortfolioXray() {
   const [progress, setProgress] = useState({ done: 0, total: 0 });
   const [error, setError] = useState<string>("");
   const [truncated, setTruncated] = useState(false);
+  const [splits, setSplits] = useState<{ adjusted: SplitNotice[]; unclear: SplitNotice[] }>({ adjusted: [], unclear: [] });
   const [manual, setManual] = useState<ManualRow[]>([
     { ticker: "", shares: "", avgCost: "" },
   ]);
@@ -256,9 +259,15 @@ export function PortfolioXray() {
 
   async function generate(raw: Transaction[], divs: Dividend[], ints: Interest[]) {
     setError("");
+    setProgress({ done: 0, total: Math.min(new Set(raw.map((x) => x.ticker)).size, MAX_LOOKUPS) });
+    setMode("loading");
+    // Shares bought before a split, in today's shares. `raw` stays as written:
+    // it is what "continue" hands over to the dashboard.
+    const split = await splitAdjusted(raw);
+    setSplits({ adjusted: split.adjusted, unclear: split.unclear });
     // The X-ray works in EUR: bring dollar purchases there first, and stop if
     // the rate can't be had rather than read dollars as euros.
-    let t0 = raw;
+    let t0 = split.rows;
     if (hasForeignCurrency(raw)) {
       const ccys = [...new Set(["EUR", ...raw.map(currencyOf)])].filter((c) => c !== "USD");
       const fx = await getSotpQuotes(ccys.map((c) => `${c}USD=X`)).catch(() => null);
@@ -272,7 +281,7 @@ export function PortfolioXray() {
         setMode("error");
         return;
       }
-      t0 = transactionsIn(raw, "EUR", perUnit);
+      t0 = transactionsIn(split.rows, "EUR", perUnit);
     }
     let positions = aggregatePositions(t0).filter((p) => p.isOpen);
     if (positions.length === 0) {
@@ -467,6 +476,7 @@ export function PortfolioXray() {
       <XrayResult
         report={report}
         truncated={truncated}
+        splits={splits}
         example={source === "example"}
         usdPerEur={currency === "USD" ? usdPerEur : null}
         onReset={reset}
@@ -721,6 +731,7 @@ function TabBtn({ active, onClick, children }: { active: boolean; onClick: () =>
 function XrayResult({
   report,
   truncated,
+  splits,
   example,
   usdPerEur,
   onReset,
@@ -728,6 +739,7 @@ function XrayResult({
 }: {
   report: XrayReport;
   truncated: boolean;
+  splits: { adjusted: SplitNotice[]; unclear: SplitNotice[] };
   example: boolean;
   /** Set when the total should be shown in dollars; null keeps euros. */
   usdPerEur: number | null;
@@ -796,6 +808,8 @@ function XrayResult({
       {truncated && (
         <p className="text-xs text-amber-600">{t("xray.truncated", { max: MAX_LOOKUPS })}</p>
       )}
+
+      <SplitNotices adjusted={splits.adjusted} unclear={splits.unclear} />
 
       {/* Metric tiles */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">

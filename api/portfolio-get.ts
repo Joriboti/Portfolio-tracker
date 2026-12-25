@@ -1,5 +1,6 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { authenticate } from "./_auth.js";
+import { inTodaysShares } from "./_splits-core.js";
 
 export default async function handler(
   req: VercelRequest,
@@ -27,7 +28,7 @@ export default async function handler(
     const mod = await import("@neondatabase/serverless");
     const sql = mod.neon(dbUrl);
 
-    const [transactions, dividends, interests, wealth, last, dividendEvents] =
+    const [stored, dividends, interests, wealth, last, dividendEvents] =
       await Promise.all([
         sql`
           SELECT
@@ -74,9 +75,15 @@ export default async function handler(
         `,
       ]);
 
+    const { rows: transactions, splits } = await inTodaysShares(
+      sql,
+      stored as Array<Record<string, unknown> & { ticker: string }>,
+    );
+
     res.status(200).end(
       JSON.stringify({
         transactions,
+        splits,
         dividends,
         interests,
         wealth,
