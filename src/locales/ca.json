@@ -556,6 +556,7 @@
     "divHeaders": {
       "payments": "Pagaments",
       "total": "Total rebut",
+      "totalEstimated": "Total estimat",
       "yield": "Rendiment"
     },
     "rename": {

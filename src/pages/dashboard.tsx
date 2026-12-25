@@ -778,6 +778,7 @@ function DashboardInner() {
           <DividendsTable
             dividends={income.rows}
             closed={closedPositions}
+            estimated={income.source === "estimate"}
             positions={openInDisplay}
             currency={currency}
           />
@@ -1492,12 +1493,14 @@ type TickerDividendSummary = {
 function DividendsTable({
   dividends,
   closed,
+  estimated,
   positions,
   currency,
 }: {
   /** Already in the display currency; sold holdings included. */
   dividends: Dividend[];
   closed: Position[];
+  estimated: boolean;
   positions: Position[];
   currency: Currency;
 }) {
@@ -1537,7 +1540,7 @@ function DividendsTable({
         <tr>
           <th>{t("dashboard.headers.ticker")}</th>
           <th className="text-right">{t("dashboard.divHeaders.payments")}</th>
-          <th className="text-right">{t("dashboard.divHeaders.total")}</th>
+          <th className="text-right">{t(estimated ? "dashboard.divHeaders.totalEstimated" : "dashboard.divHeaders.total")}</th>
           <th className="text-right">{t("dashboard.divHeaders.yield")}</th>
         </tr>
       </thead>
