@@ -770,6 +770,7 @@ export function createBrokerSnapshot(
   account: string | null;
   asOf: string | null;
   skipped: string[];
+  unread?: string[];
 }> {
   return jsonFetch("/api/snapshots?action=broker", {
     method: "POST",

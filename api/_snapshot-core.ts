@@ -189,6 +189,14 @@ export function validateCanonicalBody(
     throw new Error("Totals present but amounts not disclosed");
   }
 
+  if (b.funds !== undefined) {
+    const f = (b.funds ?? {}) as Record<string, unknown>;
+    for (const k of ["open", "shut", "companies", "estimated", "unplaced"] as const) {
+      const n = f[k];
+      if (!isFiniteNum(n) || !Number.isInteger(n) || n < 0) throw new Error("Invalid funds");
+    }
+  }
+
   if (!isFiniteNum(b.score) || b.score < 0 || b.score > 100) throw new Error("Invalid score");
   if (typeof b.grade !== "string" || b.grade.length > 2) throw new Error("Invalid grade");
 

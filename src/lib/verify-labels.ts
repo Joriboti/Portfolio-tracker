@@ -3,9 +3,10 @@
 // code renders a Catalan report and an English one with no branching.
 
 import type { TFunction } from "i18next";
+import type { SnapshotBody } from "./verify";
 import type { ReportFormat, ReportLabels } from "./verify-report";
 
-const REGION_KEYS = ["US", "Europe", "UK", "Asia", "Crypto", "Other"] as const;
+const REGION_KEYS = ["US", "Europe", "UK", "Asia", "Crypto", "Other", "Unknown"] as const;
 
 /** Broker ids as stored in the snapshot, mapped to how they are written. */
 const BROKER_NAMES: Record<string, string> = {
@@ -14,11 +15,21 @@ const BROKER_NAMES: Record<string, string> = {
 
 export function buildReportLabels(
   t: TFunction,
-  opts: { code: string; origin: string; tier?: "self" | "broker"; broker?: string | null },
+  opts: {
+    code: string;
+    origin: string;
+    /** The card being labelled; null while there is none yet. */
+    body: Pick<SnapshotBody, "tier" | "broker" | "funds"> | null;
+    fmt: ReportFormat;
+  },
 ): ReportLabels {
   const host = opts.origin.replace(/^https?:\/\//, "");
-  const isBroker = opts.tier === "broker";
-  const brokerName = BROKER_NAMES[opts.broker ?? ""] ?? opts.broker ?? "";
+  const isBroker = opts.body?.tier === "broker";
+  const broker = opts.body?.broker ?? "";
+  const brokerName = BROKER_NAMES[broker] ?? broker;
+  const f = opts.body?.funds;
+  const note = (key: string, count: number, extra = {}) =>
+    count > 0 ? [t(`verify.funds.${key}`, { count, ...extra })] : [];
   return {
     brand: "TrimmTrack",
     url: host,
@@ -35,7 +46,8 @@ export function buildReportLabels(
     sectors: t("verify.sectors"),
     keyFigures: t("verify.keyFigures"),
     holdings: t("verify.holdings"),
-    topPosition: t("verify.topPosition"),
+    // Once funds are opened the largest weight is a company, not a position.
+    topPosition: f?.open ? t("xray.metrics.topCompany") : t("verify.topPosition"),
     effectiveN: t("verify.effectiveN"),
     // A positions statement yields the unrealised return on cost, not the
     // money-weighted return the self tier computes from transactions. Two
@@ -51,6 +63,24 @@ export function buildReportLabels(
     verifyTitle: t("verify.howTitle"),
     verifyHint: t("verify.howBody", { host }),
     verifyShort: t("verify.cardFooter", { host, code: opts.code }),
+    fundNotes: f
+      ? [
+          ...note("open", f.open, { companies: opts.fmt.number(f.companies) }),
+          ...note("estimated", f.estimated),
+          ...note("unplaced", f.unplaced),
+          ...note("shut", f.shut),
+        ]
+      : [],
+    fundCard: f
+      ? [
+          ...note("cardOpen", f.open, { companies: opts.fmt.number(f.companies) }),
+          [
+            ...note("cardEstimated", f.estimated),
+            ...note("cardUnplaced", f.unplaced),
+            ...note("cardShut", f.shut),
+          ].join(" · "),
+        ].filter(Boolean)
+      : [],
     code: t("verify.code"),
     digest: t("verify.digest"),
     revoked: t("verify.revoked"),

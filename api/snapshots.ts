@@ -259,13 +259,17 @@ async function handleBroker(req: VercelRequest, res: VercelResponse, userId: str
     return;
   }
 
-  // FX and sector metadata come from our own caches. FX is what converts the
-  // broker's own currencies into the card's EUR; sectors are descriptive facts
-  // about instruments, not claims about the account.
+  // FX comes from our own cache and converts the broker's currencies into the
+  // card's EUR. What each instrument is, and what an ETF holds, comes from Yahoo
+  // with our cached sector as a fallback: descriptive facts about instruments,
+  // not claims about the account.
   const tickers = [...new Set(fetched.positions.map((p) => p.ticker.toUpperCase()))];
-  const [fxRows, sectorRows] = await Promise.all([
+  const { makeYahooClient } = await import("./_fundamentals-core.js");
+  const { lookUpInstruments } = await import("./_instruments-core.js");
+  const [fxRows, sectorRows, { instruments, unread }] = await Promise.all([
     sql`SELECT currency, rate FROM latest_fx_rates`,
     sql`SELECT ticker, sector FROM fundamentals WHERE ticker = ANY(${tickers})`,
+    makeYahooClient().then((yahoo) => lookUpInstruments(yahoo, tickers)),
   ]);
 
   const { buildBrokerBody } = await import("./_broker-snapshot.js");
@@ -274,9 +278,13 @@ async function handleBroker(req: VercelRequest, res: VercelResponse, userId: str
     const n = typeof r.rate === "number" ? r.rate : parseFloat(String(r.rate));
     if (Number.isFinite(n)) rates[r.currency.toUpperCase()] = n;
   }
-  const sectors: Record<string, string | null> = {};
   for (const s of sectorRows as Array<{ ticker: string; sector: string | null }>) {
-    sectors[s.ticker.toUpperCase()] = s.sector;
+    const known = (instruments[s.ticker.toUpperCase()] ??= {
+      currency: null,
+      sector: null,
+      fund: null,
+    });
+    known.sector ??= s.sector;
   }
 
   const built = buildBrokerBody({
@@ -288,7 +296,7 @@ async function handleBroker(req: VercelRequest, res: VercelResponse, userId: str
       cost: p.cost,
     })),
     rates,
-    sectors,
+    instruments,
     amounts,
     broker: "ibkr",
   });
@@ -335,6 +343,8 @@ async function handleBroker(req: VercelRequest, res: VercelResponse, userId: str
       // Positions we could not value in EUR, so the user learns the card is
       // missing something rather than wondering why the weights look off.
       skipped: built.skipped,
+      // Positions we know nothing about: an ETF among them was not opened.
+      unread: unread.filter((t) => !built.skipped.some((s) => s.toUpperCase() === t)),
     }),
   );
 }

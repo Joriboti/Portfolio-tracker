@@ -1,7 +1,7 @@
 // What a fund holds, read from Yahoo's quoteSummary modules. Pure: the caller
 // does the fetch. Yahoo publishes the ten largest holdings and the sector split
 // for most ETFs, European UCITS ones included, but no country breakdown (that
-// comes from src/data/etf-countries.json).
+// comes from src/data/etf-countries.ts).
 
 export type FundInfo = {
   name: string;

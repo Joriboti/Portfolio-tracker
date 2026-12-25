@@ -6,25 +6,22 @@
 // lands — in the function that fetched it — with the client never in a position
 // to adjust a weight on the way past.
 //
-// The scoring and region classification are imported from src/lib/xray-core,
-// the same code the browser runs, so a self-tier and a broker-tier card of the
-// same portfolio grade identically. That module has no imports at all, and
-// src/lib/verify's only import is a type, so nothing here drags the Excel
-// parser into a serverless bundle.
+// The scoring is imported from src/lib/diversification, the same code the
+// browser runs, ETFs opened included, so a self-tier and a broker-tier card of
+// the same portfolio grade identically. Neither that module nor src/lib/verify
+// reaches the Excel parser, so nothing here drags it into a serverless bundle.
 
-import {
-  concentrationOf,
-  regionForTicker,
-  scoreDiversification,
-  slicesFrom,
-} from "../src/lib/xray-core.js";
-import {
-  REMAINDER_KEY,
-  SNAPSHOT_TOP_HOLDINGS,
-  roundTo,
-  type SnapshotBody,
-  type SnapshotHolding,
-} from "../src/lib/verify.js";
+import { measureDiversification } from "../src/lib/diversification.js";
+import type { FundData } from "../src/lib/lookthrough.js";
+import { roundTo, spreadFields, type SnapshotBody } from "../src/lib/verify.js";
+
+/** What we know about an instrument, whoever holds it. */
+export type Instrument = {
+  /** Currency the company reports in. */
+  currency: string | null;
+  sector: string | null;
+  fund: FundData | null;
+};
 
 /** One position as normalised by the broker adapter, in its own currency. */
 export type BrokerPosition = {
@@ -69,16 +66,16 @@ export type BrokerBodyResult =
 /**
  * Assemble the signed body for a broker-tier snapshot.
  *
- * `sectors` maps ticker → Yahoo sector, from our own fundamentals cache; it is
- * descriptive metadata about instruments, not a claim about the account, so
- * using cached data for it is fair. Positions whose currency we cannot convert
+ * `instruments` maps ticker → what Yahoo says about it (sector, what a fund
+ * holds); it is descriptive metadata about instruments, not a claim about the
+ * account, so it need not come from the broker. Positions whose currency we cannot convert
  * are reported in `skipped` rather than silently valued at zero: a card that
  * quietly dropped a holding would understate concentration.
  */
 export function buildBrokerBody(input: {
   positions: BrokerPosition[];
   rates: UsdPerUnit;
-  sectors: Record<string, string | null>;
+  instruments: Record<string, Instrument>;
   amounts: boolean;
   broker: string;
 }): BrokerBodyResult {
@@ -106,54 +103,19 @@ export function buildBrokerBody(input: {
     return { ok: false, error: "No positions could be valued in EUR" };
   }
 
-  const totalValue = priced.reduce((s, p) => s + p.valueEur, 0);
-  const sorted = [...priced].sort((a, b) => b.valueEur - a.valueEur);
-  const weights = sorted.map((p) => p.valueEur / totalValue);
-
-  // Holdings: top N individually, the tail folded into one neutral bucket.
-  const top = sorted.slice(0, SNAPSHOT_TOP_HOLDINGS);
-  const rest = sorted.slice(SNAPSHOT_TOP_HOLDINGS);
-  const holdings: SnapshotHolding[] = top.map((p) => ({
-    t: p.ticker,
-    w: roundTo(p.valueEur / totalValue, 6),
-    ...(input.amounts ? { v: roundTo(p.valueEur, 2) } : {}),
-  }));
-  if (rest.length > 0) {
-    const restValue = rest.reduce((s, p) => s + p.valueEur, 0);
-    holdings.push({
-      t: REMAINDER_KEY,
-      w: roundTo(restValue / totalValue, 6),
-      ...(input.amounts ? { v: roundTo(restValue, 2) } : {}),
-    });
-  }
-
-  const regionMap = new Map<string, number>();
-  for (const p of sorted) {
-    const r = regionForTicker(p.ticker, p.currency);
-    regionMap.set(r, (regionMap.get(r) ?? 0) + p.valueEur);
-  }
-  const regions = slicesFrom(regionMap, totalValue);
-
-  const sectorMap = new Map<string, number>();
-  let sectorCovered = 0;
-  for (const p of sorted) {
-    const sector = input.sectors[p.ticker.toUpperCase()];
-    if (sector) {
-      sectorMap.set(sector, (sectorMap.get(sector) ?? 0) + p.valueEur);
-      sectorCovered += p.valueEur;
-    }
-  }
-  // Same 40% threshold as the browser: below it the breakdown misleads.
-  const sectors =
-    sectorCovered / totalValue >= 0.4 ? slicesFrom(sectorMap, sectorCovered) : null;
-
-  const conc = concentrationOf(weights);
-  const { score, grade } = scoreDiversification({
-    effectiveN: conc.effectiveN,
-    count: priced.length,
-    regions,
-    sectors,
-  });
+  const spread = measureDiversification(
+    priced.map((p) => {
+      const known = input.instruments[p.ticker.toUpperCase()];
+      return {
+        ticker: p.ticker,
+        valueEur: p.valueEur,
+        currency: known?.currency ?? p.currency,
+        sector: known?.sector ?? null,
+        fund: known?.fund ?? null,
+      };
+    }),
+  );
+  const totalValue = spread.totalValueEur;
 
   // A positions statement carries cost basis but no cash-flow history, so the
   // money-weighted return the self tier reports cannot be computed here. What we
@@ -174,15 +136,7 @@ export function buildBrokerBody(input: {
       tier: "broker",
       broker: input.broker,
       amounts: input.amounts,
-      holdingsCount: priced.length,
-      holdings,
-      regions: regions.map((r) => ({ k: r.key, w: roundTo(r.weight, 6) })),
-      sectors: sectors ? sectors.map((s) => ({ k: s.key, w: roundTo(s.weight, 6) })) : null,
-      conc: {
-        top1: roundTo(conc.top1, 6),
-        top3: roundTo(conc.top3, 6),
-        effN: roundTo(conc.effectiveN, 3),
-      },
+      ...spreadFields(spread, input.amounts),
       ret: {
         total: totalReturn == null ? null : roundTo(totalReturn, 6),
         irr: null,
@@ -197,8 +151,6 @@ export function buildBrokerBody(input: {
             dividends: null,
           }
         : null,
-      score,
-      grade,
     },
   };
 }

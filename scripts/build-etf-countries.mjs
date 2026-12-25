@@ -1,4 +1,4 @@
-// Rebuilds src/data/etf-countries.json: how the reference ETFs split by country,
+// Rebuilds src/data/etf-countries.ts: how the reference ETFs split by country,
 // summed from the full portfolios they file with the SEC (Form N-PORT).
 //
 // Run it by hand every few months: node scripts/build-etf-countries.mjs
@@ -14,7 +14,7 @@ import { parseNport } from "./nport.mjs";
 
 const FILE = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
-  "../src/data/etf-countries.json",
+  "../src/data/etf-countries.ts",
 );
 // Same identification as api/_edgar-core.ts.
 const UA = process.env.SEC_USER_AGENT ?? "TrimmTrack research bot (+https://www.trimmtrack.com)";
@@ -74,6 +74,9 @@ for (const [key, [ticker, fundName]] of Object.entries(FUNDS)) {
   console.log(ticker, p.asOf, p.holdings, Object.entries(indexes[key].countries).slice(0, 5));
 }
 
-const current = JSON.parse(readFileSync(FILE, "utf8"));
-writeFileSync(FILE, JSON.stringify({ ...current, indexes }, null, 2) + "\n", "utf8");
+// Keep the header comment; only the object after it is ours to rewrite.
+const START = "export default ";
+const source = readFileSync(FILE, "utf8");
+const header = source.slice(0, source.indexOf(START) + START.length);
+writeFileSync(FILE, `${header}${JSON.stringify({ indexes }, null, 2)};\n`, "utf8");
 console.log(`[etf-countries] ${Object.keys(indexes).length} funds → ${path.relative(process.cwd(), FILE)}`);

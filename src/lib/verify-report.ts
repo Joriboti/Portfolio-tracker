@@ -84,6 +84,10 @@ export type ReportLabels = {
   dividends: string;
   other: string;
   grade: string;
+  /** What the grade could and could not see inside the funds, in full. */
+  fundNotes: string[];
+  /** The same in at most two short lines, for the card. */
+  fundCard: string[];
   verifyTitle: string;
   /** Full explanation — the PDF has room for it. */
   verifyHint: string;
@@ -103,6 +107,13 @@ export type ReportFormat = {
   number: (v: number, dp?: number) => string;
   date: (iso: string) => string;
 };
+
+/** With funds opened it is a floor: rounded down and marked with a plus. */
+function effectiveHoldings(body: SnapshotBody, fmt: ReportFormat): string {
+  return body.funds?.open
+    ? `${fmt.number(Math.floor(body.conc.effN))}+`
+    : fmt.number(body.conc.effN, 1);
+}
 
 // --- shared geometry --------------------------------------------------------
 
@@ -257,9 +268,9 @@ export function buildReportPdf(
     ly += 15.5;
   }
 
-  y = Math.max(cy + 84, ly + 6);
+  y = Math.max(cy + 84, ly + 2);
   doc.line(M, y, W - M, y, hair, 0.8);
-  y += 22;
+  y += 18;
 
   // --- key figures ---
   doc.text(L.keyFigures.toUpperCase(), M, y, {
@@ -273,7 +284,7 @@ export function buildReportPdf(
   const figures: Array<{ label: string; value: string; tone?: Rgb }> = [
     { label: L.holdings, value: fmt.number(body.holdingsCount) },
     { label: L.topPosition, value: fmt.pct(body.conc.top1) },
-    { label: L.effectiveN, value: fmt.number(body.conc.effN, 1) },
+    { label: L.effectiveN, value: effectiveHoldings(body, fmt) },
     { label: L.grade, value: `${body.grade} · ${fmt.number(body.score)}/100` },
     {
       label: L.totalReturn,
@@ -297,17 +308,18 @@ export function buildReportPdf(
   }
 
   const cols = 3;
+  const FIGURE_ROW = 34;
   const colW = contentW / cols;
   figures.forEach((fig, i) => {
     const fx = M + (i % cols) * colW;
-    const fy = y + Math.floor(i / cols) * 40;
+    const fy = y + Math.floor(i / cols) * FIGURE_ROW;
     doc.text(fig.label.toUpperCase(), fx, fy, { size: 6.5, color: muted, letterSpacing: 0.5 });
     doc.text(fig.value, fx, fy + 15, { size: 13, font: "sansBold", color: fig.tone ?? ink });
   });
-  y += Math.ceil(figures.length / cols) * 40 + 6;
+  y += Math.ceil(figures.length / cols) * FIGURE_ROW + 2;
 
   doc.line(M, y, W - M, y, hair, 0.8);
-  y += 22;
+  y += 18;
 
   // --- regions, and sectors when we have coverage ---
   y = stackedBarSection(
@@ -326,7 +338,7 @@ export function buildReportPdf(
   );
 
   if (body.sectors && body.sectors.length > 0) {
-    y += 18;
+    y += 14;
     y = stackedBarSection(
       doc,
       L.sectors,
@@ -343,8 +355,17 @@ export function buildReportPdf(
     );
   }
 
+  // What the grade could and could not see inside the funds.
+  if (L.fundNotes.length > 0) {
+    paragraph(doc, L.fundNotes.join(" "), M, y + 9, contentW, {
+      size: 7,
+      color: muted,
+      leading: 8.5,
+    });
+  }
+
   // --- verification block, pinned to the bottom ---
-  const boxH = 84;
+  const boxH = 72;
   const boxY = doc.height - M - boxH - 22;
   doc.roundedRect(M, boxY, contentW, boxH, 6, hexToRgb(CREAM));
   doc.text(L.verifyTitle.toUpperCase(), M + 16, boxY + 20, {
@@ -485,7 +506,7 @@ export function buildVerifiedCardSvg(
 
   // Donut, clockwise from twelve o'clock, drawn as arc paths.
   const cx = 300;
-  const cy = 330;
+  const cy = 308;
   const rOuter = 150;
   const rInner = 92;
   const arcs = donutAngles(slices, rOuter)
@@ -538,6 +559,13 @@ export function buildVerifiedCardSvg(
   ${arcs}
   <text x="${cx}" y="${cy - 2}" text-anchor="middle" font-family="${sans}" font-size="58" font-weight="700" fill="${INK}">${esc(String(body.holdingsCount))}</text>
   <text x="${cx}" y="${cy + 26}" text-anchor="middle" font-family="${sans}" font-size="18" fill="${INK_MUTED}" letter-spacing="1.2">${esc(L.holdings.toUpperCase())}</text>
+
+  ${L.fundCard
+    .map(
+      (line, i) =>
+        `<text x="64" y="${486 + i * 18}" font-family="${sans}" font-size="14" fill="${INK_MUTED}">${esc(line)}</text>`,
+    )
+    .join("")}
 
   ${legend}
 
