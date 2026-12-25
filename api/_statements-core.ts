@@ -1,4 +1,5 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
+import { fetchCodedSeries, type CodedMetrics } from "./_yahoo-codes.js";
 
 // Quarterly/annual financial statements for the company dashboard ("Resum" tab
 // on /explore/:ticker). NOT a route (underscore prefix) — dispatched from
@@ -121,6 +122,42 @@ function toMetrics(m: Record<string, unknown>): StatementMetrics {
   };
 }
 
+const EMPTY_METRICS = toMetrics({});
+
+/**
+ * Revenue and EPS from the coded series, where the named ones are missing.
+ * Pure. A period only the codes know is added: the quarter just reported often
+ * reaches them before the rest of its statement does.
+ */
+export function fillFromCodes(
+  rows: Map<string, StatementMetrics>,
+  coded: Map<string, CodedMetrics>,
+): Map<string, StatementMetrics> {
+  const out = new Map(rows);
+  for (const [d, c] of coded) {
+    const m = out.get(d) ?? EMPTY_METRICS;
+    out.set(d, { ...m, revenue: m.revenue ?? c.revenue, eps: m.eps ?? c.eps });
+  }
+  return out;
+}
+
+/**
+ * Whether the latest reported period lacks its revenue or EPS, i.e. the row was
+ * stored while the feed was not sending them. Worth asking again before the
+ * weekly refresh is due.
+ */
+export function latestIsIncomplete(
+  rows: Array<{ period_end: string; period_type: string; data: StatementMetrics }>,
+): boolean {
+  return ["q", "a"].some((type) => {
+    const last = rows
+      .filter((r) => r.period_type === type && r.data.netIncome != null)
+      .sort((x, y) => x.period_end.localeCompare(y.period_end))
+      .pop();
+    return !!last && (last.data.revenue == null || last.data.eps == null);
+  });
+}
+
 const TS_MODULES = ["financials", "balance-sheet", "cash-flow"] as const;
 
 // Fetch + merge the three statement modules for one period type. Returns a map
@@ -151,7 +188,10 @@ async function fetchPeriods(
   }
   const out = new Map<string, StatementMetrics>();
   for (const [d, m] of merged) out.set(d, toMetrics(m));
-  return out;
+  const complete = [...out.values()].every((m) => m.revenue != null && m.eps != null);
+  return out.size > 0 && complete
+    ? out
+    : fillFromCodes(out, await fetchCodedSeries(ticker, type));
 }
 
 // Live quoteSummary extras the stat panels need beyond the shared Fundamentals
@@ -398,6 +438,7 @@ type NeonSql = (
 ) => Promise<Array<Record<string, unknown>>>;
 
 const STALE_MS = 7 * 24 * 3600 * 1000;
+const INCOMPLETE_STALE_MS = 24 * 3600 * 1000;
 
 export async function handleStatements(req: VercelRequest, res: VercelResponse) {
   const raw = req.query.statements;
@@ -471,7 +512,11 @@ export async function handleStatements(req: VercelRequest, res: VercelResponse) 
     }
   }
 
-  const stale = cached.length === 0 || Date.now() - newestFetch > STALE_MS;
+  const age = Date.now() - newestFetch;
+  const stale =
+    cached.length === 0 ||
+    age > STALE_MS ||
+    (age > INCOMPLETE_STALE_MS && latestIsIncomplete(cached));
 
   if (stale) {
     // Refresh from Yahoo; on total failure the stale cache still serves.
@@ -488,11 +533,16 @@ export async function handleStatements(req: VercelRequest, res: VercelResponse) 
       if (sql) {
         for (const row of fresh) {
           try {
+            // New figures win, but a missing one never erases what is on file:
+            // when Yahoo dropped revenue and EPS, replacing the whole row wiped
+            // both from every recent period.
             await sql`
               INSERT INTO financial_statements (ticker, period_end, period_type, data, fetched_at)
               VALUES (${ticker}, ${row.period_end}, ${row.period_type}, ${JSON.stringify(row.data)}::jsonb, NOW())
               ON CONFLICT (ticker, period_end, period_type)
-              DO UPDATE SET data = EXCLUDED.data, fetched_at = NOW()
+              DO UPDATE SET
+                data = financial_statements.data || jsonb_strip_nulls(EXCLUDED.data),
+                fetched_at = NOW()
             `;
           } catch {
             /* one bad row must not sink the rest */
