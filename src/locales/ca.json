@@ -269,6 +269,12 @@
     "title": "Dividends",
     "ttm": "Ingressos últims 12 mesos",
     "yield": "Rendibilitat per dividend (sobre valor)",
+    "titleEstimated": "Dividends (estimació)",
+    "allTimeEstimated": "Total estimat (històric)",
+    "recordedNote": "Només compten els dividends que has apuntat a l'Excel, tal com els vas escriure, en euros.",
+    "estimateNote": "Estimació: el teu Excel no té cap dividend apuntat. Calculem les accions que tenies a la data ex-dividend × el dividend per acció, en brut (sense restar impostos) i al canvi d'avui. De les empreses venudes, només hi comptem els dividends d'abans de la venda. Aquesta estimació no se suma al guany total ni a la TIR.",
+    "noRate": "No inclou {{list}}: falta el tipus de canvi.",
+    "soldTag": "ja venuda",
     "allTime": "Total rebut (històric)",
     "byYear": "Ingressos per any",
     "byTicker": "Per posició (últims 12 mesos)",
@@ -457,6 +463,8 @@
     "retry": "Torna-ho a provar",
     "chooseAnother": "Tria un altre fitxer",
     "unresolvedNote": "No s'ha trobat símbol de mercat per a {{list}}. Aquestes files mostraran “preu no disponible”; pots canviar el ticker des del tauler.",
+    "dividendsFound_one": "{{count}} dividend apuntat, {{total}} en total",
+    "dividendsFound_other": "{{count}} dividends apuntats, {{total}} en total",
     "summary": "{{count}} transaccions, {{tickers}} tickers únics",
     "excludedTitle": "{{count}} files excloses (marcades amb color a l'Excel)",
     "excludedHint": "Pots excloure files concretes pintant la cel·la del ticker (columna A) amb qualsevol color de fons. Aquestes no s'importaran al portfoli.",
@@ -528,6 +536,8 @@
     "pieOther": "Altres",
     "pieDownload": "Descarrega imatge",
     "pieEmpty": "No hi ha dades per mostrar el gràfic.",
+    "dividendsEstimated": "Dividends estimats",
+    "dividendsSectionEstimated": "Dividends estimats per ticker",
     "dividendsSection": "Dividends rebuts per ticker",
     "yearAll": "Tot",
     "yearPL": "P&L realitzat {{year}}",
@@ -546,6 +556,7 @@
     "divHeaders": {
       "payments": "Pagaments",
       "total": "Total rebut",
+      "totalEstimated": "Total estimat",
       "yield": "Rendiment"
     },
     "rename": {

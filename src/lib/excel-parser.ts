@@ -475,7 +475,13 @@ function parseDividendsSheet(sheet: XLSX.WorkSheet): {
   dividends: Dividend[];
   interests: Interest[];
 } {
-  const matrix = rowsToMatrix(sheet);
+  // Columns are read by position, so count them from A even when the sheet's
+  // used range starts later (no interest written down: it starts at E).
+  const used = XLSX.utils.decode_range(sheet["!ref"] ?? "A1");
+  const matrix = rowsToMatrix({
+    ...sheet,
+    "!ref": XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: used.e }),
+  });
   const dividends: Dividend[] = [];
   const interests: Interest[] = [];
 
@@ -497,12 +503,13 @@ function parseDividendsSheet(sheet: XLSX.WorkSheet): {
     const divTicker = asString(row[4]);
     const divAmount = asNumber(row[5]);
     const divDate = asDateISO(row[6]);
-    // Skip the "Dividends" / "Dividendos" header cell, and the "Acció" /
-    // "Acción" / "Stock" column label, so they aren't treated as a ticker.
-    const divHeaderLabels = ["dividend", "dividendo", "accio", "accion", "stock", "ticker"];
+    // Skip headers ("Dividends", "Acció", "Stock"…) and the total row. Whole
+    // words only: Acciona and TotalEnergies are companies.
+    const notATicker =
+      /^(dividends?|dividendos?|accions?|accio|acciones|stocks?|tickers?)\b|^(sub)?total( (dividend|general|any|ano|year|rebut|recibido|received|brut|net|\d{4}).*)?:?$/;
     if (
       divTicker &&
-      !cellHasAny(normalizeHeader(divTicker), divHeaderLabels) &&
+      !notATicker.test(normalizeHeader(divTicker)) &&
       divAmount != null
     ) {
       dividends.push({
@@ -899,7 +906,7 @@ const POSITION_ALIASES: Record<string, string> = {
   "PHYSICAL PALLADIUM ETF": "PPFA",
 };
 
-function normalizeTicker(raw: string): string {
+export function normalizeTicker(raw: string): string {
   const upper = raw.trim().toUpperCase();
   return POSITION_ALIASES[upper] ?? upper;
 }
@@ -1104,6 +1111,14 @@ export function computeRealizedPLByYear(txns: Transaction[]): YearlyPL[] {
   return results.sort((a, b) => b.year - a.year);
 }
 
+/**
+ * What each ex-date paid on the shares held that day: bought before it and not
+ * sold before it (selling ON the ex-date still collects, buying on it does not).
+ *
+ * A sale with no date takes its shares out of every ex-date: we can't tell
+ * which dividends came before it, and income that was never received is worse
+ * than income left out.
+ */
 export function computeAutoDividends(
   txns: Transaction[],
   events: DividendEvent[],
@@ -1131,7 +1146,7 @@ export function computeAutoDividends(
         if (t.buyDate < ev.exDate) shares += t.shares;
       }
       if (t.sellShares != null && t.sellShares > 0) {
-        if ((t.sellDate ?? "9999-12-31") < ev.exDate) shares -= t.sellShares;
+        if (t.sellDate == null || t.sellDate < ev.exDate) shares -= t.sellShares;
       }
     }
     shares = Math.max(shares, 0);

@@ -23,7 +23,7 @@ import { HowToPrepareExcel } from "@/components/HowToPrepareExcel";
 import { FifoCalculator } from "@/components/FifoCalculator";
 import { useUser } from "@/hooks/useUser";
 import { useDisplayCurrency } from "@/lib/preferences";
-import { SUPPORTED_CURRENCIES } from "@/lib/currency";
+import { SUPPORTED_CURRENCIES, formatMoney } from "@/lib/currency";
 import { setTrialFromExcel, TRIAL_MAX_ROWS } from "@/lib/trial";
 import { SPREADSHEET_ACCEPT } from "@/lib/sheet-link";
 import { SheetLinkImport } from "@/components/SheetLinkImport";
@@ -291,6 +291,14 @@ function UploadInner() {
                 tickers: uniqueTickers,
               })}
             </p>
+            {parsed.dividends.length > 0 && (
+              <p className="text-sm text-slate-600 mt-1">
+                {t("upload.dividendsFound", {
+                  count: parsed.dividends.length,
+                  total: formatMoney(parsed.dividends.reduce((s, d) => s + d.amount, 0), "EUR"),
+                })}
+              </p>
+            )}
             {parsed.currency.code ? (
               <div className="mt-4 rounded-md border border-slate-200 bg-slate-50 p-3 text-sm">
                 <label className="flex flex-wrap items-center gap-2 font-medium text-slate-900">
