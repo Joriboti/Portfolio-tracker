@@ -12,6 +12,7 @@ import {
   ReverseDcfCalculator,
 } from "@/components/tools/calculators";
 import { FifoCalculator } from "@/components/FifoCalculator";
+import { GuideTable } from "@/components/tools/ToolGuide";
 
 // English-first SEO tool pages (GROWTH_PLAN / English-first plan, phase 1). Each
 // targets one high-intent keyword with a keyword H1, a signup-free interactive
@@ -457,10 +458,10 @@ export function FifoCapitalGainsCalculatorPage() {
       locale="en"
       alternates={ALL_LOCALES}
       appName="TrimmTrack FIFO Capital Gains Calculator"
-      seoTitle="FIFO Capital Gains Calculator — realized gains, free | TrimmTrack"
-      seoDescription="Free FIFO capital gains calculator for stocks and crypto. Enter your buys and sells and it matches them first-in, first-out to compute your realized gain or loss. No signup."
-      h1="FIFO Capital Gains Calculator"
-      lead="Work out the realized gain or loss on a sale using the first-in, first-out (FIFO) method that most tax regimes require. Enter your buys and sells and get the taxable result — no spreadsheet, no signup."
+      seoTitle="FIFO Calculator — free, for stocks and crypto gains | TrimmTrack"
+      seoDescription="Free FIFO capital gains calculator for stocks and crypto. Enter your buys, sells and fees and it matches them first-in, first-out to compute your realized gain or loss. No signup."
+      h1="FIFO Calculator for Stocks and Crypto"
+      lead="Work out the capital gain or loss on a sale with the first-in, first-out (FIFO) method. Enter your buys, sells and fees, and see the result of each sale, the shares you have left and their average cost."
       tool={<FifoCalculator />}
       example={{
         title: "Worked example",
@@ -476,54 +477,122 @@ export function FifoCapitalGainsCalculatorPage() {
       }}
       sections={[
         {
-          title: "What is FIFO and why does it matter?",
+          title: "How to use the FIFO calculator",
           body: (
-            <p>
-              FIFO — first-in, first-out — assumes the first shares you bought are the first ones you
-              sell. Because your earliest purchases often have a different cost basis, the method you
-              use directly changes the taxable gain. Many jurisdictions (including Spain's IRPF and
-              numerous others) mandate FIFO for securities, so matching lots correctly is essential to
-              file accurate numbers.
-            </p>
+            <ol className="list-decimal space-y-1.5 pl-5">
+              <li>Add one row per trade, from oldest to newest, all for the same stock or coin.</li>
+              <li>Enter the shares and the price per share. Fractions work.</li>
+              <li>
+                Add the fee if you paid one. A buying fee raises your cost and a selling fee lowers
+                your proceeds.
+              </li>
+              <li>
+                Read the gain or loss on each sale row, and the total below. If you sell more than you
+                hold, the row tells you.
+              </li>
+            </ol>
           ),
         },
         {
-          title: "Stocks and crypto",
+          title: "FIFO vs LIFO vs average cost",
+          body: (
+            <>
+              <p>
+                The method changes the gain, even when the trades are the same. This is the example
+                above, 15 shares sold for $3,000, under each one:
+              </p>
+              <GuideTable
+                head={["Method", "Shares sold", "Cost basis", "Gain"]}
+                rows={[
+                  ["FIFO: oldest first", "10 at $100, 5 at $150", "$1,750", "$1,250"],
+                  ["LIFO: newest first", "10 at $150, 5 at $100", "$2,000", "$1,000"],
+                  ["Average cost", "15 at $125", "$1,875", "$1,125"],
+                ]}
+              />
+              <p>
+                When prices have gone up, FIFO usually shows the largest gain now, because it sells
+                your cheapest shares first. The shares you keep then have a higher cost, so a later
+                sale shows a smaller gain.
+              </p>
+            </>
+          ),
+        },
+        {
+          title: "Which countries use FIFO?",
+          body: (
+            <>
+              <ul className="list-disc space-y-1.5 pl-5">
+                <li>
+                  <strong>United States:</strong> FIFO applies to stocks when you do not identify
+                  which shares you sold. You can also choose specific lots. See{" "}
+                  <a className="text-brand-700 underline" href="https://www.irs.gov/publications/p550">
+                    IRS Publication 550
+                  </a>
+                  .
+                </li>
+                <li>
+                  <strong>Spain and Germany:</strong> FIFO is the rule for shares.
+                </li>
+                <li>
+                  <strong>United Kingdom:</strong> not FIFO. Shares are matched with same-day
+                  purchases, then the next 30 days, then a pooled average. See{" "}
+                  <a
+                    className="text-brand-700 underline"
+                    href="https://www.gov.uk/government/publications/shares-and-capital-gains-tax-hs284-self-assessment-helpsheet"
+                  >
+                    HMRC helpsheet HS284
+                  </a>
+                  .
+                </li>
+                <li>
+                  <strong>Canada:</strong> not FIFO. It uses the average cost of identical shares.
+                </li>
+              </ul>
+              <p>Rules change and have exceptions, so check the ones for your country and tax year.</p>
+            </>
+          ),
+        },
+        {
+          title: "What this calculator does not do",
           body: (
             <p>
-              The same logic applies to crypto in most FIFO regimes: each disposal is matched against
-              your oldest units. Track every buy — including small ones and transfers with a cost
-              basis — so partial sales compute correctly. This tool handles partial lots automatically
-              and flags an oversell if you try to sell more units than you hold.
+              It does not ask for dates, so it cannot separate short-term from long-term gains or
+              apply the US wash sale rule. It does not adjust for stock splits or convert currencies:
+              enter split-adjusted shares and prices, and use one currency. It also does not estimate
+              the tax you owe.
             </p>
           ),
         },
       ]}
       faqs={[
         {
-          q: "Is this FIFO calculator suitable for taxes?",
-          a: "It computes the realized gain using strict FIFO lot matching, which is the basis many tax authorities require. It is an educational tool, not tax advice — confirm the rules for your country.",
+          q: "Can I use the result for my tax return?",
+          a: "Use it to work out or check the gain on a sale in a country that uses FIFO. It is not tax advice, and it leaves out things like wash sales and holding periods. Compare it with the tax form from your broker.",
         },
         {
-          q: "Does it work for cryptocurrency?",
-          a: "Yes. Enter your crypto buys and sells the same way; FIFO matches disposals against your oldest units.",
+          q: "Does it work for crypto?",
+          a: "Yes, the matching is the same. In the US, from 2025 lots are tracked separately for each wallet or account, so run the calculator once per wallet.",
         },
         {
-          q: "What happens with a partial sale?",
-          a: "The sale consumes your oldest lots first and leaves the remainder open. The calculator keeps track of what is left for your next sale.",
+          q: "What happens when I sell only part of my shares?",
+          a: "The sale uses up your oldest shares first. The calculator shows how many shares you have left and their average cost, ready for the next sale.",
         },
         {
-          q: "Does it handle fees and currencies?",
-          a: "This quick calculator focuses on FIFO lot matching. For fees, multiple currencies and a full realized-gains report, upload your broker export to TrimmTrack.",
+          q: "How are fees included?",
+          a: "A fee on a purchase is spread across the shares in that lot and added to their cost. A fee on a sale is subtracted from the gain on that sale.",
+        },
+        {
+          q: "Is it free?",
+          a: "Yes. It runs in your browser, with no account and no limit on the number of trades.",
         },
       ]}
       cta={{
-        title: "Get a full realized-gains report",
-        body: "Upload your broker's Excel export and TrimmTrack computes FIFO capital gains across every position, currency and year for you.",
+        title: "More than one stock to work out?",
+        body: "Upload your trades in an Excel file and TrimmTrack follows every position for you, with live prices, dividends and realized results.",
         primaryTo: "/upload",
         primaryLabel: "Upload your portfolio",
-        secondaryTo: "/calculadora-fifo",
-        secondaryLabel: "Versión en español",
+        secondaryTo: "/radiografia",
+        secondaryLabel: "Grade your diversification",
       }}
     />
   );
