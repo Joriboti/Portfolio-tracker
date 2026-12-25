@@ -16,9 +16,12 @@ export const SPREADSHEET_ACCEPT = [
   ".xlsx",
   ".xls",
   ".ods",
+  ".csv",
   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
   "application/vnd.ms-excel",
   "application/vnd.oasis.opendocument.spreadsheet",
+  "text/csv",
+  "text/comma-separated-values",
 ].join(",");
 
 export type SheetLink = { kind: "sheets" | "drive"; id: string };

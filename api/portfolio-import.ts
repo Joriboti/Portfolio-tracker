@@ -16,6 +16,7 @@ type ImportPayload = {
     sellDate: string | null;
     result: number | null;
     portfolio: string;
+    currency?: string | null; // ISO code of the amounts; absent = EUR
   }>;
   dividends?: Array<{ ticker: string; amount: number; date: string | null }>;
   interests?: Array<{ date: string | null; amount: number }>;
@@ -32,6 +33,8 @@ type ImportPayload = {
 };
 
 // Market symbols as Yahoo writes them: BRK-B, SAN.MC, BTC-EUR, ^GSPC, EURUSD=X.
+const BOOK_CURRENCIES = new Set(["EUR", "USD", "GBP", "CHF"]);
+
 const TICKER_RE = /^[A-Z0-9.\-^=]{1,32}$/;
 
 function normaliseTicker(raw: string | undefined): string | null {
@@ -133,6 +136,30 @@ export default async function handler(
       return;
     }
 
+    // Rows paid in another currency need their column. Checked BEFORE anything
+    // is deleted: a database that lacks it must refuse the import, not lose the
+    // portfolio it is replacing.
+    const currencyOf = (t: { currency?: string | null }): string => t.currency || "EUR";
+    const hasForeign = transactions.some((t) => currencyOf(t) !== "EUR");
+    if (hasForeign) {
+      phase = "check-currency";
+      if (transactions.some((t) => !BOOK_CURRENCIES.has(currencyOf(t)))) {
+        res.status(400).end(JSON.stringify({ error: "Unsupported currency" }));
+        return;
+      }
+      const found = await sql`
+        SELECT 1 FROM information_schema.columns
+        WHERE table_schema = current_schema()
+          AND table_name = 'transactions' AND column_name = 'source_currency'
+      `;
+      if (found.length === 0) {
+        res.status(500).end(
+          JSON.stringify({ error: "transactions.source_currency is missing: re-run db/schema.sql" }),
+        );
+        return;
+      }
+    }
+
     // Full import replaces the portfolio; append mode keeps it and only adds
     // the new transactions (manual "Add holding").
     if (!append) {
@@ -158,6 +185,31 @@ export default async function handler(
     phase = "insert-transactions";
     for (let i = 0; i < transactions.length; i += ROWS_PER_STATEMENT) {
       const batch = transactions.slice(i, i + ROWS_PER_STATEMENT);
+      if (hasForeign) {
+        await sql`
+          INSERT INTO transactions
+            (user_id, portfolio, ticker, shares, buy_price, buy_value, buy_date,
+             sell_shares, sell_price, sell_value, sell_date, result, source_currency)
+          SELECT ${userId}, portfolio, ticker, shares, buy_price, buy_value, buy_date,
+                 sell_shares, sell_price, sell_value, sell_date, result, source_currency
+          FROM unnest(
+            ${batch.map((t) => t.portfolio ?? "default")}::text[],
+            ${batch.map((t) => t.ticker)}::text[],
+            ${batch.map((t) => numOrNull(t.shares) ?? 0)}::numeric[],
+            ${batch.map((t) => numOrNull(t.buyPrice))}::numeric[],
+            ${batch.map((t) => numOrNull(t.buyValue))}::numeric[],
+            ${batch.map((t) => strOrNull(t.buyDate))}::date[],
+            ${batch.map((t) => numOrNull(t.sellShares))}::numeric[],
+            ${batch.map((t) => numOrNull(t.sellPrice))}::numeric[],
+            ${batch.map((t) => numOrNull(t.sellValue))}::numeric[],
+            ${batch.map((t) => strOrNull(t.sellDate))}::date[],
+            ${batch.map((t) => numOrNull(t.result))}::numeric[],
+            ${batch.map(currencyOf)}::text[]
+          ) AS u(portfolio, ticker, shares, buy_price, buy_value, buy_date,
+                 sell_shares, sell_price, sell_value, sell_date, result, source_currency)
+        `;
+        continue;
+      }
       await sql`
         INSERT INTO transactions
           (user_id, portfolio, ticker, shares, buy_price, buy_value, buy_date,

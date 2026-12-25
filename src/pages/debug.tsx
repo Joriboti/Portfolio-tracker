@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { transactionsIn } from "@/lib/txn-currency";
 import { aggregatePositions, type Transaction } from "@/lib/excel-parser";
 import { getLastAuth, getPortfolio, type AuthReport } from "@/lib/api";
 import { AuthGuard } from "@/components/AuthGuard";
@@ -67,7 +68,7 @@ function DebugInner() {
   }, [data]);
 
   const positions = useMemo(
-    () => (data ? aggregatePositions(data.transactions) : []),
+    () => (data ? aggregatePositions(transactionsIn(data.transactions, "EUR", {})) : []),
     [data],
   );
 

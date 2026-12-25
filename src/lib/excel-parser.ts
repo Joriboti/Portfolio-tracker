@@ -1,4 +1,6 @@
 import * as XLSX from "xlsx";
+import { decodeText, parseCsv, parseDate, readBrokerTable, settleSales, type ImportNotice } from "./broker-import";
+import { BOOK_CURRENCY } from "./money";
 
 export type Transaction = {
   ticker: string;
@@ -12,6 +14,8 @@ export type Transaction = {
   sellDate: string | null;
   result: number | null;
   portfolio: string; // sheet origin
+  /** ISO code every amount above is in. Absent = EUR, the book currency. */
+  currency?: string | null;
 };
 
 export type Dividend = {
@@ -50,6 +54,13 @@ export type ParsedWorkbook = {
    * user can sanity-check what's being skipped.
    */
   excluded: ExcludedRow[];
+  /** What the reader left out or had to assume, for the page to translate. */
+  notices: ImportNotice[];
+  /**
+   * The currency the prices were read in. `code` is null when rows differ.
+   * "assumed" means nothing in the file says it, so the page must ask.
+   */
+  currency: { code: string | null; source: "file" | "assumed" };
 };
 
 const PORTFOLIO_SHEETS = [
@@ -111,7 +122,13 @@ function rowsToMatrix(sheet: XLSX.WorkSheet): unknown[][] {
 
 function asNumber(v: unknown): number | null {
   if (v == null || v === "") return null;
-  const n = typeof v === "number" ? v : parseFloat(String(v).replace(",", "."));
+  if (typeof v === "number") return Number.isFinite(v) ? v : null;
+  let s = String(v).trim().replace(/^[€$£]\s*/, "");
+  // "1.234,56" / "1,234.56": the last separator is the decimal one.
+  if (s.includes(",") && s.includes(".")) {
+    s = s.lastIndexOf(",") > s.lastIndexOf(".") ? s.replace(/\./g, "") : s.replace(/,/g, "");
+  }
+  const n = parseFloat(s.replace(",", "."));
   return Number.isFinite(n) ? n : null;
 }
 
@@ -136,6 +153,11 @@ function asDateISO(v: unknown): string | null {
   if (typeof v === "string") {
     const m = v.match(/^(\d{4})-(\d{2})-(\d{2})/);
     if (m) return `${m[1]}-${m[2]}-${m[3]}`;
+    // "15/01/2024", as a CSV of the template has it: day first, unless that is
+    // not a date.
+    const written = parseDate(v, true) ?? parseDate(v, false);
+    if (written) return written;
+    if (/[/-]/.test(v)) return null;
     const n = parseFloat(v.replace(",", "."));
     if (Number.isFinite(n)) return excelSerialToISO(n);
   }
@@ -200,8 +222,9 @@ type StyledCell = { v?: unknown; s?: CellStyle };
 function getRowExclusionColor(
   sheet: XLSX.WorkSheet,
   rowIndex: number,
+  colIndex = 0,
 ): string | null {
-  const addr = XLSX.utils.encode_cell({ r: rowIndex, c: 0 });
+  const addr = XLSX.utils.encode_cell({ r: rowIndex, c: colIndex });
   const cell = sheet[addr] as StyledCell | undefined;
   const style = cell?.s;
   if (!style || style.patternType !== "solid") return null;
@@ -589,24 +612,86 @@ function parseWealthSheet(sheet: XLSX.WorkSheet): WealthEntry[] {
   return entries;
 }
 
-export function parseWorkbook(buffer: ArrayBuffer): ParsedWorkbook {
+// TrimmTrack's template, recognised strictly: shares in the 2nd and 6th
+// columns with a date between them. Used where the sheet's name doesn't say
+// what it is (a CSV has no sheet name).
+function looksLikeTemplate(matrix: unknown[][]): boolean {
+  const header = findHeaderRow(matrix);
+  if (!header || header.format !== "moviments") return false;
+  const cells = (matrix[header.row] ?? []).map(normalizeHeader);
+  return (
+    cellHasAny(cells[1] ?? "", HEADER_WORDS.shares) &&
+    cellHasAny(cells[4] ?? "", HEADER_WORDS.date) &&
+    cellHasAny(cells[5] ?? "", HEADER_WORDS.shares)
+  );
+}
+
+function readWorkbook(buffer: ArrayBuffer): XLSX.WorkBook {
+  // A CSV is split here, not by SheetJS, which would guess at dates and
+  // decimals: "03/04/2024" and "1.234,56" must reach the readers as text.
+  const text = decodeText(buffer);
+  if (text != null) {
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet(parseCsv(text)), "CSV");
+    return workbook;
+  }
   // `cellStyles: true` is what makes per-cell `s` (style) available, which
   // we use to detect rows the user marked with a coloured fill in column A
   // to opt out of the import.
-  const workbook = XLSX.read(buffer, {
+  return XLSX.read(buffer, {
     type: "array",
     cellDates: false,
     cellStyles: true,
+    cellNF: true, // number formats: how a sheet says its prices are in dollars
   });
+}
+
+/**
+ * Reads TrimmTrack's template or a table with English column names, from any
+ * spreadsheet or CSV. `fallbackCurrency` is what an English table is taken to
+ * be in when nothing in it says so; the template is in EUR, as always.
+ */
+export function parseWorkbook(
+  buffer: ArrayBuffer,
+  { fallbackCurrency = "USD" }: { fallbackCurrency?: string } = {},
+): ParsedWorkbook {
+  const workbook = readWorkbook(buffer);
   const transactions: Transaction[] = [];
   const warnings: string[] = [];
   const excluded: ExcludedRow[] = [];
 
   const skipSheets = new Set<string>();
 
+  // Tables with English columns, wherever they are. Returns true when the
+  // sheet was one, even if nothing in it could be imported, so the positional
+  // template reader never gets to take a "Last price" for a purchase price.
+  const notices: ImportNotice[] = [];
+  let brokerRows: Transaction[] = [];
+  let currencyKnown = true;
+  const readAsBrokerTable = (name: string): boolean => {
+    const sheet = workbook.Sheets[name];
+    const table = readBrokerTable(rowsToMatrix(sheet), {
+      portfolio: name.trim(),
+      fallbackCurrency,
+      formatAt: (r, c) => {
+        const z = (sheet[XLSX.utils.encode_cell({ r, c })] as XLSX.CellObject | undefined)?.z;
+        return z == null ? null : String(z);
+      },
+      fillAt: (r, c) => getRowExclusionColor(sheet, r, c),
+    });
+    if (!table) return false;
+    brokerRows.push(...table.transactions);
+    notices.push(...table.notices);
+    excluded.push(...table.excluded.map((e) => ({ ...e, portfolio: name.trim() })));
+    if (!table.currencyKnown) currencyKnown = false;
+    skipSheets.add(name);
+    return true;
+  };
+
   for (const name of workbook.SheetNames) {
     const lower = name.trim().toLowerCase();
     if (PORTFOLIO_SHEET_PREFIXES.some((p) => lower.startsWith(p))) {
+      if (readAsBrokerTable(name)) continue;
       const { txns, warnings: w, excluded: ex } = parsePortfolioSheet(
         workbook.Sheets[name],
         name.trim(),
@@ -621,14 +706,16 @@ export function parseWorkbook(buffer: ArrayBuffer): ParsedWorkbook {
   // If no "Portfolio …" sheets matched, try the CARTERA PROVES format:
   // any sheet whose header row has "Nº Titols" / "Titols" in col 1 and
   // a FISCALITAT sheet with "VENDES XXXX" year sections.
-  if (transactions.length === 0) {
+  if (transactions.length === 0 && brokerRows.length === 0) {
     for (const name of workbook.SheetNames) {
+      if (skipSheets.has(name)) continue;
+      if (readAsBrokerTable(name)) continue;
       const lower = name.trim().toLowerCase();
       if (lower === "fiscalitat" || lower.includes("dades") || lower.includes("hoja")) continue;
       const sheet = workbook.Sheets[name];
       const matrix = rowsToMatrix(sheet);
       const header = findHeaderRow(matrix);
-      if (header && header.format === "cartera") {
+      if (header?.format === "cartera" || looksLikeTemplate(matrix)) {
         const { txns, warnings: w, excluded: ex } = parsePortfolioSheet(
           sheet,
           name.trim(),
@@ -657,13 +744,61 @@ export function parseWorkbook(buffer: ArrayBuffer): ParsedWorkbook {
   const wealthHit = findSheet(workbook, WEALTH_SHEET_CANDIDATES);
   const wealth = wealthHit ? parseWealthSheet(wealthHit.sheet) : [];
 
+  // Repeats across sheets go first; repeats within a sheet are real fills.
+  const settled = settleSales(dropRepeatedSheets(brokerRows));
+  brokerRows = settled.transactions;
+  if (settled.missing.length > 0) {
+    notices.push({ code: "missingPurchases", list: settled.missing.join(", ") });
+  }
+  const templateRows = transactions.length;
+  transactions.push(...brokerRows.map((t) => (t.currency === BOOK_CURRENCY ? { ...t, currency: null } : t)));
+
   if (transactions.length === 0) {
     warnings.push("No portfolio sheet was successfully parsed.");
   }
 
   void PORTFOLIO_SHEETS;
 
-  return { transactions, dividends, interests, wealth, warnings, excluded };
+  const codes = new Set(transactions.map((t) => t.currency ?? BOOK_CURRENCY));
+  return {
+    transactions,
+    dividends,
+    interests,
+    wealth,
+    warnings,
+    excluded,
+    notices,
+    currency: {
+      code: codes.size > 1 ? null : ([...codes][0] ?? null),
+      // The template never says its currency: EUR is its convention.
+      source: templateRows > 0 || !currencyKnown ? "assumed" : "file",
+    },
+  };
+}
+
+/** The same table pasted in two sheets counts once. */
+function dropRepeatedSheets(txns: Transaction[]): Transaction[] {
+  const bySheet = new Map<string, Transaction[]>();
+  for (const t of txns) bySheet.set(t.portfolio, [...(bySheet.get(t.portfolio) ?? []), t]);
+  const seen = new Set<string>();
+  const out: Transaction[] = [];
+  for (const rows of bySheet.values()) {
+    const key = JSON.stringify(rows.map((t) => ({ ...t, portfolio: "" })));
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(...rows);
+  }
+  return out;
+}
+
+/** The user's answer to "which currency are these prices in?". */
+export function withCurrency(parsed: ParsedWorkbook, code: string): ParsedWorkbook {
+  const currency = code === BOOK_CURRENCY ? null : code;
+  return {
+    ...parsed,
+    transactions: parsed.transactions.map((t) => ({ ...t, currency })),
+    currency: { ...parsed.currency, code },
+  };
 }
 
 export type DividendEvent = {
@@ -789,6 +924,7 @@ export function dedupeTransactions(txns: Transaction[]): Transaction[] {
       t.sellValue ?? "",
       t.sellDate ?? "",
       t.result ?? "",
+      t.currency ?? "",
     ].join("|");
     if (seen.has(key)) continue;
     seen.add(key);
@@ -920,7 +1056,8 @@ export function aggregatePositions(txns: Transaction[]): Position[] {
     // A position counts as "open" only if there's a meaningful amount of
     // cost left in it. Collapses dust (e.g. 0.0001 shares left over from
     // rounding in a "sold all" transaction) into the closed bucket.
-    const isOpen = remainingCost >= DUST_COST_EUR;
+    // An unknown cost (NaN: no exchange rate yet) is not dust: still open.
+    const isOpen = !(remainingCost < DUST_COST_EUR);
     positions.push({
       ticker,
       shares: Math.max(remainingShares, 0),

@@ -39,8 +39,11 @@ export default async function handler(
             sell_price AS "sellPrice",
             sell_value AS "sellValue",
             to_char(sell_date, 'YYYY-MM-DD') AS "sellDate",
-            result, portfolio
-          FROM transactions
+            result, portfolio,
+            -- Read through the row's JSON so a database whose table predates
+            -- the column still answers (null = EUR) instead of failing.
+            to_jsonb(tx) ->> 'source_currency' AS currency
+          FROM transactions tx
           WHERE user_id = ${userId}
           ORDER BY id ASC
         `,

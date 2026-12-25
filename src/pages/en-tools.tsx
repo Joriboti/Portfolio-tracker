@@ -605,10 +605,10 @@ export function PortfolioTrackerPage() {
       locale="en"
       alternates={EN_ONLY}
       appName="TrimmTrack Portfolio Tracker"
-      seoTitle="Free Portfolio Tracker from an Excel export — no signup | TrimmTrack"
-      seoDescription="Track your investment portfolio for free. Upload your broker's Excel export and see live P&L, dividends, weights and valuation models — no manual data entry, no subscription."
+      seoTitle="Free Portfolio Tracker from an Excel or CSV export — no signup | TrimmTrack"
+      seoDescription="Track your investment portfolio for free. Upload an Excel or CSV export with your trades or holdings and see live P&L, dividends, weights and valuation models. No subscription."
       h1="Free Portfolio Tracker"
-      lead="Turn your broker's Excel export into a live portfolio dashboard. See profit and loss, dividends, position weights and valuation models update with real prices — without typing a single trade by hand."
+      lead="Turn an Excel or CSV export of your trades or holdings into a live portfolio dashboard. See profit and loss, dividends, position weights and valuation models update with real prices, in dollars or euros."
       tool={
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <ul className="grid gap-3 sm:grid-cols-2 text-sm text-slate-700">
@@ -617,8 +617,8 @@ export function PortfolioTrackerPage() {
               ["Dividends", "Income tracked and projected across your holdings."],
               ["Weights & allocation", "See concentration and diversification at a glance."],
               ["Valuation built in", "DCF, reverse DCF, Graham number and Monte Carlo on each stock."],
-              ["FIFO capital gains", "Realized-gain reports straight from your trade history."],
-              ["No manual entry", "Upload a broker Excel export — that's it."],
+              ["FIFO capital gains", "Realized gains by year, from your trade history."],
+              ["Excel or CSV", "Upload a table with English column names, or use our template."],
             ].map(([t, d]) => (
               <li key={t} className="rounded-xl bg-slate-50 p-3 ring-1 ring-slate-200">
                 <div className="font-semibold text-slate-900">{t}</div>
@@ -628,7 +628,7 @@ export function PortfolioTrackerPage() {
           </ul>
           <div className="mt-5 flex flex-wrap gap-3">
             <LocaleLink to="/upload" className="btn-primary text-sm px-4 py-2">
-              Upload your Excel
+              Upload your file
             </LocaleLink>
             <LocaleLink to="/explore" className="btn-ghost text-sm px-4 py-2">
               Explore a demo
@@ -640,11 +640,11 @@ export function PortfolioTrackerPage() {
         title: "How it works",
         body: (
           <p>
-            Export your holdings or transactions from your broker as an Excel/CSV file and upload it.
-            TrimmTrack parses the columns, matches each ticker to live market data, and builds a
-            dashboard with current value, profit and loss, dividends and position weights. From there
-            you can run valuation models on any holding and generate a FIFO capital-gains report — all
-            without re-keying your trades.
+            Export your trades or holdings from your broker as an Excel or CSV file and upload it.
+            TrimmTrack finds the columns by name, shows you what it read and in which currency, and
+            then matches each ticker to live market data to build a dashboard with current value,
+            profit and loss, dividends and position weights. From there you can run valuation models
+            on any holding and see your realized gains by year.
           </p>
         ),
       }}
@@ -666,8 +666,8 @@ export function PortfolioTrackerPage() {
           body: (
             <p>
               You upload a file you control rather than connecting a brokerage login. Prefer to start
-              from a clean sheet? The upload page includes a guide for building a compatible Excel from
-              scratch, so you can track holdings even if your broker's export is messy.
+              from a clean sheet? The upload page includes a template and a ready-made AI prompt that
+              reshapes a messy export into it.
             </p>
           ),
         },
@@ -675,15 +675,23 @@ export function PortfolioTrackerPage() {
       faqs={[
         {
           q: "Is the portfolio tracker free?",
-          a: "Yes. You can upload an Excel export and see your live portfolio, P&L and valuation models without paying or subscribing.",
+          a: "Yes. You can upload an Excel or CSV export and see your live portfolio, P&L and valuation models without paying or subscribing.",
         },
         {
           q: "Do I have to connect my brokerage account?",
           a: "No. You upload an Excel or CSV export that you control — there is no need to share brokerage login credentials.",
         },
         {
-          q: "Which brokers are supported?",
-          a: "Any broker that lets you export holdings or transactions to Excel/CSV. The parser maps common column layouts, and there's a guide for building a compatible sheet by hand.",
+          q: "Which files can I upload?",
+          a: "Excel (.xlsx, .xls), .ods, CSV or a Google Sheets link, with English column names. It reads three kinds of table: buys and sells (symbol, quantity, date, and price or amount), holdings with their cost basis or average cost, and closed lots with proceeds and cost basis. We don't test every broker's export, so check the preview before you import. If yours isn't read, there's a template to copy it into.",
+        },
+        {
+          q: "Does it work in US dollars?",
+          a: "Yes. Purchase prices can be in USD, EUR, GBP or CHF. They are kept in that currency, so a purchase in dollars shows the same cost in dollars whatever the exchange rate does. If the file doesn't say its currency, you choose it in the preview.",
+        },
+        {
+          q: "What isn't imported?",
+          a: "Options, short sales, stock splits and share transfers, and lists that only show current prices, because the gain can't be worked out without what you paid. The preview tells you which rows were left out.",
         },
         {
           q: "Can it track dividends and capital gains?",
@@ -692,7 +700,7 @@ export function PortfolioTrackerPage() {
       ]}
       cta={{
         title: "Start tracking in under a minute",
-        body: "Upload your broker's Excel export and watch your portfolio come to life with live prices and valuation.",
+        body: "Upload an Excel or CSV export and watch your portfolio come to life with live prices and valuation.",
         primaryTo: "/upload",
         primaryLabel: "Upload your portfolio",
         secondaryTo: "/explore",

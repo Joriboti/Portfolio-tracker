@@ -121,6 +121,8 @@ function normaliseTransaction(t: Transaction): Transaction {
     sellPrice: num(t.sellPrice),
     sellValue: num(t.sellValue),
     result: num(t.result),
+    // EUR is the book currency, written as "no currency" on the client.
+    currency: t.currency && t.currency !== "EUR" ? t.currency : null,
   };
 }
 

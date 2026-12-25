@@ -28,6 +28,7 @@ import {
   type LiveCompany,
 } from "@/lib/api";
 import { runPriceRefresh } from "@/lib/price-refresh";
+import { transactionsIn } from "@/lib/txn-currency";
 import { holdFor } from "@/lib/phases";
 import { buildPositionRow, formatLargeMoney, numberLocale } from "@/lib/money";
 import { NativeAwarePrice } from "@/components/NativePrice";
@@ -54,11 +55,9 @@ import { TickerRenameDialog } from "@/components/TickerRenameDialog";
 type DashboardData = Awaited<ReturnType<typeof getPortfolio>>;
 
 // Convert an amount from a position's source currency to the user's
-// display currency. The transactions in the source Excel are recorded in
-// the listing currency of each ticker (USD for HIMS, EUR for IAG.MC, …),
-// so we lean on the latest Yahoo quote's currency as the source for both
-// cost basis and current price. Without this every USD-listed position
-// gets summed in EUR as if no FX existed.
+// display currency. For quotes and dividends, which come in the listing currency
+// of each ticker; what the user paid carries its own currency instead
+// (Transaction.currency, brought together by transactionsIn).
 function toDisplay(
   amount: number,
   fromCurrency: string | null | undefined,
@@ -223,18 +222,30 @@ function DashboardInner() {
     };
   }, [data, removedSet]);
 
-  const allPositions = useMemo(
-    () => (visibleData ? aggregatePositions(visibleData.transactions) : []),
-    [visibleData],
+  // Purchases can be in euros or in dollars. The rows below price their cost
+  // from EUR, so open positions are kept in EUR; everything shown as a plain
+  // amount (realized gains, closed positions, totals) comes from the same
+  // transactions already in the display currency.
+  const eurTxns = useMemo(
+    () => transactionsIn(visibleData?.transactions ?? [], "EUR", fxRates),
+    [visibleData, fxRates],
   );
+  const displayTxns = useMemo(
+    () => transactionsIn(visibleData?.transactions ?? [], currency, fxRates),
+    [visibleData, currency, fxRates],
+  );
+  const displayIncome = useMemo(() => {
+    const x = (amount: number) => toDisplay(amount, "EUR", currency, fxRates);
+    return {
+      dividends: (visibleData?.dividends ?? []).map((d) => ({ ...d, amount: x(d.amount) })),
+      interests: (visibleData?.interests ?? []).map((i) => ({ ...i, amount: x(i.amount) })),
+    };
+  }, [visibleData, currency, fxRates]);
   const openPositions = useMemo(
-    () => allPositions.filter((p) => p.isOpen),
-    [allPositions],
+    () => aggregatePositions(eurTxns).filter((p) => p.isOpen),
+    [eurTxns],
   );
-  const closedPositions = useMemo(
-    () => allPositions.filter((p) => !p.isOpen),
-    [allPositions],
-  );
+  const allPositions = useMemo(() => aggregatePositions(displayTxns), [displayTxns]);
 
   const autoDividends = useMemo(
     () =>
@@ -251,6 +262,14 @@ function DashboardInner() {
     () => new Set(openPositions.map((p) => p.ticker)),
     [openPositions],
   );
+  const closedPositions = useMemo(
+    () => allPositions.filter((p) => !openTickers.has(p.ticker)),
+    [allPositions, openTickers],
+  );
+  const openInDisplay = useMemo(
+    () => allPositions.filter((p) => openTickers.has(p.ticker)),
+    [allPositions, openTickers],
+  );
 
   const openAutoDividends = useMemo(
     () => autoDividends.filter((d) => openTickers.has(d.ticker)),
@@ -266,20 +285,14 @@ function DashboardInner() {
   }, [openAutoDividends, currency, fxRates]);
 
   const yearlyPL = useMemo(
-    () => (visibleData ? computeRealizedPLByYear(visibleData.transactions) : []),
-    [visibleData],
+    () => computeRealizedPLByYear(displayTxns),
+    [displayTxns],
   );
 
   const yearlyBreakdown = useMemo(
     () =>
-      visibleData
-        ? computeYearlyBreakdown(
-            visibleData.transactions,
-            visibleData.dividends,
-            visibleData.interests,
-          )
-        : [],
-    [visibleData],
+      computeYearlyBreakdown(displayTxns, displayIncome.dividends, displayIncome.interests),
+    [displayTxns, displayIncome],
   );
 
   // Keyed on the set of open tickers, not the positions array: a portfolio
@@ -455,7 +468,7 @@ function DashboardInner() {
     );
   }
 
-  const manualDividendsTotal = (visibleData?.dividends ?? []).reduce(
+  const manualDividendsTotal = displayIncome.dividends.reduce(
     (s, d) => s + d.amount,
     0,
   );
@@ -471,8 +484,7 @@ function DashboardInner() {
   const pendingQuotes = missingQuotes.filter((tk) => !unavailable[tk]);
   const pricesUpdatedAt = lastUpdated ?? data.lastPriceUpdate;
 
-  // Both totals in the display currency — the cost is recorded in EUR and used
-  // to be summed as-is even when the dashboard showed USD.
+  // Both totals in the display currency.
   let totalValue = 0;
   let totalCost = 0;
   for (const p of openPositions) {
@@ -491,9 +503,9 @@ function DashboardInner() {
   const unrealized = totalValue > 0 ? totalValue - totalCost : 0;
 
   const since = computeSinceInception({
-    txns: visibleData?.transactions ?? [],
-    dividends: visibleData?.dividends ?? [],
-    interests: visibleData?.interests ?? [],
+    txns: displayTxns,
+    dividends: displayIncome.dividends,
+    interests: displayIncome.interests,
     currentValue: totalValue,
     openCost: totalCost,
     realized: realizedPL,
@@ -708,7 +720,7 @@ function DashboardInner() {
 
       {showPie && (
         <PieChartModal
-          positions={openPositions}
+          positions={openInDisplay}
           quotes={quotes}
           currency={currency}
           fxRates={fxRates}
@@ -749,7 +761,7 @@ function DashboardInner() {
           quotes={quotes}
           fxRates={fxRates}
           fundamentals={fundamentals}
-          txns={visibleData?.transactions ?? []}
+          txns={eurTxns}
           dividends={visibleData?.dividends ?? []}
           interests={visibleData?.interests ?? []}
         />
@@ -762,7 +774,7 @@ function DashboardInner() {
           </h2>
           <DividendsTable
             dividends={openAutoDividends}
-            positions={openPositions}
+            positions={openInDisplay}
             currency={currency}
             fxRates={fxRates}
           />
@@ -1207,9 +1219,10 @@ function ExpandedPositionDetail({
 
   // Yield on cost: estimated annual dividends (yield × current price × shares)
   // over the FIFO cost basis of the open position.
+  const costDisp = toDisplay(p.totalCost, "EUR", currency, fxRates);
   const yieldOnCost =
-    fund?.dividendYield != null && currentPriceDisp != null && p.totalCost > 0
-      ? (fund.dividendYield * currentPriceDisp * p.shares) / p.totalCost
+    fund?.dividendYield != null && currentPriceDisp != null && costDisp > 0
+      ? (fund.dividendYield * currentPriceDisp * p.shares) / costDisp
       : null;
 
   const showOverview = liveCompany != null && tab === "resum";

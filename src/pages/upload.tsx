@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import {
   aggregatePositions,
   parseWorkbook,
+  withCurrency,
   type ParsedWorkbook,
 } from "@/lib/excel-parser";
 import { hasAcceptedDisclaimer } from "./disclaimer";
@@ -21,7 +22,9 @@ import { AddHoldingForm } from "@/components/AddHoldingForm";
 import { HowToPrepareExcel } from "@/components/HowToPrepareExcel";
 import { FifoCalculator } from "@/components/FifoCalculator";
 import { useUser } from "@/hooks/useUser";
-import { setTrialFromExcel } from "@/lib/trial";
+import { useDisplayCurrency } from "@/lib/preferences";
+import { SUPPORTED_CURRENCIES } from "@/lib/currency";
+import { setTrialFromExcel, TRIAL_MAX_ROWS } from "@/lib/trial";
 import { SPREADSHEET_ACCEPT } from "@/lib/sheet-link";
 import { SheetLinkImport } from "@/components/SheetLinkImport";
 
@@ -37,6 +40,7 @@ function UploadInner() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { user } = useUser();
+  const { currency: displayCurrency } = useDisplayCurrency();
   const [parsed, setParsed] = useState<ParsedWorkbook | null>(null);
   const [status, seq] = usePhases<ImportPhase>(400);
   const [unresolvedNote, setUnresolvedNote] = useState<string | null>(null);
@@ -68,10 +72,10 @@ function UploadInner() {
       // Let the panel paint before the (synchronous) parse takes the thread.
       await new Promise((r) => setTimeout(r, 0));
       const buffer = await file.arrayBuffer();
-      const result = parseWorkbook(buffer);
+      const result = parseWorkbook(buffer, { fallbackCurrency: displayCurrency });
       if (stale()) return;
       if (result.transactions.length === 0) {
-        await seq.fail("parsing", t("upload.errors.noSheets"));
+        await seq.fail("parsing", t(result.notices.some((n) => n.code === "noCost") ? "upload.errors.noCost" : "upload.errors.noSheets"));
         return;
       }
       await seq.reset();
@@ -287,6 +291,43 @@ function UploadInner() {
                 tickers: uniqueTickers,
               })}
             </p>
+            {parsed.currency.code ? (
+              <div className="mt-4 rounded-md border border-slate-200 bg-slate-50 p-3 text-sm">
+                <label className="flex flex-wrap items-center gap-2 font-medium text-slate-900">
+                  {t("upload.currency.label")}
+                  <select
+                    value={parsed.currency.code}
+                    onChange={(e) => setParsed(withCurrency(parsed, e.target.value))}
+                    className="rounded-md border border-slate-300 bg-white px-2 py-1 text-sm font-normal"
+                  >
+                    {SUPPORTED_CURRENCIES.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <p className="mt-1 text-xs text-slate-600">
+                  {t(parsed.currency.source === "file" ? "upload.currency.fromFile" : "upload.currency.assumed")}
+                </p>
+                {parsed.currency.code !== "EUR" &&
+                  parsed.dividends.length + parsed.interests.length + parsed.wealth.length > 0 && (
+                    <p className="mt-1 text-xs text-amber-800">{t("upload.currency.incomeInEur")}</p>
+                  )}
+              </div>
+            ) : (
+              <p className="mt-3 text-xs text-slate-600">{t("upload.currency.mixed")}</p>
+            )}
+            {(parsed.notices.length > 0 || (!user && parsed.transactions.length > TRIAL_MAX_ROWS)) && (
+              <ul className="mt-3 list-inside list-disc text-xs text-amber-800">
+                {parsed.notices.map((n, i) => (
+                  <li key={i}>{t(`upload.notices.${n.code}`, { n: n.count, list: n.list })}</li>
+                ))}
+                {!user && parsed.transactions.length > TRIAL_MAX_ROWS && (
+                  <li>{t("upload.notices.trialCap", { rows: TRIAL_MAX_ROWS })}</li>
+                )}
+              </ul>
+            )}
             {parsed.warnings.length > 0 && (
               <ul className="mt-3 text-xs text-amber-800 list-disc list-inside">
                 {parsed.warnings.map((w, i) => (

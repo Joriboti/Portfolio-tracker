@@ -144,6 +144,7 @@ type TxnRow = {
   sellPrice: string | number | null;
   sellValue: string | number | null;
   sellDate: string | null;
+  currency: string | null; // null = EUR
 };
 
 type HistRow = { ticker: string; weekDate: string; close: string | number; currency: string };
@@ -201,8 +202,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         sell_shares AS "sellShares",
         sell_price AS "sellPrice",
         sell_value AS "sellValue",
-        to_char(sell_date, 'YYYY-MM-DD') AS "sellDate"
-      FROM transactions
+        to_char(sell_date, 'YYYY-MM-DD') AS "sellDate",
+        to_jsonb(tx) ->> 'source_currency' AS currency
+      FROM transactions tx
       WHERE user_id = ${userId}
     `) as TxnRow[];
 
@@ -213,6 +215,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     const holdings = new Map<string, Holding>();
     const flows: Flow[] = [];
+    // Amounts are kept in the currency they were paid in; the figures here are
+    // in EUR, so each one is converted at the rate of its own date. Collected
+    // first and booked further down, once the FX series are loaded.
+    const booked: Array<{ ticker: string; date: string | null; shares: number; amount: number; ccy: string }> = [];
     // Running totals per ticker to derive an average buy cost (EUR), used to
     // value a holding at cost when it has no usable price history.
     const costSumEur = new Map<string, number>();
@@ -238,16 +244,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if (shares > 0) {
         const date = t.buyDate ?? "1900-01-01";
         ensure(ticker).buys.push({ date, shares });
-        if (buyValue > 0 && t.buyDate) flows.push({ date: t.buyDate, amount: buyValue });
         if (buyValue > 0) {
-          costSumEur.set(ticker, (costSumEur.get(ticker) ?? 0) + buyValue);
-          costShares.set(ticker, (costShares.get(ticker) ?? 0) + shares);
+          booked.push({ ticker, date: t.buyDate, shares, amount: buyValue, ccy: t.currency || "EUR" });
         }
       }
       if (sellShares > 0) {
         const date = t.sellDate ?? "9999-12-31";
         ensure(ticker).sells.push({ date, shares: sellShares });
-        if (sellValue > 0 && t.sellDate) flows.push({ date: t.sellDate, amount: -sellValue });
+        if (sellValue > 0 && t.sellDate) {
+          booked.push({ ticker, date: t.sellDate, shares: 0, amount: -sellValue, ccy: t.currency || "EUR" });
+        }
       }
     }
 
@@ -295,6 +301,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       const ccyRate = series ? (asOf(series, d) ?? series[0]?.close) : null;
       if (!ccyRate) return 1 / eurRate; // best-effort: treat as USD
       return ccyRate / eurRate;
+    }
+
+    for (const b of booked) {
+      const eur = b.amount * fxToEUR(b.ccy, b.date ?? "1900-01-01");
+      if (b.date) flows.push({ date: b.date, amount: eur });
+      if (b.shares > 0) {
+        costSumEur.set(b.ticker, (costSumEur.get(b.ticker) ?? 0) + eur);
+        costShares.set(b.ticker, (costShares.get(b.ticker) ?? 0) + b.shares);
+      }
     }
 
     function netShares(h: Holding, d: string): number {
