@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { extractStatements, isStaleEps, recentRows } from "./_edgar-core";
-import { fetchSplits, splitFactorSince, splitRatio } from "./_splits";
+import { fetchSplits, HOME_SPLITS, splitFactorSince, splitRatio } from "./_splits";
 
 describe("splitRatio", () => {
   it("accepts splits both ways and refuses spin-offs", () => {
@@ -86,6 +86,22 @@ describe("isStaleEps", () => {
     expect(isStaleEps({ ...base, hasSplits: false })).toBe(false);
     expect(isStaleEps({ ...base, periodEnd: "2026-03-31" })).toBe(false);
     expect(isStaleEps({ ...base, adrRatio: 8, periodEnd: "2016-03-31" })).toBe(false);
+  });
+});
+
+describe("Toyota, whose ordinary share split without its ADR", () => {
+  const now = Date.parse("2026-12-25");
+  // 838.7bn yen over the 1.4bn ADRs of the day is about 600 yen each.
+  it("puts an old filing on today's ADR", () => {
+    const filed = (296.25 / splitFactorSince(HOME_SPLITS.TM, "2021-02-10")) * 10;
+    expect(filed).toBeCloseTo(592.5);
+    const o = { periodEnd: "2020-12-31", periodType: "q", hasSplits: true, adrRatio: 10, now };
+    expect(isStaleEps({ ...o, stored: 2962.5, filed, homeSplitsKnown: true })).toBe(true);
+  });
+  it("reaches past six years only when the split date is known", () => {
+    const o = { periodEnd: "2016-03-31", periodType: "a", stored: 735.36, filed: 1470.72, hasSplits: true, adrRatio: 10, now };
+    expect(isStaleEps(o)).toBe(false);
+    expect(isStaleEps({ ...o, homeSplitsKnown: true })).toBe(true);
   });
 });
 

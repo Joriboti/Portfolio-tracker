@@ -651,6 +651,8 @@ export function isStaleEps(o: {
   filed: number | null;
   hasSplits: boolean;
   adrRatio: number;
+  /** The ordinary share's own splits are on file (HOME_SPLITS). */
+  homeSplitsKnown?: boolean;
   now: number;
 }): boolean {
   if (o.stored == null || o.filed == null) return false;
@@ -658,8 +660,8 @@ export function isStaleEps(o: {
   const age = (o.now - Date.parse(o.periodEnd)) / DAY;
   if (o.periodType === "q" && age < 490) return false;
   // Ordinary shares can split without the ADR doing so, and no feed says when.
-  // Within six years the filings on hand are already restated for it.
-  if (o.adrRatio !== 1 && age > 6 * 365) return false;
+  // Without that date, older filings can't be told apart, so leave them alone.
+  if (o.adrRatio !== 1 && !o.homeSplitsKnown && age > 6 * 365) return false;
   if (Math.abs(o.stored - o.filed) < 0.02) return false;
   const q = o.stored / o.filed;
   return !(q > 0.75 && q < 1.33);

@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { fetchSplits } from "./_splits.js";
+import { fetchSplits, HOME_SPLITS } from "./_splits.js";
 import { fetchCodedSeries, type CodedMetrics } from "./_yahoo-codes.js";
 
 // Quarterly/annual financial statements for the company dashboard ("Resum" tab
@@ -616,7 +616,9 @@ export async function handleStatements(req: VercelRequest, res: VercelResponse) 
         await import("./_edgar-core.js");
       // Filings are never restated, so without the split history half of their
       // EPS would be on another share count. Better to write nothing.
-      const splits = await fetchSplits(yahoo, ticker);
+      const home = HOME_SPLITS[ticker];
+      const quoted = await fetchSplits(yahoo, ticker);
+      const splits = quoted && [...quoted, ...(home ?? [])];
       const found = splits ? await fetchEdgarStatements(ticker, splits) : null;
       if (!splits) skipped = "split history unavailable";
       const filingCcy = panel?.financialCurrency ?? null;
@@ -691,6 +693,7 @@ export async function handleStatements(req: VercelRequest, res: VercelResponse) 
                 filed: row.metrics.eps,
                 hasSplits: !!splits?.length,
                 adrRatio: ratio ?? 1,
+                homeSplitsKnown: home != null,
                 now: Date.now(),
               }) && row.metrics.eps != null;
             if (restated) merged.eps = row.metrics.eps;

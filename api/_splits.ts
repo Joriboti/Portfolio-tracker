@@ -29,6 +29,15 @@ export function splitRatio(numerator: number, denominator: number): number | nul
   return r > 1 ? whole : 1 / whole;
 }
 
+/**
+ * Splits of the ordinary share that the quoted ADR did not follow, so that
+ * Yahoo has no event for them. Toyota split five for one and its ADR went from
+ * two shares to ten the same day: filings from before are per old share.
+ */
+export const HOME_SPLITS: Record<string, Split[]> = {
+  TM: [{ date: "2021-10-01", ratio: 5 }],
+};
+
 /** What a share count stated on `date` has to be multiplied by today. */
 export function splitFactorSince(splits: Split[], date: string): number {
   return splits.reduce((f, s) => (s.date > date ? f * s.ratio : f), 1);
