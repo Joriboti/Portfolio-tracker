@@ -269,11 +269,13 @@
     "title": "Dividendos",
     "ttm": "Ingresos últimos 12 meses",
     "yield": "Rentabilidad por dividendo (sobre valor)",
-    "soldTag": "ya vendida",
-    "grossNote": "Importes brutos, sin restar la retención ni otros impuestos. Son una estimación: acciones que tenías en la fecha ex-dividendo × dividendo por acción, al cambio de hoy. De las empresas que ya has vendido, solo contamos los dividendos de antes de la venta. Si una empresa no tiene dividendos automáticos, usamos los de tu Excel, tal como los escribiste.",
+    "titleEstimated": "Dividendos (estimación)",
+    "allTimeEstimated": "Total estimado (histórico)",
+    "recordedNote": "Solo cuentan los dividendos que has apuntado en el Excel, tal como los escribiste, en euros.",
+    "estimateNote": "Estimación: tu Excel no tiene ningún dividendo apuntado. Calculamos las acciones que tenías en la fecha ex-dividendo × el dividendo por acción, en bruto (sin restar impuestos) y al cambio de hoy. De las empresas vendidas, solo contamos los dividendos de antes de la venta. Esta estimación no se suma a la ganancia total ni a la TIR.",
     "noRate": "No incluye {{list}}: falta el tipo de cambio.",
-    "unmatched": "No incluye estos dividendos de tu Excel, porque el nombre no coincide con ninguna operación: {{list}}.",
-    "allTime": "Total bruto (histórico)",
+    "soldTag": "ya vendida",
+    "allTime": "Total recibido (histórico)",
     "byYear": "Ingresos por año",
     "byTicker": "Por posición (últimos 12 meses)",
     "byTickerAll": "Por posición (histórico)",
@@ -461,6 +463,8 @@
     "retry": "Reintentar",
     "chooseAnother": "Elige otro archivo",
     "unresolvedNote": "No se ha encontrado símbolo de mercado para {{list}}. Esas filas mostrarán “precio no disponible”; puedes cambiar el ticker desde el panel.",
+    "dividendsFound_one": "{{count}} dividendo apuntado, {{total}} en total",
+    "dividendsFound_other": "{{count}} dividendos apuntados, {{total}} en total",
     "summary": "{{count}} transacciones, {{tickers}} tickers únicos",
     "excludedTitle": "{{count}} filas excluidas (marcadas con color en el Excel)",
     "excludedHint": "Puedes excluir filas concretas pintando la celda del ticker (columna A) con cualquier color de fondo. Estas no se importarán a la cartera.",
@@ -496,7 +500,7 @@
     "totalCost": "Coste total",
     "totalPL": "P&L no realizado",
     "realizedPL": "P&L realizado",
-    "dividends": "Dividendos (brutos)",
+    "dividends": "Dividendos recibidos",
     "positions": "Posiciones abiertas",
     "closedPositions": "Posiciones cerradas",
     "transactions": "Transacciones",
@@ -532,7 +536,9 @@
     "pieOther": "Otros",
     "pieDownload": "Descarga imagen",
     "pieEmpty": "No hay datos para mostrar el gráfico.",
-    "dividendsSection": "Dividendos por ticker (brutos)",
+    "dividendsEstimated": "Dividendos estimados",
+    "dividendsSectionEstimated": "Dividendos estimados por ticker",
+    "dividendsSection": "Dividendos recibidos por ticker",
     "yearAll": "Todo",
     "yearPL": "P&L realizado {{year}}",
     "headers": {
@@ -549,7 +555,7 @@
     "closedTotal": "Total P&L realizado (cerradas)",
     "divHeaders": {
       "payments": "Pagos",
-      "total": "Total bruto",
+      "total": "Total recibido",
       "yield": "Rendimiento"
     },
     "rename": {
@@ -587,7 +593,7 @@
     "realized": "Resultado realizado",
     "dividends": "Dividendos",
     "interests": "Intereses",
-    "sinceHint": "Ganancia total = plusvalía latente (abierto) + resultado realizado + dividendos brutos + intereses. El rendimiento % se calcula sobre el capital neto aportado (todas las compras menos todas las ventas) — el dinero que has puesto realmente de tu bolsillo, no el capital reciclado de una operación a otra.",
+    "sinceHint": "Ganancia total = plusvalía latente (abierto) + resultado realizado + dividendos + intereses. El rendimiento % se calcula sobre el capital neto aportado (todas las compras menos todas las ventas) — el dinero que has puesto realmente de tu bolsillo, no el capital reciclado de una operación a otra.",
     "byYear": "Rendimiento por año",
     "valueWindow": "Rendimiento % disponible desde {{year}}",
     "yearCol": "Año",
@@ -598,7 +604,7 @@
     "needsBackfill": "Para ver el rendimiento % de cada año hay que descargar el histórico de precios.",
     "valueError": "No se ha podido calcular el rendimiento por valor",
     "noYears": "Aún no hay datos por año.",
-    "byYearHint": "«Rendimiento %» y «Ganancia de valor» reconstruyen el valor de mercado de la cartera a final de año (incluye plusvalías latentes, ~3 años de histórico). «€ realizados» son ventas cerradas + dividendos brutos (estimados) + intereses de ese año, sobre toda la historia."
+    "byYearHint": "«Rendimiento %» y «Ganancia de valor» reconstruyen el valor de mercado de la cartera a final de año (incluye plusvalías latentes, ~3 años de histórico). «€ realizados» son ventas cerradas + dividendos + intereses de ese año, exactos sobre toda la historia."
   },
   "fundamentals": {
     "perCard": "PER medio cartera",

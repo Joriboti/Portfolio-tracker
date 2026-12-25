@@ -269,11 +269,13 @@
     "title": "Dividends",
     "ttm": "Income, last 12 months",
     "yield": "Dividend yield (on value)",
-    "soldTag": "sold",
-    "grossNote": "Gross amounts, before withholding and other taxes. They are an estimate: shares you held on the ex-dividend date × dividend per share, at today's exchange rate. For companies you have sold, only dividends from before the sale count. If a company has no automatic dividends, we use the ones in your Excel, as you entered them.",
+    "titleEstimated": "Dividends (estimate)",
+    "allTimeEstimated": "Estimated total (all time)",
+    "recordedNote": "Only the dividends you wrote down in your Excel count, as you entered them, in euros.",
+    "estimateNote": "Estimate: your Excel has no dividends written down. We take the shares you held on the ex-dividend date × the dividend per share, gross (before taxes) and at today's exchange rate. For companies you have sold, only dividends from before the sale count. This estimate is not added to your total gain or IRR.",
     "noRate": "Not included: {{list}}. The exchange rate is missing.",
-    "unmatched": "These dividends from your Excel are not included because the name matches none of your trades: {{list}}.",
-    "allTime": "Gross total (all time)",
+    "soldTag": "sold",
+    "allTime": "Total received (all time)",
     "byYear": "Income per year",
     "byTicker": "By position (last 12 months)",
     "byTickerAll": "By position (all time)",
@@ -461,6 +463,8 @@
     "retry": "Retry",
     "chooseAnother": "Choose another file",
     "unresolvedNote": "No market symbol found for {{list}}. Those rows will show “price unavailable”; you can change the ticker from the dashboard.",
+    "dividendsFound_one": "{{count}} dividend recorded, {{total}} in total",
+    "dividendsFound_other": "{{count}} dividends recorded, {{total}} in total",
     "summary": "{{count}} transactions, {{tickers}} unique tickers",
     "excludedTitle": "{{count}} rows excluded (marked with colour in the spreadsheet)",
     "excludedHint": "You can opt out of specific rows by giving the ticker cell (column A) any background colour. Those rows won't be imported into the portfolio.",
@@ -496,7 +500,7 @@
     "totalCost": "Total cost",
     "totalPL": "Unrealized P&L",
     "realizedPL": "Realized P&L",
-    "dividends": "Dividends (gross)",
+    "dividends": "Dividends received",
     "positions": "Open positions",
     "closedPositions": "Closed positions",
     "transactions": "Transactions",
@@ -532,7 +536,9 @@
     "pieOther": "Other",
     "pieDownload": "Download image",
     "pieEmpty": "No data to display the chart.",
-    "dividendsSection": "Dividends per ticker (gross)",
+    "dividendsEstimated": "Estimated dividends",
+    "dividendsSectionEstimated": "Estimated dividends per ticker",
+    "dividendsSection": "Dividends received per ticker",
     "yearAll": "All",
     "yearPL": "Realized P&L {{year}}",
     "headers": {
@@ -549,7 +555,7 @@
     "closedTotal": "Total realized P&L (closed)",
     "divHeaders": {
       "payments": "Payments",
-      "total": "Gross total",
+      "total": "Total received",
       "yield": "Yield"
     },
     "rename": {
@@ -587,7 +593,7 @@
     "realized": "Realized result",
     "dividends": "Dividends",
     "interests": "Interest",
-    "sinceHint": "Total gain = unrealized gain (open) + realized result + gross dividends + interest. The % return is computed over net capital invested (all buys minus all sells) — the money you actually put in from your pocket, not capital recycled from one trade into another.",
+    "sinceHint": "Total gain = unrealized gain (open) + realized result + dividends + interest. The % return is computed over net capital invested (all buys minus all sells) — the money you actually put in from your pocket, not capital recycled from one trade into another.",
     "byYear": "Return by year",
     "valueWindow": "Return % available from {{year}}",
     "yearCol": "Year",
@@ -598,7 +604,7 @@
     "needsBackfill": "To see the % return for each year you need to download the price history.",
     "valueError": "Could not compute value-based return",
     "noYears": "No yearly data yet.",
-    "byYearHint": "“Return %” and “Value gain” reconstruct the portfolio's market value at year-end (includes unrealized gains, ~3 years of history). “Realized €” is closed sales + gross dividends (estimated) + interest for that year, across all history."
+    "byYearHint": "“Return %” and “Value gain” reconstruct the portfolio's market value at year-end (includes unrealized gains, ~3 years of history). “Realized €” is closed sales + dividends + interest for that year, exact across all history."
   },
   "fundamentals": {
     "perCard": "Portfolio avg P/E",

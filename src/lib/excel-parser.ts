@@ -475,7 +475,13 @@ function parseDividendsSheet(sheet: XLSX.WorkSheet): {
   dividends: Dividend[];
   interests: Interest[];
 } {
-  const matrix = rowsToMatrix(sheet);
+  // Columns are read by position, so count them from A even when the sheet's
+  // used range starts later (no interest written down: it starts at E).
+  const used = XLSX.utils.decode_range(sheet["!ref"] ?? "A1");
+  const matrix = rowsToMatrix({
+    ...sheet,
+    "!ref": XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: used.e }),
+  });
   const dividends: Dividend[] = [];
   const interests: Interest[] = [];
 
@@ -497,12 +503,13 @@ function parseDividendsSheet(sheet: XLSX.WorkSheet): {
     const divTicker = asString(row[4]);
     const divAmount = asNumber(row[5]);
     const divDate = asDateISO(row[6]);
-    // Skip the "Dividends" / "Dividendos" header cell, and the "Acció" /
-    // "Acción" / "Stock" column label, so they aren't treated as a ticker.
-    const divHeaderLabels = ["dividend", "dividendo", "accio", "accion", "stock", "ticker"];
+    // Skip headers ("Dividends", "Acció", "Stock"…) and the total row. Whole
+    // words only: Acciona and TotalEnergies are companies.
+    const notATicker =
+      /^(dividends?|dividendos?|accions?|accio|acciones|stocks?|tickers?)\b|^(sub)?total( (dividend|general|any|ano|year|rebut|recibido|received|brut|net|\d{4}).*)?:?$/;
     if (
       divTicker &&
-      !cellHasAny(normalizeHeader(divTicker), divHeaderLabels) &&
+      !notATicker.test(normalizeHeader(divTicker)) &&
       divAmount != null
     ) {
       dividends.push({

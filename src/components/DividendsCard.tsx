@@ -69,7 +69,7 @@ export function DividendsCard({
 
   return (
     <section className="card space-y-4">
-      <h2 className="text-lg font-medium text-slate-900">{t("dividends.title")}</h2>
+      <h2 className="text-lg font-medium text-slate-900">{t(income.source === "estimate" ? "dividends.titleEstimated" : "dividends.title")}</h2>
 
       {/* Headline stats */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -89,7 +89,7 @@ export function DividendsCard({
         </div>
         <div className="rounded-lg border border-slate-200 px-4 py-3">
           <p className="text-xs text-slate-500">
-            {t("dividends.allTime")}
+            {t(income.source === "estimate" ? "dividends.allTimeEstimated" : "dividends.allTime")}
           </p>
           <p className="text-xl font-semibold text-slate-900">{fmt(stats.allTime)}</p>
         </div>
@@ -135,15 +135,10 @@ export function DividendsCard({
       </div>
 
       <div className="space-y-1 text-xs text-slate-500">
-        <p>{t("dividends.grossNote")}</p>
+        <p>{t(income.source === "estimate" ? "dividends.estimateNote" : "dividends.recordedNote")}</p>
         {ratesLoaded && income.noRate.length > 0 && (
           <p className="text-amber-800">
             {t("dividends.noRate", { list: income.noRate.join(", ") })}
-          </p>
-        )}
-        {income.unmatched.length > 0 && (
-          <p className="text-amber-800">
-            {t("dividends.unmatched", { list: income.unmatched.join(", ") })}
           </p>
         )}
       </div>

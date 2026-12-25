@@ -7,6 +7,7 @@ import {
   computeAutoDividends,
   computeRealizedPLByYear,
   type Position,
+  type Dividend,
   type YearlyPL,
 } from "@/lib/excel-parser";
 import { convert, formatMoney, formatPct, type Currency } from "@/lib/currency";
@@ -28,7 +29,7 @@ import {
 } from "@/lib/api";
 import { runPriceRefresh } from "@/lib/price-refresh";
 import { transactionsIn } from "@/lib/txn-currency";
-import { dividendIncome, totalIncome, type DividendIncomeRow } from "@/lib/dividend-income";
+import { dividendIncome, totalIncome } from "@/lib/dividend-income";
 import { holdFor } from "@/lib/phases";
 import { buildPositionRow, formatLargeMoney, numberLocale } from "@/lib/money";
 import { NativeAwarePrice } from "@/components/NativePrice";
@@ -265,10 +266,10 @@ function DashboardInner() {
     () => ({
       auto: autoDividends,
       recorded: visibleData?.dividends ?? [],
-      txns: visibleData?.transactions ?? [],
+      hasRecorded: (data?.dividends.length ?? 0) > 0,
       fxRates,
     }),
-    [autoDividends, visibleData, fxRates],
+    [autoDividends, data, visibleData, fxRates],
   );
   const income = useMemo(() => dividendIncome({ ...incomeInput, currency }), [incomeInput, currency]);
   const eurIncome = useMemo(
@@ -296,7 +297,7 @@ function DashboardInner() {
 
   const yearlyBreakdown = useMemo(
     () =>
-      computeYearlyBreakdown(displayTxns, income.rows, displayInterests),
+      computeYearlyBreakdown(displayTxns, income.counted, displayInterests),
     [displayTxns, income, displayInterests],
   );
 
@@ -504,7 +505,7 @@ function DashboardInner() {
 
   const since = computeSinceInception({
     txns: displayTxns,
-    dividends: income.rows,
+    dividends: income.counted,
     interests: displayInterests,
     currentValue: totalValue,
     openCost: totalCost,
@@ -633,7 +634,10 @@ function DashboardInner() {
           value={formatMoney(realizedPL, currency)}
           tone={realizedPL > 0 ? "pos" : realizedPL < 0 ? "neg" : undefined}
         />
-        <Stat label={t("dashboard.dividends")} value={formatMoney(totalDividends, currency)} />
+        <Stat
+          label={t(income.source === "estimate" ? "dashboard.dividendsEstimated" : "dashboard.dividends")}
+          value={formatMoney(totalDividends, currency)}
+        />
         <PerStat
           perStats={perStats}
           refreshing={fundRefreshing}
@@ -761,7 +765,7 @@ function DashboardInner() {
           fxRates={fxRates}
           fundamentals={fundamentals}
           txns={eurTxns}
-          dividends={eurIncome.rows}
+          dividends={eurIncome.counted}
           interests={visibleData?.interests ?? []}
         />
       )}
@@ -769,10 +773,11 @@ function DashboardInner() {
       {income.rows.length > 0 && (
         <section className="card overflow-x-auto">
           <h2 className="text-lg font-medium text-slate-900 mb-3">
-            {t("dashboard.dividendsSection")}
+            {t(income.source === "estimate" ? "dashboard.dividendsSectionEstimated" : "dashboard.dividendsSection")}
           </h2>
           <DividendsTable
             dividends={income.rows}
+            closed={closedPositions}
             positions={openInDisplay}
             currency={currency}
           />
@@ -1486,11 +1491,13 @@ type TickerDividendSummary = {
 
 function DividendsTable({
   dividends,
+  closed,
   positions,
   currency,
 }: {
   /** Already in the display currency; sold holdings included. */
-  dividends: DividendIncomeRow[];
+  dividends: Dividend[];
+  closed: Position[];
   positions: Position[];
   currency: Currency;
 }) {
@@ -1520,6 +1527,8 @@ function DividendsTable({
     return map;
   }, [positions]);
 
+  const soldTickers = useMemo(() => new Set(closed.map((p) => p.ticker)), [closed]);
+
   const grandTotal = byTicker.reduce((s, d) => s + d.total, 0);
 
   return (
@@ -1540,7 +1549,7 @@ function DividendsTable({
             <tr key={d.ticker}>
               <td className="font-medium">
                 {d.ticker}
-                {!costByTicker.has(d.ticker) && (
+                {soldTickers.has(d.ticker) && (
                   <span className="ml-2 text-xs font-normal text-slate-500">
                     {t("dividends.soldTag")}
                   </span>
