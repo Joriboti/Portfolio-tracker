@@ -1,4 +1,5 @@
 import type { StatementMetrics } from "./_statements-core.js";
+import { splitFactorSince, type Split } from "./_splits.js";
 
 // SEC EDGAR deep-history backfill for the company dashboard. US filers only.
 // NOT a route (underscore prefix); dynamically imported by _statements-core
@@ -78,6 +79,44 @@ export function reportingCurrency(facts: Facts): string {
 }
 
 type Facts = any;
+/**
+ * Per-share facts restated for the splits that came after they were filed.
+ *
+ * A filing states its figures on the share count of the day it was filed, and
+ * is never touched again. Netflix's 2024 quarters say 5.40 where the 2025 ones,
+ * after a ten-for-one, say 0.72. It has to be done here, fact by fact and by
+ * FILING date: the same quarter repeated as a comparative in a later filing is
+ * already restated, and a fourth quarter derived as year minus three quarters
+ * is nonsense when the two sides count shares differently (Alphabet earned
+ * "-33.47" in one of its best quarters).
+ */
+export function restatePerShare(facts: Facts, splits: Split[]): Facts {
+  if (splits.length === 0) return facts;
+  const out: Facts = { ...facts, facts: { ...facts?.facts } };
+  for (const ns of NAMESPACES) {
+    const bag = facts?.facts?.[ns];
+    if (!bag) continue;
+    const next: Facts = { ...bag };
+    for (const concept of PER_SHARE_CONCEPTS) {
+      const units = bag[concept]?.units;
+      if (!units) continue;
+      const restated: Facts = {};
+      for (const unit of Object.keys(units)) {
+        restated[unit] = Array.isArray(units[unit])
+          ? units[unit].map((p: any) =>
+              typeof p?.val === "number" && p.filed
+                ? { ...p, val: p.val / splitFactorSince(splits, String(p.filed)) }
+                : p,
+            )
+          : units[unit];
+      }
+      next[concept] = { ...bag[concept], units: restated };
+    }
+    out.facts[ns] = next;
+  }
+  return out;
+}
+
 type FramedPoint = { start?: string; end: string; val: number };
 
 export type EdgarRow = {
@@ -372,6 +411,10 @@ const FLOW: MetricCfg[] = [
   },
 ];
 
+const PER_SHARE_CONCEPTS = FLOW.filter((c) => c.unit === "perShare").flatMap(
+  (c) => c.concepts,
+);
+
 // Depreciation & amortisation, the one input EBITDA needs that isn't already a
 // metric of its own. Kept out of FLOW because we don't store D&A — it exists
 // only to turn operating income into EBITDA below. Concepts in preference
@@ -448,7 +491,11 @@ function emptyMetrics(): StatementMetrics {
 
 // Pure: parsed companyfacts JSON → statement rows (quarterly + annual) in the
 // shared StatementMetrics shape. No network — unit-tested against a fixture.
-export function extractStatements(facts: Facts): EdgarRow[] {
+//
+// `splits` puts every per-share figure on today's share count. See
+// restatePerShare.
+export function extractStatements(filed: Facts, splits: Split[] = []): EdgarRow[] {
+  const facts = restatePerShare(filed, splits);
   const ccy = reportingCurrency(facts);
   const qMetrics = new Map<string, StatementMetrics>();
   const aMetrics = new Map<string, StatementMetrics>();
@@ -581,6 +628,43 @@ export function epsShareRatio(
   return snapped ?? mid;
 }
 
+/**
+ * The rows recent enough to have come from Yahoo itself, which serves about
+ * four years. Older ones were written from EDGAR, so measuring EDGAR against
+ * them proves nothing: Alibaba's ratio of eight went unnoticed because ten
+ * years of its own unscaled figures outvoted the four that showed it.
+ */
+export function recentRows<T extends { periodEnd: string }>(rows: T[], now: number): T[] {
+  return rows.filter((r) => now - Date.parse(r.periodEnd) < 4.5 * 365 * DAY);
+}
+
+/**
+ * Whether a stored EPS is on an outdated share count and the restated filing
+ * should replace it. Only for companies that have split or trade as an ADR
+ * bundle, only when the two are far apart (a third, or opposite signs), and
+ * never for the latest quarters, where Yahoo's own figure is current.
+ */
+export function isStaleEps(o: {
+  periodEnd: string;
+  periodType: string;
+  stored: number | null;
+  filed: number | null;
+  hasSplits: boolean;
+  adrRatio: number;
+  now: number;
+}): boolean {
+  if (o.stored == null || o.filed == null) return false;
+  if (!o.hasSplits && o.adrRatio === 1) return false;
+  const age = (o.now - Date.parse(o.periodEnd)) / DAY;
+  if (o.periodType === "q" && age < 490) return false;
+  // Ordinary shares can split without the ADR doing so, and no feed says when.
+  // Within six years the filings on hand are already restated for it.
+  if (o.adrRatio !== 1 && age > 6 * 365) return false;
+  if (Math.abs(o.stored - o.filed) < 0.02) return false;
+  const q = o.stored / o.filed;
+  return !(q > 0.75 && q < 1.33);
+}
+
 /** EDGAR rows restated per quoted share. Returns the input when ratio is 1. */
 export function scaleEps(rows: EdgarRow[], ratio: number): EdgarRow[] {
   if (ratio === 1) return rows;
@@ -642,6 +726,7 @@ async function resolveCik(ticker: string): Promise<string | null> {
 // caller compares the two before writing anything.
 export async function fetchEdgarStatements(
   ticker: string,
+  splits: Split[] = [],
 ): Promise<{ currency: string; rows: EdgarRow[] } | null> {
   try {
     const cik = await resolveCik(ticker.trim().toUpperCase());
@@ -652,7 +737,7 @@ export async function fetchEdgarStatements(
     );
     if (!r.ok) return null;
     const facts = await r.json();
-    const rows = extractStatements(facts);
+    const rows = extractStatements(facts, splits);
     return rows.length ? { currency: reportingCurrency(facts), rows } : null;
   } catch {
     return null;
