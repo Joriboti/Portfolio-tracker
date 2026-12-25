@@ -42,7 +42,7 @@ export const SITE_ORIGIN = "https://www.trimmtrack.com";
 // language-neutral-looking paths that only ever differ by locale.
 //
 // Everything NOT listed here keeps one shared slug across locales (/explore,
-// /forecast, /taxes, /radiografia, …) — that was already the convention and
+// /forecast, /taxes, …) — that was already the convention and
 // changing those URLs now would 301-migrate pages Google has already indexed.
 export const ROUTE_SLUGS = {
   fifo: {
@@ -72,6 +72,13 @@ export const ROUTE_SLUGS = {
     ca: "/simulador-monte-carlo",
     es: "/simulador-monte-carlo",
     en: "/monte-carlo-stock-simulator",
+  },
+  // The bare /radiografia was the ENGLISH page until 2026-12, unlike the slugs
+  // above, so it 301s to the new English URL and not to /ca (gen-vercel.mjs).
+  xray: {
+    ca: "/radiografia",
+    es: "/radiografia",
+    en: "/portfolio-x-ray",
   },
   // Trust pages. Static, prerendered, no serverless function behind them.
   about: {

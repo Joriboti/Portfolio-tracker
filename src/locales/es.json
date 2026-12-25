@@ -1140,7 +1140,7 @@
     "manualAvg": "Precio medio ({{currency}})",
     "manualRemove": "Quitar fila",
     "manualAdd": "+ Añadir una posición",
-    "manualHint": "Ticker de Yahoo Finance (p. ej. AAPL, SAN.MC, ASML). El precio medio en {{currency}}; cambia la divisa arriba.",
+    "manualHint": "Ticker de Yahoo Finance (p. ej. AAPL, SAN.MC o IWDA.AS para un ETF). El precio medio en {{currency}}; cambia la divisa arriba.",
     "generate": "Genera la radiografía",
     "loading": "Analizando {{done}}/{{total}} posiciones…",
     "tryAgain": "Vuelve a intentarlo",
@@ -1160,7 +1160,8 @@
       "topPos": "Posición principal",
       "effN": "Posiciones efectivas",
       "return": "Rentabilidad total",
-      "irr": "Rentabilidad anual (TIR)"
+      "irr": "Rentabilidad anual (TIR)",
+      "topCompany": "Empresa principal"
     },
     "geoTitle": "Exposición por región",
     "regions": {
@@ -1169,7 +1170,8 @@
       "UK": "Reino Unido",
       "Asia": "Asia-Pacífico",
       "Crypto": "Cripto",
-      "Other": "Otros"
+      "Other": "Otros",
+      "Unknown": "Desconocida"
     },
     "sectorTitle": "Exposición por sector",
     "coverage": "Cobertura de datos: {{pct}}",
@@ -1201,6 +1203,14 @@
       "manyTiny": {
         "title": "Demasiadas posiciones residuales",
         "desc": "Tienes {{value}} posiciones por debajo del 1%; quizá dispersan más que diversifican."
+      },
+      "closedFunds": {
+        "title": "Fondos que no hemos podido abrir",
+        "desc": "Fondos que cuentan como una sola posición: {{value}}. La nota puede ser más baja de lo que toca."
+      },
+      "unknownRegion": {
+        "title": "Países desconocidos",
+        "desc": "No sabemos en qué países está invertido un {{value}} de la cartera, así que no podemos decirte si depende demasiado de uno."
       }
     },
     "convertTitle": "¿Quieres seguirla en directo?",
@@ -1225,7 +1235,7 @@
       }
     },
     "whatTitle": "¿Qué mira la radiografía?",
-    "whatBody": "La nota combina cuatro señales: cuántas posiciones efectivas tienes (concentración), la amplitud de la cartera, la exposición geográfica y, cuando hay datos, la mezcla sectorial. Encima añadimos la rentabilidad total, la TIR y una lista de riesgos concretos como la concentración en una sola posición, región o divisa. Es un punto de partida para pensar, no una recomendación.",
+    "whatBody": "La nota combina cuatro señales: cuántas empresas efectivas tienes (concentración), cuántas hay en total, la exposición geográfica y, cuando hay datos, la mezcla sectorial. Los ETFs de acciones se miden por las empresas que tienen dentro. Encima añadimos la rentabilidad total, la TIR y una lista de riesgos concretos como la concentración en una sola posición, región o divisa. Es un punto de partida para pensar, no una recomendación.",
     "faqTitle": "Preguntas frecuentes",
     "faq": {
       "what": {
@@ -1238,11 +1248,15 @@
       },
       "grade": {
         "q": "¿Cómo se calcula la nota?",
-        "a": "Combinamos la concentración (posiciones efectivas), el número de posiciones, la exposición por región y la mezcla sectorial en una puntuación de 0 a 100 traducida a una letra de A+ a F."
+        "a": "Combinamos la concentración (posiciones efectivas), el número de empresas, la exposición por región y la mezcla sectorial en una puntuación de 0 a 100 traducida a una letra de A+ a F. Un ETF de acciones cuenta como las empresas que tiene, no como una posición."
       },
       "free": {
         "q": "¿Es gratis?",
         "a": "Sí, y sin registro. Si quieres seguir la cartera en directo con precios, dividendos y valoraciones, puedes crear una cuenta gratuita."
+      },
+      "etfs": {
+        "q": "¿Mira dentro de mis ETFs?",
+        "a": "Sí, en los ETFs de acciones. Las empresas principales y los sectores salen de Yahoo Finance. Solo publica las diez más grandes, así que del resto calculamos un mínimo. Los países salen de los informes que los fondos de Estados Unidos presentan a la SEC; para un ETF europeo usamos el fondo que sigue el mismo índice o uno muy parecido, y lo marcamos como estimación. Los fondos de bonos, de oro o mixtos cuentan como una sola posición."
       }
     },
     "disclaimer": "Esta radiografía es una herramienta educativa, no asesoramiento financiero. Los precios son públicos y pueden estar retrasados.",
@@ -1253,10 +1267,33 @@
       "topPos": "Posición principal",
       "effN": "Posiciones efectivas",
       "return": "Rentabilidad",
-      "cta": "Analiza tu cartera gratis · trimmtrack.com"
+      "cta": "Analiza tu cartera gratis · trimmtrack.com",
+      "topCompany": "Empresa principal"
     },
     "tryExample": "Pruébalo con una cartera de ejemplo",
-    "exampleNote": "Cartera de ejemplo, con precios de compra inventados."
+    "exampleNote": "Cartera de ejemplo, con precios de compra inventados.",
+    "sectors": {
+      "Technology": "Tecnología",
+      "Financial Services": "Servicios financieros",
+      "Healthcare": "Salud",
+      "Consumer Cyclical": "Consumo cíclico",
+      "Consumer Defensive": "Consumo defensivo",
+      "Communication Services": "Servicios de comunicación",
+      "Industrials": "Industria",
+      "Energy": "Energía",
+      "Basic Materials": "Materiales básicos",
+      "Real Estate": "Inmobiliario",
+      "Utilities": "Servicios públicos"
+    },
+    "funds": {
+      "title": "Dentro de tus fondos",
+      "atLeast": "{{n}}+",
+      "intro": "La nota cuenta las empresas que hay dentro de tus fondos: {{n}} en total. Las que más pesan:",
+      "sourceExact": "Países: informe de {{fund}} a la SEC, {{date}}.",
+      "sourceEstimate": "Los países son una estimación: salen de {{fund}}, que sigue el mismo índice o uno muy parecido ({{date}}).",
+      "noCountries": "No tenemos los países de este fondo. La nota supone el peor caso, así que puede quedarse corta.",
+      "closed": "No podemos ver lo suficiente de lo que tiene este fondo (por ejemplo, bonos, oro o una mezcla de fondos), así que cuenta como una sola posición."
+    }
   },
   "tools": {
     "faqHeading": "Preguntas frecuentes",
