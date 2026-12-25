@@ -314,8 +314,8 @@
     "compareHubDesc": "Pick two companies and compare them side by side: P/E, EV/EBITDA, margins, growth, free cash flow, debt and dividends.",
     "compareTitle": "{{a}} vs {{b}}: stock comparison and valuation | TrimmTrack",
     "compareDesc": "{{a}} or {{b}}? Compare both companies side by side: P/E, EV/EBITDA, margins, revenue and earnings growth, free cash flow, debt and dividends, with quarterly charts. Free, no sign-up.",
-    "taxesTitle": "Investor tax assistant: capital gains, dividends and Spanish IRPF | TrimmTrack",
-    "taxesDesc": "Free tax helper for investors: FIFO capital gains, dividends, foreign withholding and loss offsetting, mapped to the exact boxes of the Spanish tax return. No sign-up needed."
+    "taxesTitle": "Spanish tax assistant for investors (IRPF, Spain only) | TrimmTrack",
+    "taxesDesc": "For investors who file income tax in Spain (IRPF): FIFO gains, dividends and foreign withholding matched to the boxes of the Spanish return. Free, no sign-up."
   },
   "fifoPage": {
     "seoTitle": "FIFO capital gains calculator: stocks & crypto | TrimmTrack",
@@ -839,8 +839,8 @@
     "close": "Close"
   },
   "taxes": {
-    "h1": "Investor tax assistant",
-    "lead": "Turns your trades into a clear \"put X € in box Y\" report for the Spanish tax return: FIFO gains and losses, dividends, loss offsetting and warnings for the cases people miss.",
+    "h1": "Spanish tax assistant for investors",
+    "lead": "For people who file income tax in Spain (IRPF). It turns your trades into a clear \"put X € in box Y\" report for the Spanish tax return: FIFO gains and losses, dividends, loss offsetting and warnings for the cases people miss. It does not prepare returns for any other country. If you file elsewhere, you can still work out your realized gains with the calculator below.",
     "steps": {
       "country": "Country",
       "year": "Tax year",
