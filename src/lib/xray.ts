@@ -20,10 +20,11 @@ import {
   type Region,
   type Slice,
 } from "./xray-core";
+import { canOpen, lookThrough, type Company, type FundData } from "./lookthrough";
 
 // Re-exported so callers keep importing the X-ray's vocabulary from one place.
 export { regionForTicker, scoreToGrade };
-export type { Region, Slice };
+export type { Region, Slice, FundData };
 
 export type XrayHoldingInput = {
   ticker: string;
@@ -37,6 +38,16 @@ export type XrayHoldingInput = {
   currency: string | null; // quote currency, e.g. "USD"
   sector: string | null; // Yahoo sector, e.g. "Technology"
   trailingPe: number | null;
+  /** What it holds, when the position is a fund. */
+  fund?: FundData | null;
+};
+
+/** A fund in the portfolio, and whether it was measured by what it holds. */
+export type XrayFund = {
+  ticker: string;
+  weight: number;
+  opened: boolean;
+  data: FundData;
 };
 
 export type XrayInput = {
@@ -57,8 +68,15 @@ export type XrayReport = {
   unrealizedEur: number;
   sinceInception: SinceInception;
   weights: XrayWeight[]; // sorted desc
+  /** Funds in the portfolio, sorted desc. Empty for a stock-only one. */
+  funds: XrayFund[];
+  /** True when at least one fund was opened. `concentration` and `companyCount`
+   *  then describe the companies underneath and are floors, not exact counts. */
+  lookedThrough: boolean;
+  companyCount: number;
+  companies: Company[]; // sorted desc
   concentration: { hhi: number; effectiveN: number; top1: number; top3: number };
-  regions: Slice[]; // sorted desc, weights sum to 1
+  regions: Slice[]; // sorted desc, weights sum to 1; may include "Unknown"
   sectors: Slice[] | null; // null when sector coverage is too thin to trust
   sectorCoverage: number;
   weightedPe: number | null;
@@ -68,6 +86,15 @@ export type XrayReport = {
   scoreParts: { concentration: number; count: number; region: number; sector: number | null };
   flags: XrayFlag[];
 };
+
+/** For the score, count what we cannot place as if it all sat in the largest
+ *  region: a gap in the data may cost points but never earns any. */
+function worstCaseRegions(regions: Slice[]): Slice[] {
+  const unknown = regions.find((r) => r.key === "Unknown")?.weight ?? 0;
+  const known = regions.filter((r) => r.key !== "Unknown");
+  if (unknown === 0 || known.length === 0) return regions;
+  return known.map((r, i) => (i === 0 ? { ...r, weight: r.weight + unknown } : r));
+}
 
 export function computeXray(input: XrayInput): XrayReport {
   const holdings = input.holdings;
@@ -91,15 +118,38 @@ export function computeXray(input: XrayInput): XrayReport {
     }))
     .sort((a, b) => b.weight - a.weight);
 
-  const w = weights.map((x) => x.weight);
-  const { hhi, effectiveN, top1, top3 } = concentrationOf(w);
+  // Funds are measured by the companies inside them when we can see enough of
+  // the fund, and as a single holding when we cannot.
+  const weightOf = (h: XrayHoldingInput): number =>
+    totalValueEur > 0 ? valueOf(h) / totalValueEur : 0;
+  const funds: XrayFund[] = holdings
+    .flatMap((h) =>
+      h.fund
+        ? [{ ticker: h.ticker, weight: weightOf(h), opened: canOpen(h.fund), data: h.fund }]
+        : [],
+    )
+    .sort((a, b) => b.weight - a.weight);
+  const lookedThrough = funds.some((f) => f.opened);
+  const exposure = lookThrough(
+    holdings.map((h) => ({ ticker: h.ticker, weight: weightOf(h), fund: h.fund })),
+  );
+  // A stock-only portfolio keeps its own arithmetic, position by position.
+  const { hhi, effectiveN, top1, top3 } = lookedThrough
+    ? exposure
+    : concentrationOf(weights.map((x) => x.weight));
+  const count = lookedThrough ? exposure.count : n;
 
   // Region mix by market value.
   const regionMap = new Map<string, number>();
   const currencySet = new Set<string>();
   for (const h of holdings) {
-    const r = regionForTicker(h.ticker, h.currency);
-    regionMap.set(r, (regionMap.get(r) ?? 0) + valueOf(h));
+    // Where a fund is listed says nothing about where it invests.
+    const split = h.fund
+      ? (h.fund.regions ?? [{ key: "Unknown", weight: 1 }])
+      : [{ key: regionForTicker(h.ticker, h.currency), weight: 1 }];
+    for (const r of split) {
+      regionMap.set(r.key, (regionMap.get(r.key) ?? 0) + valueOf(h) * r.weight);
+    }
     if (h.currency) currencySet.add(h.currency);
   }
   const regions = slicesFrom(regionMap, totalValueEur);
@@ -108,7 +158,12 @@ export function computeXray(input: XrayInput): XrayReport {
   const sectorMap = new Map<string, number>();
   let sectorCovered = 0;
   for (const h of holdings) {
-    if (h.sector) {
+    if (h.fund && canOpen(h.fund) && h.fund.sectors.length > 0) {
+      for (const s of h.fund.sectors) {
+        sectorMap.set(s.key, (sectorMap.get(s.key) ?? 0) + valueOf(h) * s.weight);
+      }
+      sectorCovered += valueOf(h);
+    } else if (h.sector) {
       sectorMap.set(h.sector, (sectorMap.get(h.sector) ?? 0) + valueOf(h));
       sectorCovered += valueOf(h);
     }
@@ -135,8 +190,8 @@ export function computeXray(input: XrayInput): XrayReport {
   // ---- Diversification score ----------------------------------------------
   const { score, grade, parts: scoreParts } = scoreDiversification({
     effectiveN,
-    count: n,
-    regions,
+    count,
+    regions: worstCaseRegions(regions),
     sectors,
   });
 
@@ -145,10 +200,10 @@ export function computeXray(input: XrayInput): XrayReport {
   if (top1 >= 0.3) {
     flags.push({ id: "concentrated", severity: top1 >= 0.45 ? "high" : "med", value: top1 });
   }
-  if (n < 5) {
-    flags.push({ id: "fewHoldings", severity: n < 3 ? "high" : "med", value: n });
+  if (count < 5) {
+    flags.push({ id: "fewHoldings", severity: count < 3 ? "high" : "med", value: count });
   }
-  const topRegion = regions[0];
+  const topRegion = regions.find((r) => r.key !== "Unknown");
   if (topRegion && topRegion.weight >= 0.75) {
     flags.push({
       id: "regionBias",
@@ -165,7 +220,12 @@ export function computeXray(input: XrayInput): XrayReport {
       label: sectors[0].key,
     });
   }
-  if (currencySet.size === 1 && n >= 4) {
+  const closed = funds.filter((f) => !f.opened).length;
+  if (closed > 0) flags.push({ id: "closedFunds", severity: "low", value: closed });
+  const unplaced = regions.find((r) => r.key === "Unknown")?.weight ?? 0;
+  if (unplaced >= 0.25) flags.push({ id: "unknownRegion", severity: "low", value: unplaced });
+  // The currency a fund trades in is not the currency of what it holds.
+  if (currencySet.size === 1 && n >= 4 && funds.length === 0) {
     flags.push({ id: "singleCurrency", severity: "low", label: [...currencySet][0] });
   }
   const tinyCount = weights.filter((x) => x.weight > 0 && x.weight < 0.01).length;
@@ -194,6 +254,10 @@ export function computeXray(input: XrayInput): XrayReport {
     unrealizedEur,
     sinceInception,
     weights,
+    funds,
+    lookedThrough,
+    companyCount: count,
+    companies: exposure.companies,
     concentration: { hhi, effectiveN, top1, top3 },
     regions,
     sectors,

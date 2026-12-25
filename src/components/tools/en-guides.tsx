@@ -3,16 +3,12 @@ import { GuideSection, GuideTable, type GuideFaq } from "@/components/tools/Tool
 import { ETF_EXAMPLES, ETF_HIGH_FEE, ETF_INVESTED, XRAY_EXAMPLES } from "@/lib/tool-examples";
 
 // English copy for the two tools whose pages are otherwise built from the
-// locale files (/radiografia, /forecast). Only rendered on the English URLs.
+// locale files (/portfolio-x-ray, /forecast). Only rendered on the English URLs.
 
 const n = (v: number) => v.toLocaleString("en-US");
 const link = "text-brand-700 underline";
 
 export const XRAY_FAQS_EN: GuideFaq[] = [
-  {
-    q: "Does the X-ray look inside my ETFs?",
-    a: "No. An ETF or fund counts as one holding, so a portfolio made of a single world ETF gets a low grade even though it owns thousands of companies. The grade is meant for portfolios of individual stocks. If you mostly hold funds, use a fund overlap tool for that part.",
-  },
   {
     q: "How many stocks do I need for a good grade?",
     a: "The breadth part of the score stops growing at 15 holdings, and the concentration part at 10 effective holdings. Beyond that, spreading across regions and sectors moves the grade more than adding names.",
@@ -44,6 +40,36 @@ export function XrayGuideEn() {
           When we lack sector data for most of your portfolio, that part is left out and its weight
           goes to the other three, so you are not marked down for a gap in our data.
         </p>
+      </GuideSection>
+
+      <GuideSection title="How ETFs are scored">
+        <p>
+          A stock ETF is measured by the companies inside it, not as one position. A single world ETF
+          holds hundreds of companies across many sectors and countries, and the grade reflects that.
+          If you also own Apple shares, they are added to the Apple inside the fund.
+        </p>
+        <ul className="list-disc space-y-1.5 pl-5">
+          <li>
+            <strong>Companies:</strong> we see each fund's ten largest holdings. None of the others can
+            be bigger than the tenth, so we count the fewest companies that fit. The figures marked
+            with a + are that minimum.
+          </li>
+          <li>
+            <strong>Sectors:</strong> the fund's own split, from Yahoo Finance.
+          </li>
+          <li>
+            <strong>Countries:</strong> from the reports US funds file with the SEC, a few months old.
+            European ETFs do not file there, so we use the US fund that follows the same index or a
+            very similar one and mark it as an estimate.
+          </li>
+          <li>
+            <strong>No country data:</strong> the grade assumes the worst case, so it can only be too
+            low.
+          </li>
+          <li>
+            <strong>Bond, gold and mixed funds:</strong> they still count as a single holding.
+          </li>
+        </ul>
       </GuideSection>
 
       <GuideSection title="Effective holdings: the number to look at first">
@@ -84,7 +110,7 @@ export function XrayGuideEn() {
           </li>
         </ul>
         <p>
-          Region comes from where a share is listed, not from where the company sells. Apple counts
+          For a share, region comes from where it is listed, not from where the company sells. Apple counts
           as US even though much of its revenue comes from elsewhere.
         </p>
       </GuideSection>

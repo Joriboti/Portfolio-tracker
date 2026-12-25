@@ -4,6 +4,7 @@ import { authenticateCronOrUser } from "./_auth.js";
 import type { SqlClient as FundamentalsSqlClient } from "./_fundamentals-core.js";
 import { loadFreeCashflow, normaliseSubUnit, type YahooFcfClient } from "./_fcf-core.js";
 import { sharesBehindPrice } from "../src/lib/trailing.js";
+import { parseFund } from "./_fund-core.js";
 
 // Read-only market-data lookup for the dashboard. Two modes:
 //   • ?tickers=A,B  → cached rows from the `fundamentals` table (default).
@@ -39,6 +40,8 @@ type QuoteSummaryShape = {
   financialData?: Record<string, unknown>;
   assetProfile?: Record<string, unknown>;
   price?: Record<string, unknown>;
+  quoteType?: Record<string, unknown>;
+  topHoldings?: Record<string, unknown>;
 };
 type YahooLiveClient = YahooFcfClient & {
   quote: (symbol: string, q?: unknown, m?: ModuleOpts) => Promise<YahooLiveQuote>;
@@ -134,6 +137,8 @@ async function handleLiveCompany(req: VercelRequest, res: VercelResponse) {
           "financialData",
           "assetProfile",
           "price",
+          "quoteType",
+          "topHoldings",
         ],
       },
       { validateResult: false },
@@ -178,14 +183,18 @@ async function handleLiveCompany(req: VercelRequest, res: VercelResponse) {
       sql = null;
     }
   }
-  const freeCashflow = await loadFreeCashflow({
-    sql,
-    yahoo,
-    symbol: ticker,
-    industry,
-    filingCurrency: currency,
-    quoteCurrency,
-  });
+  // Funds file no cash-flow statement, and the X-ray looks up every ETF held.
+  const isCompany = (pickStr(pr.quoteType) ?? "EQUITY") === "EQUITY";
+  const freeCashflow = isCompany
+    ? await loadFreeCashflow({
+        sql,
+        yahoo,
+        symbol: ticker,
+        industry,
+        filingCurrency: currency,
+        quoteCurrency,
+      })
+    : null;
 
   const fundamentals = {
     ticker,
@@ -215,7 +224,10 @@ async function handleLiveCompany(req: VercelRequest, res: VercelResponse) {
   };
 
   res.status(200).end(
-    JSON.stringify({ ok: true, company: { ticker, price, currency, quoteCurrency, fundamentals } }),
+    JSON.stringify({
+      ok: true,
+      company: { ticker, price, currency, quoteCurrency, fundamentals, fund: parseFund(qs) },
+    }),
   );
 }
 

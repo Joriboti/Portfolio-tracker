@@ -15,7 +15,7 @@ import { XRAY_FAQS_EN, XrayGuideEn } from "@/components/tools/en-guides";
 // like "analizar mi cartera de inversión / radiografia cartera d'accions" and
 // funnels into the anonymous trial dashboard. Mirrors calculadora-fifo.tsx.
 
-const FAQ_KEYS = ["what", "privacy", "grade", "free"] as const;
+const FAQ_KEYS = ["what", "etfs", "privacy", "grade", "free"] as const;
 const STEP_KEYS = ["one", "two", "three"] as const;
 
 export function RadiografiaPage() {

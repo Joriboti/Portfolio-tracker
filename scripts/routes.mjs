@@ -46,6 +46,7 @@ export const ROUTE_SLUGS = {
     es: "/simulador-monte-carlo",
     en: "/monte-carlo-stock-simulator",
   },
+  xray: { ca: "/radiografia", es: "/radiografia", en: "/portfolio-x-ray" },
   about: { ca: "/sobre-trimmtrack", es: "/sobre-trimmtrack", en: "/about" },
   privacy: { ca: "/privacitat", es: "/privacidad", en: "/privacy" },
   terms: { ca: "/termes", es: "/terminos", en: "/terms" },
@@ -92,7 +93,7 @@ const MULTILANG = [
   // every comparison out of the crawl graph.
   [COMPARE_HUB, "0.7", "weekly"],
   ["/research", "0.8", "weekly"],
-  ["/radiografia", "0.9", "monthly"],
+  [ROUTE_SLUGS.xray.ca, "0.9", "monthly"],
   ["/taxes", "0.9", "monthly"],
   ["/forecast", "0.8", "monthly"],
   [ROUTE_SLUGS.fifo.ca, "0.8", "monthly"],
