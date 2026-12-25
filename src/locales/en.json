@@ -269,6 +269,12 @@
     "title": "Dividends",
     "ttm": "Income, last 12 months",
     "yield": "Dividend yield (on value)",
+    "titleEstimated": "Dividends (estimate)",
+    "allTimeEstimated": "Estimated total (all time)",
+    "recordedNote": "Only the dividends you wrote down in your Excel count, as you entered them, in euros.",
+    "estimateNote": "Estimate: your Excel has no dividends written down. We take the shares you held on the ex-dividend date × the dividend per share, gross (before taxes) and at today's exchange rate. For companies you have sold, only dividends from before the sale count. This estimate is not added to your total gain or IRR.",
+    "noRate": "Not included: {{list}}. The exchange rate is missing.",
+    "soldTag": "sold",
     "allTime": "Total received (all time)",
     "byYear": "Income per year",
     "byTicker": "By position (last 12 months)",
@@ -457,6 +463,8 @@
     "retry": "Retry",
     "chooseAnother": "Choose another file",
     "unresolvedNote": "No market symbol found for {{list}}. Those rows will show “price unavailable”; you can change the ticker from the dashboard.",
+    "dividendsFound_one": "{{count}} dividend recorded, {{total}} in total",
+    "dividendsFound_other": "{{count}} dividends recorded, {{total}} in total",
     "summary": "{{count}} transactions, {{tickers}} unique tickers",
     "excludedTitle": "{{count}} rows excluded (marked with colour in the spreadsheet)",
     "excludedHint": "You can opt out of specific rows by giving the ticker cell (column A) any background colour. Those rows won't be imported into the portfolio.",
@@ -519,6 +527,10 @@
     "priceUnavailableUnresolved": "No market symbol found for this ticker. Change the ticker to fix it.",
     "priceUnavailablePending": "No price fetched yet. Refresh to try again.",
     "unresolvedBanner": "No market symbol found for {{list}}.",
+    "splits": {
+      "adjusted": "Shares counted after stock splits: {{list}}. The price you paid shows you bought before the split. Your own data stays as you entered it.",
+      "unclear": "These holdings had a stock split and we can't tell whether your shares are counted before or after it, so we left them as you wrote them: {{list}}. If the number of shares is not the one your broker shows today, write today's shares and price per share in your file and import it again."
+    },
     "missingPrices": "Some prices haven't loaded yet. Click",
     "pieButton": "Allocation",
     "pieTitle": "Portfolio allocation",
@@ -528,6 +540,8 @@
     "pieOther": "Other",
     "pieDownload": "Download image",
     "pieEmpty": "No data to display the chart.",
+    "dividendsEstimated": "Estimated dividends",
+    "dividendsSectionEstimated": "Estimated dividends per ticker",
     "dividendsSection": "Dividends received per ticker",
     "yearAll": "All",
     "yearPL": "Realized P&L {{year}}",
@@ -546,6 +560,7 @@
     "divHeaders": {
       "payments": "Payments",
       "total": "Total received",
+      "totalEstimated": "Estimated total",
       "yield": "Yield"
     },
     "rename": {

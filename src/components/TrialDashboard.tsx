@@ -8,9 +8,10 @@ import { buildPositionRow } from "@/lib/money";
 import { NativeAwarePrice } from "@/components/NativePrice";
 import { convert, formatMoney, formatPct, type Currency } from "@/lib/currency";
 import { useDisplayCurrency } from "@/lib/preferences";
-import { getSotpQuotes, getLiveCompany, type SotpLiveQuote, type LiveCompany } from "@/lib/api";
+import { getSotpQuotes, getLiveCompany, splitAdjusted, type SotpLiveQuote, type LiveCompany } from "@/lib/api";
 import { ScenarioValuation } from "@/components/ScenarioValuation";
 import { Stat, StatStrip } from "@/components/StatStrip";
+import { SplitNotices } from "@/components/SplitNotices";
 import { CompanyLogo } from "@/components/CompanyLogo";
 import {
   getTrialTxns,
@@ -31,17 +32,29 @@ const FX_TICKERS = ["EURUSD=X", "GBPUSD=X", "CHFUSD=X"];
 export function TrialDashboard() {
   const { t } = useTranslation();
   const { currency } = useDisplayCurrency();
-  const [txns, setTxns] = useState(getTrialTxns);
+  const [stored, setStored] = useState(getTrialTxns);
+  // The trial keeps what the user wrote; today's shares are worked out here.
+  const [split, setSplit] = useState<Awaited<ReturnType<typeof splitAdjusted>> | null>(null);
+  const txns = split?.rows ?? stored;
   const [quotes, setQuotes] = useState<Record<string, SotpLiveQuote>>({});
   const [fxRates, setFxRates] = useState<Record<string, number>>({});
   const [expanded, setExpanded] = useState<string | null>(null);
 
   // React to trial edits made elsewhere in this tab (Add form, clear).
   useEffect(() => {
-    const h = () => setTxns(getTrialTxns());
+    const h = () => setStored(getTrialTxns());
     window.addEventListener(TRIAL_EVENT, h);
     return () => window.removeEventListener(TRIAL_EVENT, h);
   }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    setSplit(null);
+    void splitAdjusted(stored).then((r) => !cancelled && setSplit(r));
+    return () => {
+      cancelled = true;
+    };
+  }, [stored]);
 
   const positions = useMemo(
     () => aggregatePositions(transactionsIn(txns, "EUR", fxRates)).filter((p) => p.isOpen),
@@ -146,6 +159,8 @@ export function TrialDashboard() {
         </div>
       ) : (
         <>
+          <SplitNotices adjusted={split?.adjusted ?? []} unclear={split?.unclear ?? []} />
+
           {/* Summary */}
           <StatStrip label={t("dashboard.totalValue")} value={fmt(totalMv)}>
             <Stat label={t("dashboard.totalCost")} value={fmt(totalCost)} />

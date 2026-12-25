@@ -269,6 +269,12 @@
     "title": "Dividendos",
     "ttm": "Ingresos últimos 12 meses",
     "yield": "Rentabilidad por dividendo (sobre valor)",
+    "titleEstimated": "Dividendos (estimación)",
+    "allTimeEstimated": "Total estimado (histórico)",
+    "recordedNote": "Solo cuentan los dividendos que has apuntado en el Excel, tal como los escribiste, en euros.",
+    "estimateNote": "Estimación: tu Excel no tiene ningún dividendo apuntado. Calculamos las acciones que tenías en la fecha ex-dividendo × el dividendo por acción, en bruto (sin restar impuestos) y al cambio de hoy. De las empresas vendidas, solo contamos los dividendos de antes de la venta. Esta estimación no se suma a la ganancia total ni a la TIR.",
+    "noRate": "No incluye {{list}}: falta el tipo de cambio.",
+    "soldTag": "ya vendida",
     "allTime": "Total recibido (histórico)",
     "byYear": "Ingresos por año",
     "byTicker": "Por posición (últimos 12 meses)",
@@ -457,6 +463,8 @@
     "retry": "Reintentar",
     "chooseAnother": "Elige otro archivo",
     "unresolvedNote": "No se ha encontrado símbolo de mercado para {{list}}. Esas filas mostrarán “precio no disponible”; puedes cambiar el ticker desde el panel.",
+    "dividendsFound_one": "{{count}} dividendo apuntado, {{total}} en total",
+    "dividendsFound_other": "{{count}} dividendos apuntados, {{total}} en total",
     "summary": "{{count}} transacciones, {{tickers}} tickers únicos",
     "excludedTitle": "{{count}} filas excluidas (marcadas con color en el Excel)",
     "excludedHint": "Puedes excluir filas concretas pintando la celda del ticker (columna A) con cualquier color de fondo. Estas no se importarán a la cartera.",
@@ -519,6 +527,10 @@
     "priceUnavailableUnresolved": "No se ha encontrado símbolo de mercado para este ticker. Cambia el ticker para arreglarlo.",
     "priceUnavailablePending": "Aún no se ha obtenido ningún precio. Actualiza para volver a intentarlo.",
     "unresolvedBanner": "No se ha encontrado símbolo de mercado para {{list}}.",
+    "splits": {
+      "adjusted": "Acciones contadas después del split: {{list}}. El precio que pagaste indica que compraste antes del split. Tus datos siguen como los escribiste.",
+      "unclear": "Estas posiciones han tenido un split y no podemos saber si tus acciones están contadas antes o después, así que las dejamos como las escribiste: {{list}}. Si el número de acciones no es el que ves hoy en tu bróker, escribe en tu archivo las acciones y el precio por acción actuales y vuelve a importarlo."
+    },
     "missingPrices": "Algunos precios no se han cargado todavía. Haz clic",
     "pieButton": "Distribución",
     "pieTitle": "Distribución de la cartera",
@@ -528,6 +540,8 @@
     "pieOther": "Otros",
     "pieDownload": "Descarga imagen",
     "pieEmpty": "No hay datos para mostrar el gráfico.",
+    "dividendsEstimated": "Dividendos estimados",
+    "dividendsSectionEstimated": "Dividendos estimados por ticker",
     "dividendsSection": "Dividendos recibidos por ticker",
     "yearAll": "Todo",
     "yearPL": "P&L realizado {{year}}",
@@ -546,6 +560,7 @@
     "divHeaders": {
       "payments": "Pagos",
       "total": "Total recibido",
+      "totalEstimated": "Total estimado",
       "yield": "Rendimiento"
     },
     "rename": {

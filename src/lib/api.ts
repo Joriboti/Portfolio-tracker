@@ -1,4 +1,5 @@
-import type { Transaction, Dividend, Interest, WealthEntry, DividendEvent } from "./excel-parser";
+import { normalizeTicker, type Transaction, type Dividend, type Interest, type WealthEntry, type DividendEvent } from "./excel-parser";
+import { adjustForSplits, refsFromHistory, type SplitHistory, type SplitNotice, type SplitResult } from "./splits";
 import type { ValuationModel } from "./scenarioValuation";
 import { getAuthToken } from "./auth";
 
@@ -255,6 +256,14 @@ export function renameTicker(
   });
 }
 
+export type PortfolioSplits = {
+  adjusted: SplitNotice[];
+  unclear: SplitNotice[];
+  /** Tickers whose splits have to be looked up (refreshDividends does it). */
+  pending: string[];
+};
+
+/** Transactions come in today's shares: see api/_splits-core.ts. */
 export async function getPortfolio(userId: string): Promise<{
   transactions: Transaction[];
   dividends: Dividend[];
@@ -262,6 +271,7 @@ export async function getPortfolio(userId: string): Promise<{
   wealth: WealthEntry[];
   dividendEvents: DividendEvent[];
   lastPriceUpdate: string | null;
+  splits: PortfolioSplits;
 }> {
   const data = await jsonFetch<{
     transactions: Transaction[];
@@ -270,6 +280,7 @@ export async function getPortfolio(userId: string): Promise<{
     wealth: WealthEntry[];
     dividendEvents: DividendEvent[];
     lastPriceUpdate: string | null;
+    splits?: PortfolioSplits;
   }>("/api/portfolio-get", { userId });
   return {
     transactions: (data.transactions ?? []).map(normaliseTransaction),
@@ -278,6 +289,7 @@ export async function getPortfolio(userId: string): Promise<{
     wealth: (data.wealth ?? []).map(normaliseWealth),
     dividendEvents: (data.dividendEvents ?? []).map(normaliseDividendEvent),
     lastPriceUpdate: data.lastPriceUpdate,
+    splits: data.splits ?? { adjusted: [], unclear: [], pending: [] },
   };
 }
 
@@ -343,10 +355,33 @@ export async function resolveTickers(
   return { resolution, unresolved: resolution.filter((r) => !r.symbol) };
 }
 
+/** Dividends and splits. With `symbols`, only for those tickers. */
 export function refreshDividends(
   userId: string,
+  symbols: string[] = [],
 ): Promise<{ ok: boolean; tickersWithDividends?: number; totalEvents?: number }> {
-  return jsonFetch("/api/dividends-update", { method: "GET", userId });
+  const qs = symbols.length > 0 ? `?${new URLSearchParams({ symbols: symbols.join(",") })}` : "";
+  return jsonFetch(`/api/dividends-update${qs}`, { method: "GET", userId });
+}
+
+/**
+ * Rows that never went through an account (trial, X-ray file), in today's
+ * shares. Only the tickers leave the browser. If the lookup fails the rows come
+ * back as they were written.
+ */
+export async function splitAdjusted(txns: Transaction[]): Promise<SplitResult<Transaction>> {
+  const same = { rows: txns, adjusted: [], unclear: [] };
+  const tickers = [
+    ...new Set(txns.filter((t) => t.buyDate || t.sellDate).map((t) => normalizeTicker(t.ticker))),
+  ].sort();
+  if (tickers.length === 0) return same;
+  try {
+    const params = new URLSearchParams({ splits: tickers.join(",") });
+    const history = await jsonFetch<SplitHistory>(`/api/fundamentals-get?${params.toString()}`);
+    return adjustForSplits(txns, refsFromHistory(history), normalizeTicker);
+  } catch {
+    return same;
+  }
 }
 
 export type AnalyticsMetrics = {

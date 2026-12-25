@@ -229,3 +229,20 @@ CREATE TABLE IF NOT EXISTS ticker_symbols (
   name        TEXT,
   resolved_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- Stock splits per ticker, and the split-adjusted daily closes that tell whether
+-- a purchase was written in the shares of the day or in today's. Shared (no
+-- user_id). split_closes also holds exchange rates ("EURUSD=X").
+CREATE TABLE IF NOT EXISTS stock_splits (
+  ticker      TEXT PRIMARY KEY,
+  splits      JSONB NOT NULL DEFAULT '[]',
+  currency    TEXT,
+  checked_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS split_closes (
+  ticker      TEXT NOT NULL,
+  day         DATE NOT NULL,
+  close       NUMERIC(20, 8) NOT NULL,
+  PRIMARY KEY (ticker, day)
+);
