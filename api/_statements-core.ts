@@ -597,9 +597,10 @@ export async function handleStatements(req: VercelRequest, res: VercelResponse) 
   //   • ENRICH the row we do have, filling ONLY the metrics that are null.
   //
   // Enrichment never overwrites a value Yahoo already reported, so the two
-  // sources can't disagree on screen; it only turns nulls into numbers. The one
-  // exception is an old EPS left on a share count from before a split, which
-  // is replaced by the restated figure (isStaleEps). The
+  // sources can't disagree on screen; it only turns nulls into numbers. Two
+  // exceptions: an old EPS left on a share count from before a split
+  // (isStaleEps), and figures an earlier version of the reader itself got
+  // wrong (corrections). The
   // ±20-day proximity guard still decides which row an EDGAR period belongs
   // to, so fiscal-vs-calendar drift updates the right quarter instead of
   // minting a near-duplicate bar beside it. Tickers absent from EDGAR / EDGAR
@@ -612,8 +613,14 @@ export async function handleStatements(req: VercelRequest, res: VercelResponse) 
   // ordinary shares, TSM's is five).
   if (sql && req.query.backfill === "edgar") {
     try {
-      const { epsShareRatio, fetchEdgarStatements, isStaleEps, recentRows, scaleEps } =
-        await import("./_edgar-core.js");
+      const {
+        corrections,
+        epsShareRatio,
+        fetchEdgarStatements,
+        isStaleEps,
+        recentRows,
+        scaleEps,
+      } = await import("./_edgar-core.js");
       // Filings are never restated, so without the split history half of their
       // EPS would be on another share count. Better to write nothing.
       const home = HOME_SPLITS[ticker];
@@ -671,6 +678,12 @@ export async function handleStatements(req: VercelRequest, res: VercelResponse) 
           }
           return best;
         };
+        const earlier = found!.earlier.map(
+          (rows) =>
+            new Map(
+              scaleEps(rows, ratio ?? 1).map((r) => [`${r.periodType}|${r.periodEnd}`, r.metrics]),
+            ),
+        );
         let inserted = 0;
         let enriched = 0;
         for (const row of edgar) {
@@ -697,7 +710,14 @@ export async function handleStatements(req: VercelRequest, res: VercelResponse) 
                 now: Date.now(),
               }) && row.metrics.eps != null;
             if (restated) merged.eps = row.metrics.eps;
-            if (filled === 0 && !restated) continue;
+            const corrected = corrections(
+              hit.data,
+              row.metrics,
+              earlier.map((m) => m.get(`${row.periodType}|${row.periodEnd}`)),
+            );
+            if (!restated) Object.assign(merged, corrected);
+            else Object.assign(merged, corrected, { eps: row.metrics.eps });
+            if (filled === 0 && !restated && Object.keys(corrected).length === 0) continue;
             try {
               await sql`
                 UPDATE financial_statements

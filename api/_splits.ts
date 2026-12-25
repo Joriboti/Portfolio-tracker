@@ -36,6 +36,8 @@ export function splitRatio(numerator: number, denominator: number): number | nul
  */
 export const HOME_SPLITS: Record<string, Split[]> = {
   TM: [{ date: "2021-10-01", ratio: 5 }],
+  // Eight for one before listing in Hong Kong; the ADR went from one to eight.
+  BABA: [{ date: "2019-07-30", ratio: 8 }],
 };
 
 /** What a share count stated on `date` has to be multiplied by today. */

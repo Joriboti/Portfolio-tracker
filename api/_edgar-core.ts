@@ -492,11 +492,96 @@ function emptyMetrics(): StatementMetrics {
 // Pure: parsed companyfacts JSON → statement rows (quarterly + annual) in the
 // shared StatementMetrics shape. No network — unit-tested against a fixture.
 //
+/**
+ * Settles which of the filed revenue figures is the company's total.
+ *
+ * The concepts also get used for a slice of it (P&G tagged one business as
+ * "Revenues", 28bn of 82bn; Spotify files advertising as revenue from
+ * contracts), so a total-type figure half as big again wins. And contracts can
+ * only exceed "Revenues" when they are gross: Mastercard's are before the
+ * rebates it pays banks, 21.8bn against 15.0. Smaller gaps are definitions
+ * (other income, excise) and stay as they are.
+ */
+function wholeRevenue(
+  into: Map<string, StatementMetrics>,
+  read: (concept: string) => Map<string, number>,
+) {
+  const revenues = read("Revenues");
+  const totals = [revenues, read("SalesRevenueNet"), read("Revenue")];
+  const contracts = read("RevenueFromContractWithCustomerExcludingAssessedTax");
+  for (const [end, m] of into) {
+    if (m.revenue == null) continue;
+    const net = revenues.get(end);
+    if (net && net > 0 && m.revenue === contracts.get(end) && m.revenue > 1.15 * net) {
+      m.revenue = net;
+    }
+    const most = Math.max(...totals.map((s) => s.get(end) ?? 0));
+    if (most > 1.5 * m.revenue) m.revenue = most;
+  }
+}
+
+/**
+ * Repairs fourth-quarter EPS where the share count moved during the year.
+ *
+ * Nobody files a fourth quarter, so it is derived as year minus three quarters.
+ * That holds for money, but EPS only adds up while the share count stands
+ * still. In an IPO year it does not: Uber's last quarter of 2019 came out as a
+ * profit of 0.85 a share on a loss of 1.1bn (reported: -0.64). Average share
+ * counts DO add up (the year's is the mean of its quarters'), so the fourth
+ * comes from those. If that gives no sensible count either, no figure is
+ * better than one with the wrong sign.
+ */
+export function fixFourthQuarterEps(
+  quarters: Map<string, StatementMetrics>,
+  years: Map<string, StatementMetrics>,
+  /** Quarter ends whose EPS a filing states outright. Those are right as is. */
+  filed: Set<string>,
+) {
+  const shares = (m: StatementMetrics) =>
+    m.netIncome && m.eps ? m.netIncome / m.eps : null;
+  for (const [end, year] of years) {
+    const q4 = quarters.get(end);
+    if (!q4?.eps || !q4.netIncome || filed.has(end)) continue;
+    const from = new Date(Date.parse(end) - 330 * DAY).toISOString().slice(0, 10);
+    const first = [...quarters]
+      .filter(([e]) => e > from && e < end)
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([, m]) => m)
+      .filter((m) => m.eps != null || m.netIncome != null);
+    if (first.length !== 3 || year.eps == null) continue;
+    const wrongSign = Math.sign(q4.eps) !== Math.sign(q4.netIncome);
+    const counts = [...first, year].map(shares);
+    // The third quarter's count is the yardstick. While the plain subtraction
+    // implies anything near it, leave it: preferred dividends and minority
+    // interests make net income over EPS a rough count at a bank or Boeing.
+    // (Block's third quarter of 2021 rounded to 0.00: then the year's count.)
+    const before =
+      (Math.abs(first[2].eps ?? 0) >= 0.05 ? counts[2] : counts[3]) ?? Infinity;
+    const implied = q4.netIncome / q4.eps / before;
+    if (!wrongSign && implied > 0.5 && implied < 2) continue;
+    // EPS is filed to the cent, so a count read off 0.01 means little.
+    const precise = [...first, year].every((m) => Math.abs(m.eps ?? 0) >= 0.1);
+    const known = counts.every((n): n is number => n != null && n > 0);
+    const [a, b, c, avg] = counts as number[];
+    const last = known ? 4 * avg - a - b - c : 0;
+    if (known && (precise || wrongSign) && last > 0.67 * c && last < 8 * c) {
+      q4.eps = q4.netIncome / last;
+    } else if (wrongSign || Math.abs(q4.eps) >= 0.1) {
+      q4.eps = null;
+    }
+  }
+}
+
 // `splits` puts every per-share figure on today's share count. See
 // restatePerShare.
-export function extractStatements(filed: Facts, splits: Split[] = []): EdgarRow[] {
+export function extractStatements(
+  filed: Facts,
+  splits: Split[] = [],
+  /** Reproduce an earlier version of this reader; see corrections. */
+  earlier: { currency?: string; asBefore?: boolean } = {},
+): EdgarRow[] {
   const facts = restatePerShare(filed, splits);
-  const ccy = reportingCurrency(facts);
+  const ccy = earlier.currency ?? reportingCurrency(facts);
   const qMetrics = new Map<string, StatementMetrics>();
   const aMetrics = new Map<string, StatementMetrics>();
   const ensure = (m: Map<string, StatementMetrics>, end: string) => {
@@ -517,6 +602,18 @@ export function extractStatements(filed: Facts, splits: Split[] = []): EdgarRow[
     for (const [end, v] of annualFlow(facts, cfg.concepts, unit, sign)) {
       ensure(aMetrics, end)[cfg.key] = v;
     }
+  }
+
+  if (!earlier.asBefore) {
+    wholeRevenue(qMetrics, (c) => flowSeries(facts, [c], ccy, 1));
+    wholeRevenue(aMetrics, (c) => annualFlow(facts, [c], ccy, 1));
+    const eps = FLOW.find((c) => c.key === "eps")!.concepts;
+    const perShare = unitFor("perShare", ccy);
+    const filedEps = new Set(pickFramed(facts, eps, perShare, Q_FRAME).keys());
+    for (const d of durationFacts(facts, eps, perShare)) {
+      if (periodMonths(d.start!, d.end) === 3) filedEps.add(d.end);
+    }
+    fixFourthQuarterEps(qMetrics, aMetrics, filedEps);
   }
 
   for (const cfg of INSTANT) {
@@ -667,6 +764,39 @@ export function isStaleEps(o: {
   return !(q > 0.75 && q < 1.33);
 }
 
+/**
+ * Stored figures this reader once got wrong, with what it reads today.
+ *
+ * Enrichment only fills gaps, so a mistake written once would stay for good:
+ * Alibaba's years up to 2021 came from the filing's dollar column and sat next
+ * to later ones in yuan. `earlier` holds the same filing as past versions read
+ * it (in dollars, or before wholeRevenue and fixFourthQuarterEps). A stored
+ * figure is replaced only when it IS one of those readings, within 1%, so
+ * nothing Yahoo wrote is touched. The one exception is a per-share figure whose
+ * sign contradicts net income where the filing's does not.
+ */
+export function corrections(
+  stored: StatementMetrics,
+  filed: StatementMetrics,
+  earlier: (StatementMetrics | undefined)[],
+): Partial<StatementMetrics> {
+  const out: Partial<StatementMetrics> = {};
+  const near = (a: number, b: number, by: number) => Math.abs(a / b - 1) < by;
+  for (const k of Object.keys(filed) as (keyof StatementMetrics)[]) {
+    const [was, now] = [stored[k], filed[k]];
+    // Only an EPS is ever withdrawn; other gaps are concepts we don't map.
+    if (!was || (now == null && k !== "eps") || (now && near(was, now, 0.05))) continue;
+    if (earlier.some((e) => e?.[k] && near(was, e[k]!, 0.01))) out[k] = now;
+  }
+  const income = filed.netIncome;
+  if (stored.eps && income && Math.abs(stored.eps) >= 0.02) {
+    const agrees = (eps: number) => Math.sign(eps) === Math.sign(income);
+    const known = filed.eps ? agrees(filed.eps) : earlier.some((e) => e?.eps);
+    if (!agrees(stored.eps) && known) out.eps = filed.eps;
+  }
+  return out;
+}
+
 /** EDGAR rows restated per quoted share. Returns the input when ratio is 1. */
 export function scaleEps(rows: EdgarRow[], ratio: number): EdgarRow[] {
   if (ratio === 1) return rows;
@@ -729,7 +859,7 @@ async function resolveCik(ticker: string): Promise<string | null> {
 export async function fetchEdgarStatements(
   ticker: string,
   splits: Split[] = [],
-): Promise<{ currency: string; rows: EdgarRow[] } | null> {
+): Promise<{ currency: string; rows: EdgarRow[]; earlier: EdgarRow[][] } | null> {
   try {
     const cik = await resolveCik(ticker.trim().toUpperCase());
     if (!cik) return null;
@@ -740,7 +870,13 @@ export async function fetchEdgarStatements(
     if (!r.ok) return null;
     const facts = await r.json();
     const rows = extractStatements(facts, splits);
-    return rows.length ? { currency: reportingCurrency(facts), rows } : null;
+    if (!rows.length) return null;
+    const currency = reportingCurrency(facts);
+    const earlier = [extractStatements(facts, splits, { asBefore: true })];
+    if (currency !== "USD") {
+      earlier.push(extractStatements(facts, splits, { currency: "USD", asBefore: true }));
+    }
+    return { currency, rows, earlier };
   } catch {
     return null;
   }
