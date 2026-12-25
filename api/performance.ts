@@ -1,5 +1,6 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { authenticate } from "./_auth.js";
+import { inTodaysShares } from "./_splits-core.js";
 
 // Value-based annual return of the portfolio.
 //
@@ -193,7 +194,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
 
     // 1. Transactions → per-ticker holdings timeline + cash flows.
-    const txnRows = (await sql`
+    const storedRows = (await sql`
       SELECT
         ticker, shares,
         buy_price AS "buyPrice",
@@ -207,6 +208,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       FROM transactions tx
       WHERE user_id = ${userId}
     `) as TxnRow[];
+    const { rows: txnRows } = await inTodaysShares(sql, storedRows);
 
     if (txnRows.length === 0) {
       res.status(200).end(JSON.stringify({ ok: true, ready: false, reason: "no transactions" }));

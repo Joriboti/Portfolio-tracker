@@ -1,5 +1,6 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { authenticate } from "./_auth.js";
+import { inTodaysShares } from "./_splits-core.js";
 
 // Reads the user's open positions + the latest-quote weight derivation +
 // the shared `historical_prices` rows for those tickers and the benchmark,
@@ -452,7 +453,7 @@ export default async function handler(
     }
 
     // 1. Pull the user's transactions (same shape portfolio-get returns).
-    const txnRows = (await sql`
+    const storedRows = (await sql`
       SELECT
         ticker, shares,
         buy_price AS "buyPrice",
@@ -467,6 +468,7 @@ export default async function handler(
       FROM transactions tx
       WHERE user_id = ${userId}
     `) as TxnRow[];
+    const { rows: txnRows } = await inTodaysShares(sql, storedRows);
 
     // 2. Compute net shares per ticker (same logic as the parser, but
     // simpler: we only need open positions for weight derivation).

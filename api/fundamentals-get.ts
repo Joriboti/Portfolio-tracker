@@ -5,6 +5,8 @@ import type { SqlClient as FundamentalsSqlClient } from "./_fundamentals-core.js
 import { loadFreeCashflow, normaliseSubUnit, type YahooFcfClient } from "./_fcf-core.js";
 import { sharesBehindPrice } from "../src/lib/trailing.js";
 import { parseFund } from "./_fund-core.js";
+import { fetchSplitHistory, type ChartClient } from "./_splits-core.js";
+import { staticSymbol, storageKey } from "./_ticker-resolve.js";
 
 // Read-only market-data lookup for the dashboard. Two modes:
 //   • ?tickers=A,B  → cached rows from the `fundamentals` table (default).
@@ -392,6 +394,21 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     // Live Yahoo quotes mode (SoTP / NAV) — no DB needed.
     if (req.query.live != null) {
       await handleLiveQuotes(req, res);
+      return;
+    }
+
+    // Splits and closes for a portfolio that isn't in an account. Only tickers
+    // are sent: which rows need adjusting is worked out in the browser.
+    if (req.query.splits != null) {
+      const raw = req.query.splits;
+      const tickers = (Array.isArray(raw) ? raw.join(",") : raw).split(",").map(storageKey).filter(Boolean);
+      const yahoo = (await makeYahoo()) as unknown as ChartClient;
+      const history = await fetchSplitHistory(yahoo, [...new Set(tickers)].slice(0, 40), (t) => {
+        const s = staticSymbol(t);
+        return s === undefined ? t : s;
+      });
+      res.setHeader("Cache-Control", "public, s-maxage=21600");
+      res.status(200).end(JSON.stringify(history));
       return;
     }
 

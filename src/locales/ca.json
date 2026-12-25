@@ -527,6 +527,10 @@
     "priceUnavailableUnresolved": "No s'ha trobat símbol de mercat per a aquest ticker. Canvia el ticker per arreglar-ho.",
     "priceUnavailablePending": "Encara no s'ha obtingut cap preu. Actualitza per tornar-ho a provar.",
     "unresolvedBanner": "No s'ha trobat símbol de mercat per a {{list}}.",
+    "splits": {
+      "adjusted": "Accions comptades després de l'split: {{list}}. El preu que vas pagar indica que vas comprar abans de l'split. Les teves dades desades no han canviat.",
+      "unclear": "Aquestes posicions han tingut un split i no podem saber si les teves accions estan comptades abans o després, així que les deixem com les vas escriure: {{list}}. Si el nombre d'accions no és el que veus avui al teu bròquer, escriu al fitxer les accions i el preu per acció actuals i torna'l a importar."
+    },
     "missingPrices": "Alguns preus no s'han carregat encara. Clica",
     "pieButton": "Distribució",
     "pieTitle": "Distribució de la cartera",

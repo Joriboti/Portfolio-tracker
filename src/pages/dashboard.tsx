@@ -39,6 +39,7 @@ import {
 } from "@/lib/performance";
 import { useUser } from "@/hooks/useUser";
 import { TrialDashboard } from "@/components/TrialDashboard";
+import { SplitNotices } from "@/components/SplitNotices";
 import { hasTrial, getTrialTxns, clearTrial } from "@/lib/trial";
 import { PieChartModal } from "@/components/PieChartModal";
 import { AnalyticsCard } from "@/components/AnalyticsCard";
@@ -185,6 +186,14 @@ function DashboardInner() {
       .then((d) => {
         if (cancelled) return;
         setData(d);
+        // Tickers whose splits nobody has looked up lately: do it in the
+        // background and read the portfolio again.
+        if (d.splits.pending.length > 0) {
+          void refreshDividends(user.id, d.splits.pending)
+            .then(() => getPortfolio(user.id))
+            .then((fresh) => !cancelled && setData(fresh))
+            .catch(() => {});
+        }
       })
       .catch((e) => {
         if (cancelled) return;
@@ -196,6 +205,7 @@ function DashboardInner() {
           wealth: [],
           dividendEvents: [],
           lastPriceUpdate: null,
+          splits: { adjusted: [], unclear: [], pending: [] },
         });
       })
       .finally(() => !cancelled && setLoading(false));
@@ -617,6 +627,11 @@ function DashboardInner() {
           </span>
         </div>
       )}
+
+      <SplitNotices
+        adjusted={data.splits.adjusted.filter((s) => !removedSet.has(s.ticker))}
+        unclear={data.splits.unclear.filter((s) => !removedSet.has(s.ticker))}
+      />
 
       <StatStrip
         label={t("dashboard.totalValue")}
