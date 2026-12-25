@@ -211,6 +211,16 @@ export function TaxesPage() {
       <header className="max-w-2xl">
         <h1 className="font-display text-4xl font-semibold text-slate-900">{t("taxes.h1")}</h1>
         <p className="mt-3 leading-relaxed text-slate-600">{t("taxes.lead")}</p>
+        {/* English draws readers from everywhere, but the wizard only covers
+            Spain: point the rest at the tool that works in any country. */}
+        {locale === "en" && (
+          <LocaleLink
+            to="/calculadora-fifo"
+            className="mt-3 inline-block font-medium text-brand-700 underline underline-offset-2 print:hidden"
+          >
+            {t("fifoPage.h1")}
+          </LocaleLink>
+        )}
       </header>
 
       {/* Progress line: numbered dots joined by a rule that fills as you go. */}
