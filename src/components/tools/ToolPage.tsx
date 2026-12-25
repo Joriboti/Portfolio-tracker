@@ -1,6 +1,7 @@
 import { useMemo, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { LocaleLink } from "@/components/LocaleLink";
+import { RelatedTools } from "@/components/tools/RelatedTools";
 import { useSeo } from "@/lib/seo";
 import { localeUrl, type Locale } from "@/lib/locale";
 
@@ -147,6 +148,8 @@ export function ToolPage(props: ToolPageProps) {
           </div>
         </section>
       ) : null}
+
+      <RelatedTools />
     </div>
   );
 }

@@ -1,9 +1,15 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { formatMoney, formatPct } from "@/lib/currency";
-import { convertMoney } from "@/lib/money";
+import i18next from "i18next";
+import { convertMoney, numberLocale } from "@/lib/money";
 import { useDisplayCurrency } from "@/lib/preferences";
 import { useSeo } from "@/lib/seo";
+import { localeUrl } from "@/lib/locale";
+import { useLocale } from "@/components/LocaleLink";
+import { RelatedTools } from "@/components/tools/RelatedTools";
+import { GuideFaqs, faqSchema } from "@/components/tools/ToolGuide";
+import { FORECAST_FAQS_EN, ForecastGuideEn } from "@/components/tools/en-guides";
 import { useUser } from "@/hooks/useUser";
 import { getPortfolio, getPrices } from "@/lib/api";
 import { aggregatePositions } from "@/lib/excel-parser";
@@ -32,6 +38,7 @@ const PRESETS: Record<string, { return: number; volatility: number }> = {
 
 export function ForecastPage() {
   const { t } = useTranslation();
+  const locale = useLocale();
   const { currency: displayCurrency, setCurrency: setDisplayCurrency } = useDisplayCurrency();
   const { user } = useUser();
   // EUR/USD follow the app-wide currency (header switcher); CAD is a local,
@@ -99,9 +106,28 @@ export function ForecastPage() {
   const [ter, setTer] = useState(0.2); // %
   const [taxDrag, setTaxDrag] = useState(0); // %
 
+  const jsonLd = useMemo(
+    () => ({
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebApplication",
+          name: t("forecast.title"),
+          applicationCategory: "FinanceApplication",
+          operatingSystem: "Web",
+          url: localeUrl("/forecast", locale),
+          offers: { "@type": "Offer", price: "0", priceCurrency: locale === "en" ? "USD" : "EUR" },
+        },
+        ...(locale === "en" ? [faqSchema(FORECAST_FAQS_EN)] : []),
+      ],
+    }),
+    [t, locale],
+  );
+
   useSeo({
     title: t("forecast.seoTitle"),
     description: t("forecast.subtitle"),
+    jsonLd,
   });
 
   const contribution = { amount, frequency };
@@ -249,7 +275,17 @@ export function ForecastPage() {
 
       <p className="text-xs text-slate-400">{t("forecast.disclaimer")}</p>
 
+      {locale === "en" && (
+        <div className="space-y-8 pt-4">
+          <ForecastGuideEn />
+        </div>
+      )}
+
       <GuideSection />
+
+      {locale === "en" && <GuideFaqs title={t("tools.faqHeading")} faqs={FORECAST_FAQS_EN} />}
+
+      <RelatedTools />
     </div>
   );
 }
@@ -439,7 +475,7 @@ function FanChart({
 // Short y-axis labels ("250 k CAD"): full amounts with a three-letter code
 // don't fit the left padding.
 function formatAxis(v: number, currency: string): string {
-  return new Intl.NumberFormat("ca-ES", {
+  return new Intl.NumberFormat(numberLocale(i18next.language), {
     style: "currency",
     currency,
     notation: "compact",
