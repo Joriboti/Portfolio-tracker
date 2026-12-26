@@ -499,12 +499,15 @@ function emptyMetrics(): StatementMetrics {
  * "Revenues", 28bn of 82bn; Spotify files advertising as revenue from
  * contracts), so a total-type figure half as big again wins. And contracts can
  * only exceed "Revenues" when they are gross: Mastercard's are before the
- * rebates it pays banks, 21.8bn against 15.0. Smaller gaps are definitions
+ * rebates it pays banks, 21.8bn against 15.0. Far below half, "Revenues" is a
+ * slice again: Nio tags 0.1bn of its 49 that way. Smaller gaps are definitions
  * (other income, excise) and stay as they are.
  */
 function wholeRevenue(
   into: Map<string, StatementMetrics>,
   read: (concept: string) => Map<string, number>,
+  /** The least share of contracts that still counts as net of rebates. */
+  leastNet: number,
 ) {
   const revenues = read("Revenues");
   const totals = [revenues, read("SalesRevenueNet"), read("Revenue")];
@@ -512,7 +515,8 @@ function wholeRevenue(
   for (const [end, m] of into) {
     if (m.revenue == null) continue;
     const net = revenues.get(end);
-    if (net && net > 0 && m.revenue === contracts.get(end) && m.revenue > 1.15 * net) {
+    const gross = m.revenue === contracts.get(end) && net != null && net > 0;
+    if (gross && m.revenue > 1.15 * net && net > leastNet * m.revenue) {
       m.revenue = net;
     }
     const most = Math.max(...totals.map((s) => s.get(end) ?? 0));
@@ -578,7 +582,7 @@ export function extractStatements(
   filed: Facts,
   splits: Split[] = [],
   /** Reproduce an earlier version of this reader; see corrections. */
-  earlier: { currency?: string; asBefore?: boolean } = {},
+  earlier: { currency?: string; asBefore?: boolean; anyNet?: boolean } = {},
 ): EdgarRow[] {
   const facts = restatePerShare(filed, splits);
   const ccy = earlier.currency ?? reportingCurrency(facts);
@@ -605,8 +609,9 @@ export function extractStatements(
   }
 
   if (!earlier.asBefore) {
-    wholeRevenue(qMetrics, (c) => flowSeries(facts, [c], ccy, 1));
-    wholeRevenue(aMetrics, (c) => annualFlow(facts, [c], ccy, 1));
+    const leastNet = earlier.anyNet ? 0 : 0.5;
+    wholeRevenue(qMetrics, (c) => flowSeries(facts, [c], ccy, 1), leastNet);
+    wholeRevenue(aMetrics, (c) => annualFlow(facts, [c], ccy, 1), leastNet);
     const eps = FLOW.find((c) => c.key === "eps")!.concepts;
     const perShare = unitFor("perShare", ccy);
     const filedEps = new Set(pickFramed(facts, eps, perShare, Q_FRAME).keys());
@@ -872,7 +877,10 @@ export async function fetchEdgarStatements(
     const rows = extractStatements(facts, splits);
     if (!rows.length) return null;
     const currency = reportingCurrency(facts);
-    const earlier = [extractStatements(facts, splits, { asBefore: true })];
+    const earlier = [
+      extractStatements(facts, splits, { asBefore: true }),
+      extractStatements(facts, splits, { anyNet: true }),
+    ];
     if (currency !== "USD") {
       earlier.push(extractStatements(facts, splits, { currency: "USD", asBefore: true }));
     }
