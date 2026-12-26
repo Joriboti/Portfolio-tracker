@@ -117,7 +117,16 @@ export function restatePerShare(facts: Facts, splits: Split[]): Facts {
   return out;
 }
 
-type FramedPoint = { start?: string; end: string; val: number };
+type Filing = { val: number; filed: string };
+type FramedPoint = {
+  start?: string;
+  end: string;
+  val: number;
+  filed?: string;
+  concept?: string;
+  /** Every filing that states this period, not only the last one. */
+  filings?: Filing[];
+};
 
 export type EdgarRow = {
   periodEnd: string;
@@ -143,7 +152,13 @@ function pickFramed(
       for (const p of arr) {
         if (!p?.frame || typeof p.val !== "number" || !re.test(p.frame)) continue;
         if (!byEnd.has(p.end)) {
-          byEnd.set(p.end, { start: p.start, end: p.end, val: p.val });
+          byEnd.set(p.end, {
+            start: p.start,
+            end: p.end,
+            val: p.val,
+            filed: String(p.filed ?? ""),
+            concept,
+          });
         }
       }
     }
@@ -177,7 +192,7 @@ function durationFacts(
 ): FramedPoint[] {
   const namespaces = bags(facts);
   for (const concept of concepts) {
-    const best = new Map<string, { p: FramedPoint; filed: string }>();
+    const best = new Map<string, FramedPoint & { filed: string; filings: Filing[] }>();
     for (const bag of namespaces) {
       const arr = bag?.[concept]?.units?.[unit];
       if (!Array.isArray(arr)) continue;
@@ -186,14 +201,63 @@ function durationFacts(
         const key = `${p.start}|${p.end}`;
         const filed = String(p.filed ?? "");
         const cur = best.get(key);
-        if (!cur || filed > cur.filed) {
-          best.set(key, { p: { start: p.start, end: p.end, val: p.val }, filed });
+        if (!cur) {
+          const filings = [{ val: p.val, filed }];
+          best.set(key, { start: p.start, end: p.end, val: p.val, filed, filings });
+          continue;
+        }
+        cur.filings.push({ val: p.val, filed });
+        if (filed > cur.filed) {
+          cur.val = p.val;
+          cur.filed = filed;
         }
       }
     }
-    if (best.size > 0) return [...best.values()].map((b) => b.p);
+    if (best.size > 0) return [...best.values()];
   }
   return [];
+}
+
+/**
+ * The fourth quarter, given the year and the first nine months.
+ *
+ * After a spin-off the next annual reports restate past years without the
+ * business that left, but nobody restates their quarters. IBM's 2019 went from
+ * 77.1bn to 57.7bn when Kyndryl left, and taking three full quarters from the
+ * smaller year gave a fourth of 2.3bn (reported: 21.8bn). So when the year was
+ * restated, the figure in the first annual report after those nine months is
+ * tried too, and the one that looks more like the other quarters wins: a first
+ * report can also be the wrong one (a sign slip at Lilly).
+ */
+function fourthQuarter(year: FramedPoint, nineMonths: number, stated: string): number {
+  const last = year.val - nineMonths;
+  const first = [...(year.filings ?? [])]
+    .sort((a, b) => a.filed.localeCompare(b.filed))
+    .find((f) => f.filed >= stated);
+  if (!stated || !first || Math.abs(first.val - year.val) <= 0.01 * Math.abs(year.val)) {
+    return last;
+  }
+  const usual = nineMonths / 3;
+  const matched = first.val - nineMonths;
+  return Math.abs(matched - usual) < Math.abs(last - usual) ? matched : last;
+}
+
+/** When the figure we hold for a period was first filed. */
+function firstStated(p: FramedPoint | undefined): string {
+  const same = (p?.filings ?? []).filter((f) => f.val === p!.val).map((f) => f.filed);
+  return same.sort()[0] ?? "";
+}
+
+/**
+ * Drops three-month facts that carry the whole year's amount. Oracle tags its
+ * fourth quarter that way (39.5bn, for a quarter of 11.1bn).
+ */
+function withoutMistaggedYears(q: Map<string, FramedPoint>, dur: FramedPoint[]) {
+  for (const d of dur) {
+    if (periodMonths(d.start!, d.end) !== 12 || Math.abs(d.val) < 1e6) continue;
+    const quarter = q.get(d.end);
+    if (quarter && d.filings?.some((f) => f.val === quarter.val)) q.delete(d.end);
+  }
 }
 
 /**
@@ -212,7 +276,11 @@ function durationFacts(
  * difference is trusted — an interrupted chain yields nothing rather than a
  * wrong bar.
  */
-function ytdQuarters(dur: FramedPoint[], sign: number): Map<string, number> {
+function ytdQuarters(
+  dur: FramedPoint[],
+  sign: number,
+  asFiled: boolean,
+): Map<string, number> {
   const out = new Map<string, number>();
   const byStart = new Map<string, FramedPoint[]>();
   for (const d of dur) {
@@ -232,7 +300,11 @@ function ytdQuarters(dur: FramedPoint[], sign: number): Map<string, number> {
       if (months === 3) {
         out.set(cur.end, cur.val * sign);
       } else if (prev && periodMonths(prev.end, cur.end) === 3) {
-        out.set(cur.end, (cur.val - prev.val) * sign);
+        const quarter =
+          asFiled && months === 12
+            ? fourthQuarter(cur, prev.val, firstStated(prev))
+            : cur.val - prev.val;
+        out.set(cur.end, quarter * sign);
       }
       prev = cur;
     }
@@ -248,13 +320,22 @@ function flowSeries(
   concepts: string[],
   unit: string,
   sign: number,
+  /** False reproduces the reader before fourthQuarter; see corrections. */
+  asFiled = true,
 ): Map<string, number> {
   const q = pickFramed(facts, concepts, unit, Q_FRAME);
   const a = pickFramed(facts, concepts, unit, A_FRAME);
+  const dur = durationFacts(facts, concepts, unit);
+  const mistagged = new Set<string>();
+  if (asFiled) {
+    const all = [...q.keys()];
+    withoutMistaggedYears(q, dur);
+    for (const end of all) if (!q.has(end)) mistagged.add(end);
+  }
   const out = new Map<string, number>();
   for (const [end, p] of q) out.set(end, p.val * sign);
-  for (const [end, v] of ytdQuarters(durationFacts(facts, concepts, unit), sign)) {
-    if (!out.has(end)) out.set(end, v);
+  for (const [end, v] of ytdQuarters(dur, sign, asFiled)) {
+    if (!out.has(end) && !mistagged.has(end)) out.set(end, v);
   }
   for (const ap of a.values()) {
     if (!ap.start || out.has(ap.end)) continue;
@@ -263,7 +344,16 @@ function flowSeries(
     );
     if (inside.length === 3) {
       const sum = inside.reduce((t, [, v]) => t + v, 0);
-      out.set(ap.end, ap.val * sign - sum);
+      let quarter = ap.val * sign - sum;
+      if (asFiled) {
+        const same = durationFacts(facts, [ap.concept!], unit);
+        const year = same.find((d) => d.start === ap.start && d.end === ap.end);
+        const stated = inside.map(([end]) =>
+          firstStated(same.find((d) => d.end === end && periodMonths(d.start!, end) === 3)),
+        );
+        if (year) quarter = fourthQuarter(year, sum * sign, stated.sort().at(-1) ?? "") * sign;
+      }
+      out.set(ap.end, quarter);
     }
   }
   return out;
@@ -508,6 +598,8 @@ function wholeRevenue(
   read: (concept: string) => Map<string, number>,
   /** The least share of contracts that still counts as net of rebates. */
   leastNet: number,
+  /** Set for quarters: a total that is the whole year's is a mistagged one. */
+  years?: Map<string, StatementMetrics>,
 ) {
   const revenues = read("Revenues");
   const totals = [revenues, read("SalesRevenueNet"), read("Revenue")];
@@ -519,7 +611,11 @@ function wholeRevenue(
     if (gross && m.revenue > 1.15 * net && net > leastNet * m.revenue) {
       m.revenue = net;
     }
-    const most = Math.max(...totals.map((s) => s.get(end) ?? 0));
+    const year = years?.get(end)?.revenue;
+    const most = Math.max(
+      ...totals.map((s) => s.get(end) ?? 0).filter((v) => v !== year),
+      0,
+    );
     if (most > 1.5 * m.revenue) m.revenue = most;
   }
 }
@@ -582,10 +678,11 @@ export function extractStatements(
   filed: Facts,
   splits: Split[] = [],
   /** Reproduce an earlier version of this reader; see corrections. */
-  earlier: { currency?: string; asBefore?: boolean; anyNet?: boolean } = {},
+  earlier: { currency?: string; asBefore?: boolean; anyNet?: boolean; lastYear?: boolean } = {},
 ): EdgarRow[] {
   const facts = restatePerShare(filed, splits);
   const ccy = earlier.currency ?? reportingCurrency(facts);
+  const asFiled = !(earlier.lastYear || earlier.asBefore || earlier.anyNet);
   const qMetrics = new Map<string, StatementMetrics>();
   const aMetrics = new Map<string, StatementMetrics>();
   const ensure = (m: Map<string, StatementMetrics>, end: string) => {
@@ -600,7 +697,9 @@ export function extractStatements(
   for (const cfg of FLOW) {
     const unit = unitFor(cfg.unit ?? "money", ccy);
     const sign = cfg.sign ?? 1;
-    for (const [end, v] of flowSeries(facts, cfg.concepts, unit, sign)) {
+    // Buybacks come in lumps, so "like the other quarters" says nothing there.
+    const matched = asFiled && cfg.key !== "buybacks";
+    for (const [end, v] of flowSeries(facts, cfg.concepts, unit, sign, matched)) {
       ensure(qMetrics, end)[cfg.key] = v;
     }
     for (const [end, v] of annualFlow(facts, cfg.concepts, unit, sign)) {
@@ -610,7 +709,12 @@ export function extractStatements(
 
   if (!earlier.asBefore) {
     const leastNet = earlier.anyNet ? 0 : 0.5;
-    wholeRevenue(qMetrics, (c) => flowSeries(facts, [c], ccy, 1), leastNet);
+    wholeRevenue(
+      qMetrics,
+      (c) => flowSeries(facts, [c], ccy, 1, asFiled),
+      leastNet,
+      asFiled ? aMetrics : undefined,
+    );
     wholeRevenue(aMetrics, (c) => annualFlow(facts, [c], ccy, 1), leastNet);
     const eps = FLOW.find((c) => c.key === "eps")!.concepts;
     const perShare = unitFor("perShare", ccy);
@@ -636,11 +740,11 @@ export function extractStatements(
   // EBITDA = operating income + D&A. Yahoo only ever reports it for the ~5
   // quarters in its free window, so without this every company's EBITDA chart
   // is five bars deep no matter how much history the rest of the page has.
-  const dnaQ = flowSeries(facts, DNA_CONCEPTS, ccy, 1);
+  const dnaQ = flowSeries(facts, DNA_CONCEPTS, ccy, 1, asFiled);
   const dnaA = annualFlow(facts, DNA_CONCEPTS, ccy, 1);
-  const taxQ = flowSeries(facts, TAX_CONCEPTS, ccy, 1);
+  const taxQ = flowSeries(facts, TAX_CONCEPTS, ccy, 1, asFiled);
   const taxA = annualFlow(facts, TAX_CONCEPTS, ccy, 1);
-  const intQ = flowSeries(facts, INTEREST_CONCEPTS, ccy, 1);
+  const intQ = flowSeries(facts, INTEREST_CONCEPTS, ccy, 1, asFiled);
   const intA = annualFlow(facts, INTEREST_CONCEPTS, ccy, 1);
   for (const [m, dna, tax, int] of [
     [qMetrics, dnaQ, taxQ, intQ],
@@ -880,6 +984,7 @@ export async function fetchEdgarStatements(
     const earlier = [
       extractStatements(facts, splits, { asBefore: true }),
       extractStatements(facts, splits, { anyNet: true }),
+      extractStatements(facts, splits, { lastYear: true }),
     ];
     if (currency !== "USD") {
       earlier.push(extractStatements(facts, splits, { currency: "USD", asBefore: true }));
