@@ -71,6 +71,9 @@ describe("which filed revenue is the total", () => {
   it("is after rebates (Mastercard)", () => {
     expect(revenue({ [CONTRACTS]: 21.8e9, Revenues: 15e9 })).toBe(15e9);
   });
+  it("is not a sliver tagged as Revenues beside the contracts (Nio)", () => {
+    expect(revenue({ [CONTRACTS]: 49.3e9, Revenues: 0.1e9 })).toBe(49.3e9);
+  });
   it("is left alone when the two are close", () => {
     expect(revenue({ [CONTRACTS]: 100e9, Revenues: 104e9 })).toBe(100e9);
   });
