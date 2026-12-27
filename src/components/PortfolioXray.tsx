@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import { LocaleLink } from "@/components/LocaleLink";
 import { useTranslation } from "react-i18next";
 import {
-  parseWorkbook,
   aggregatePositions,
   type Transaction,
   type Dividend,
@@ -17,7 +16,8 @@ import { useArrived } from "@/hooks/useMotion";
 import { SplitNotices } from "@/components/SplitNotices";
 import type { SplitNotice } from "@/lib/splits";
 import { formatMoney, formatPct } from "@/lib/currency";
-import { currencyOf, hasForeignCurrency, transactionsIn } from "@/lib/txn-currency";
+import { readPortfolioFile } from "@/lib/read-file";
+import { currencyOf, hasForeignCurrency, incomeIn, transactionsIn } from "@/lib/txn-currency";
 import { numberLocale } from "@/lib/money";
 import { useDisplayCurrency } from "@/lib/preferences";
 import { useUser } from "@/hooks/useUser";
@@ -310,6 +310,7 @@ export function PortfolioXray() {
     setProgress({ done: 0, total: positions.length });
     setMode("loading");
 
+    const incomeCurrencies = new Set<string>();
     try {
       // 1) Fetch live company data (price, currency, sector, P/E) per holding.
       const companies = await lookUpCompanies(
@@ -317,9 +318,10 @@ export function PortfolioXray() {
         () => setProgress((prev) => ({ ...prev, done: prev.done + 1 })),
       );
 
+      for (const r of [...divs, ...ints]) if (r.currency && r.currency !== "USD") incomeCurrencies.add(r.currency);
       // 2) One batched FX call for every distinct non-USD quote currency present
       //    (plus EUR, our base). GBp is priced off GBP.
-      const ccys = new Set<string>(["EUR"]);
+      const ccys = new Set<string>(["EUR", ...incomeCurrencies]);
       for (const c of companies) {
         const q = c?.quoteCurrency;
         if (q && q !== "USD") ccys.add(q === "GBp" || q === "GBX" ? "GBP" : q);
@@ -356,7 +358,7 @@ export function PortfolioXray() {
         };
       });
 
-      setReport(computeXray({ holdings, txns: t0, dividends: divs, interests: ints }));
+      setReport(computeXray({ holdings, txns: t0, dividends: incomeIn(divs, "EUR", rates), interests: incomeIn(ints, "EUR", rates) }));
       setMode("result");
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -367,7 +369,7 @@ export function PortfolioXray() {
   async function onFile(file: File) {
     try {
       const buf = await file.arrayBuffer();
-      const parsed = parseWorkbook(buf, { fallbackCurrency: currency });
+      const parsed = await readPortfolioFile(buf, { fallbackCurrency: currency });
       if (parsed.transactions.length === 0) {
         setError(
           t(parsed.notices.some((n) => n.code === "noCost") ? "upload.errors.noCost" : "xray.errors.parse"),

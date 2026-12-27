@@ -23,6 +23,7 @@ export type ImportNotice = {
     | "unreadableRows" // buys/sells with a missing date, quantity or price
     | "missingPurchases" // sells whose purchase is not in the file
     | "unsupportedCurrency"
+    | "unknownIsin" // no ticker found for a security named by ISIN
     | "ambiguousDates"; // every date fits both month/day and day/month
   count?: number;
   list?: string;
@@ -616,6 +617,8 @@ export function settleSales(txns: Transaction[]): { transactions: Transaction[];
             sellShares: add(prev.sellShares, t.sellShares),
             sellValue: add(prev.sellValue, t.sellValue),
             result: add(prev.result, t.result),
+            buyFees: add(prev.buyFees ?? null, t.buyFees ?? null),
+            sellFees: add(prev.sellFees ?? null, t.sellFees ?? null),
           }
         : t,
     );

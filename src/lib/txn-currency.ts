@@ -11,6 +11,22 @@ export function currencyOf(t: Transaction): string {
   return t.currency || BOOK_CURRENCY;
 }
 
+/**
+ * Dividends or interest with every amount in `target`, at today's rate. NaN when
+ * the rate is missing, for the same reason as `transactionsIn`.
+ */
+export function incomeIn<
+  T extends { amount: number; currency?: string | null; gross?: number | null; withholding?: number | null },
+>(rows: T[], target: string, rates: FxRates): T[] {
+  return rows.map((r) => {
+    const from = r.currency || BOOK_CURRENCY;
+    if (from === target) return r;
+    const factor = fxFactor(from, target, rates) ?? NaN;
+    const x = (v: number | null | undefined) => (v == null ? v : v * factor);
+    return { ...r, amount: r.amount * factor, gross: x(r.gross), withholding: x(r.withholding), currency: target };
+  });
+}
+
 export function hasForeignCurrency(txns: Transaction[]): boolean {
   return txns.some((t) => currencyOf(t) !== BOOK_CURRENCY);
 }
@@ -41,6 +57,8 @@ export function transactionsIn(
       sellPrice: x(t.sellPrice),
       sellValue: x(t.sellValue),
       result: x(t.result),
+      buyFees: x(t.buyFees ?? null),
+      sellFees: x(t.sellFees ?? null),
       currency: target,
     };
   });

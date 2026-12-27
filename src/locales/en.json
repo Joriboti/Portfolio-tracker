@@ -530,6 +530,7 @@
       "unreadableRows": "Rows that couldn't be read because the date, quantity or price is missing: {{n}} (row {{list}}).",
       "missingPurchases": "The file has sales of {{list}} without their purchases, so their gain and remaining shares may be wrong. Export your full history.",
       "unsupportedCurrency": "Rows in {{list}} were left out. We support EUR, USD, GBP and CHF.",
+      "unknownIsin": "No ticker was found for {{list}}. They are imported under their ISIN, without prices. You can change the ticker on the dashboard.",
       "ambiguousDates": "Dates were read as month/day/year. Check them in the preview.",
       "trialCap_one": "Without an account you can hold {{max}} positions. The smallest one by cost will be left out, and the totals won't include it: {{list}}.",
       "trialCap_other": "Without an account you can hold {{max}} positions. The {{count}} smallest by cost will be left out, and the totals won't include them: {{list}}.",

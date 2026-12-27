@@ -112,6 +112,8 @@ function numReq(v: unknown): number {
   return num(v) ?? 0;
 }
 
+const foreign = (c: string | null | undefined) => (c && c !== "EUR" ? c : null);
+
 function normaliseTransaction(t: Transaction): Transaction {
   return {
     ...t,
@@ -123,16 +125,24 @@ function normaliseTransaction(t: Transaction): Transaction {
     sellValue: num(t.sellValue),
     result: num(t.result),
     // EUR is the book currency, written as "no currency" on the client.
-    currency: t.currency && t.currency !== "EUR" ? t.currency : null,
+    currency: foreign(t.currency),
+    buyFees: num(t.buyFees),
+    sellFees: num(t.sellFees),
   };
 }
 
 function normaliseDividend(d: Dividend): Dividend {
-  return { ...d, amount: numReq(d.amount) };
+  return {
+    ...d,
+    amount: numReq(d.amount),
+    currency: foreign(d.currency),
+    gross: num(d.gross),
+    withholding: num(d.withholding),
+  };
 }
 
 function normaliseInterest(i: Interest): Interest {
-  return { ...i, amount: numReq(i.amount) };
+  return { ...i, amount: numReq(i.amount), currency: foreign(i.currency) };
 }
 
 function normaliseWealth(w: WealthEntry): WealthEntry {

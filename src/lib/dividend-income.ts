@@ -25,7 +25,7 @@ export type DividendIncome = {
 
 export function dividendIncome(input: {
   auto: ComputedDividend[];
-  /** Rows from the Excel, in EUR. */
+  /** Rows from the Excel or a broker, each in its own currency. */
   recorded: Dividend[];
   /**
    * Whether the Excel has any dividend at all. Not the same as `recorded`
@@ -46,7 +46,7 @@ export function dividendIncome(input: {
   };
 
   if (hasRecorded) {
-    for (const d of recorded) add(normalizeTicker(d.ticker), d.date, d.amount, BOOK_CURRENCY);
+    for (const d of recorded) add(normalizeTicker(d.ticker), d.date, d.amount, d.currency || BOOK_CURRENCY);
   } else {
     for (const d of auto) add(d.ticker, d.exDate, d.total, d.currency);
   }

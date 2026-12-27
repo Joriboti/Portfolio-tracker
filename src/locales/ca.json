@@ -530,6 +530,7 @@
       "unreadableRows": "Files que no s'han pogut llegir perquè falta la data, la quantitat o el preu: {{n}} (fila {{list}}).",
       "missingPurchases": "El fitxer té vendes de {{list}} sense les compres, i el guany i les accions restants poden ser incorrectes. Exporta l'historial complet.",
       "unsupportedCurrency": "No s'han importat les files en {{list}}. Acceptem EUR, USD, GBP i CHF.",
+      "unknownIsin": "No hem trobat el símbol de {{list}}. S'importen amb l'ISIN i sense preu. Pots canviar el símbol al dashboard.",
       "ambiguousDates": "Les dates s'han llegit com a mes/dia/any. Comprova-les a la previsualització.",
       "trialCap_one": "Sense compte pots tenir {{max}} posicions. La més petita per cost quedarà fora i els totals no la inclouran: {{list}}.",
       "trialCap_other": "Sense compte pots tenir {{max}} posicions. Les {{count}} més petites per cost quedaran fora i els totals no les inclouran: {{list}}.",

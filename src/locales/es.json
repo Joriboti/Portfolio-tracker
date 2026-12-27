@@ -530,6 +530,7 @@
       "unreadableRows": "Filas que no se han podido leer porque falta la fecha, la cantidad o el precio: {{n}} (fila {{list}}).",
       "missingPurchases": "El archivo tiene ventas de {{list}} sin sus compras, y la ganancia y las acciones restantes pueden ser incorrectas. Exporta el historial completo.",
       "unsupportedCurrency": "No se han importado las filas en {{list}}. Aceptamos EUR, USD, GBP y CHF.",
+      "unknownIsin": "No hemos encontrado el símbolo de {{list}}. Se importan con el ISIN y sin precio. Puedes cambiar el símbolo en el dashboard.",
       "ambiguousDates": "Las fechas se han leído como mes/día/año. Compruébalas en la vista previa.",
       "trialCap_one": "Sin cuenta puedes tener {{max}} posiciones. La más pequeña por coste quedará fuera y los totales no la incluirán: {{list}}.",
       "trialCap_other": "Sin cuenta puedes tener {{max}} posiciones. Las {{count}} más pequeñas por coste quedarán fuera y los totales no las incluirán: {{list}}.",

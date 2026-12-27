@@ -27,7 +27,7 @@ import {
   type LiveCompany,
 } from "@/lib/api";
 import { runPriceRefresh } from "@/lib/price-refresh";
-import { transactionsIn } from "@/lib/txn-currency";
+import { incomeIn, transactionsIn } from "@/lib/txn-currency";
 import { dividendIncome, totalIncome } from "@/lib/dividend-income";
 import { holdFor } from "@/lib/phases";
 import { buildPositionRow, formatLargeMoney, numberLocale } from "@/lib/money";
@@ -255,11 +255,7 @@ function DashboardInner() {
     [visibleData, currency, fxRates],
   );
   const displayInterests = useMemo(
-    () =>
-      (visibleData?.interests ?? []).map((i) => ({
-        ...i,
-        amount: toDisplay(i.amount, "EUR", currency, fxRates),
-      })),
+    () => incomeIn(visibleData?.interests ?? [], currency, fxRates),
     [visibleData, currency, fxRates],
   );
   const openPositions = useMemo(
@@ -818,7 +814,7 @@ function DashboardInner() {
           fundamentals={fundamentals}
           txns={eurTxns}
           dividends={eurIncome.counted}
-          interests={visibleData?.interests ?? []}
+          interests={incomeIn(visibleData?.interests ?? [], "EUR", fxRates)}
         />
       )}
 
