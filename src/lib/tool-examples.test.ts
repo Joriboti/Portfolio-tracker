@@ -49,6 +49,10 @@ describe("matchFifo", () => {
     expect(r.totalRealized).toBe(1250);
     expect(r.remainingShares).toBe(5);
     expect(r.remainingCost).toBe(150);
+    expect(r.lots).toEqual([
+      { bought: 10, left: 0, price: 100 },
+      { bought: 10, left: 5, price: 150 },
+    ]);
   });
 
   it("adds buy fees to the cost and takes sale fees off the proceeds", () => {

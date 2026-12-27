@@ -10,7 +10,6 @@
   }
   body {
     @apply font-sans;
-    font-feature-settings: "cv05", "ss01";
     /* Warm paper ground for the app chrome (internal, light pages). The dark
        landing paints its own warm-charcoal background over this. */
     background-color: #f7f1e7;
@@ -19,15 +18,81 @@
   ::selection {
     @apply bg-brand-100 text-brand-900;
   }
-  /* Rounded display voice for section/card headings across the app. */
+  /* Section and card headings across the app. */
   h1,
   h2,
   h3 {
     @apply font-display;
+    font-stretch: 112%;
+  }
+}
+
+@layer utilities {
+  /* Headings and big figures: Archivo's wider cut. */
+  .font-display {
+    font-stretch: 112%;
   }
 }
 
 @layer components {
+  /* An arrow that steps forward when the link is pointed at. */
+  .arrow-link {
+    @apply font-semibold transition-colors;
+  }
+  .arrow-link::after {
+    content: "→" / "";
+    @apply ml-1.5 inline-block transition-transform duration-200;
+  }
+  .arrow-link:hover::after {
+    transform: translateX(4px);
+  }
+  .slider {
+    --track: #dccdb2;
+    --thumb: #221d15;
+    @apply block h-8 w-full cursor-pointer appearance-none bg-transparent;
+  }
+  .slider-dark {
+    --track: rgb(255 255 255 / 0.2);
+    --thumb: #f3ead9;
+  }
+  .slider:focus-visible {
+    @apply outline-none;
+  }
+  .slider::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 2px;
+    background: linear-gradient(to right, #e76b1c var(--filled), var(--track) var(--filled));
+  }
+  .slider::-moz-range-track {
+    height: 4px;
+    border-radius: 2px;
+    background: linear-gradient(to right, #e76b1c var(--filled), var(--track) var(--filled));
+  }
+  .slider::-webkit-slider-thumb {
+    appearance: none;
+    width: 22px;
+    height: 22px;
+    margin-top: -9px;
+    border-radius: 50%;
+    background: var(--thumb);
+    transition: transform 150ms ease-out;
+  }
+  .slider::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--thumb);
+  }
+  .slider:active::-webkit-slider-thumb {
+    transform: scale(1.2);
+  }
+  .slider:focus-visible::-webkit-slider-thumb {
+    box-shadow: 0 0 0 4px #ef8540;
+  }
+  .slider:focus-visible::-moz-range-thumb {
+    box-shadow: 0 0 0 4px #ef8540;
+  }
   .btn {
     @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 active:translate-y-px disabled:pointer-events-none disabled:opacity-50;
   }
@@ -144,5 +209,61 @@
 @media (prefers-reduced-motion: reduce) {
   .progress-indeterminate {
     animation: progress-indeterminate 3s linear infinite;
+  }
+}
+
+/* ── movement on the home page ──────────────────────────────────────────── */
+
+.compass-needle {
+  transform-box: view-box;
+  transform-origin: 100px 100px;
+  transition: transform 700ms cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .compass-needle {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The fan of outcomes opens from today towards the future. */
+  .fan-open {
+    animation: fan-open 1.5s cubic-bezier(0.3, 0, 0.2, 1) both;
+  }
+  .grade-in {
+    animation: grade-in 0.35s cubic-bezier(0.2, 1.3, 0.4, 1);
+  }
+  /* Tied to the scroll itself, so nothing is ever left hidden: a browser
+     without scroll timelines just shows the text in place. */
+  @supports (animation-timeline: view()) {
+    .scroll-rise {
+      animation: scroll-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+  }
+}
+
+@keyframes fan-open {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes grade-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes scroll-rise {
+  from {
+    opacity: 0.2;
+    transform: translateY(36px);
   }
 }

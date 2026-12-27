@@ -10,6 +10,7 @@ import { useLocale } from "@/components/LocaleLink";
 import { RelatedTools } from "@/components/tools/RelatedTools";
 import { GuideFaqs, faqSchema } from "@/components/tools/ToolGuide";
 import { FORECAST_FAQS_EN, ForecastGuideEn } from "@/components/tools/en-guides";
+import { Slider } from "@/components/Slider";
 import { useUser } from "@/hooks/useUser";
 import { getPortfolio, getPrices } from "@/lib/api";
 import { aggregatePositions } from "@/lib/excel-parser";
@@ -230,6 +231,11 @@ export function ForecastPage() {
               <option value="one_off">{t("forecast.freq.oneOff")}</option>
             </select>
           </label>
+        </div>
+
+        <div className="grid gap-x-8 gap-y-2 sm:grid-cols-2">
+          <Slider label={t("forecast.contribution", { currency })} display={formatAxis(amount, currency)} value={amount} min={0} max={Math.max(2000, amount)} step={25} onChange={setAmount} />
+          <Slider label={t("forecast.years")} display={String(years)} value={years} min={1} max={60} onChange={setYears} />
         </div>
 
         <div className="flex flex-wrap items-end gap-4">

@@ -15,8 +15,18 @@ export interface FifoRow {
   oversold: boolean;
 }
 
+/** One purchase, and how much of it the sales have used up. */
+export interface FifoLot {
+  bought: number;
+  left: number;
+  /** Cost per share, commission included. */
+  price: number;
+}
+
 export interface FifoResult {
   rows: FifoRow[];
+  /** Every purchase, oldest first, including the ones fully sold. */
+  lots: FifoLot[];
   remainingShares: number;
   remainingCost: number;
   totalRealized: number;
@@ -25,6 +35,7 @@ export interface FifoResult {
 /** Match each sell, top to bottom, against the oldest lots still open. */
 export function matchFifo(ops: FifoOp[]): FifoResult {
   const lots: { shares: number; price: number }[] = [];
+  const purchases: FifoLot[] = [];
   const rows: FifoRow[] = [];
   let totalRealized = 0;
 
@@ -46,7 +57,9 @@ export function matchFifo(ops: FifoOp[]): FifoResult {
     }
 
     if (op.type === "buy") {
-      lots.push({ shares, price: price + fee / shares });
+      const lot = { shares, price: price + fee / shares };
+      lots.push(lot);
+      purchases.push({ bought: shares, left: shares, price: lot.price });
       rows.push({ result: null, oversold: false });
       continue;
     }
@@ -58,6 +71,7 @@ export function matchFifo(ops: FifoOp[]): FifoResult {
       const take = Math.min(toSell, lot.shares);
       result += take * (price - lot.price);
       lot.shares -= take;
+      purchases[purchases.length - lots.length].left = lot.shares <= 1e-9 ? 0 : lot.shares;
       toSell -= take;
       if (lot.shares <= 1e-9) lots.shift();
     }
@@ -69,6 +83,7 @@ export function matchFifo(ops: FifoOp[]): FifoResult {
   const remainingValue = lots.reduce((s, l) => s + l.shares * l.price, 0);
   return {
     rows,
+    lots: purchases,
     remainingShares,
     remainingCost: remainingShares > 0 ? remainingValue / remainingShares : 0,
     totalRealized,

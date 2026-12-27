@@ -30,10 +30,10 @@
     }
   },
   "home": {
-    "heroTitle": "El teu portfolio, sempre actualitzat",
-    "heroSubtitle": "Puja el teu full de càlcul i transforma-lo en un panell amb preus en temps real, P&L i dividends. Amb calculadora FIFO per a plusvàlues, valoració DCF i número de Graham — gratis i sense registre. Funciona en dòlars (USD) o en euros (EUR).",
-    "ctaStart": "Prepara la teva cartera",
-    "ctaTry": "Prova un model de valoració",
+    "heroTitle": "Mira què fa de debò la teva cartera",
+    "heroSubtitle": "Porta el teu Excel o Google Sheets i veuràs el total, el rendiment i els dividends, amb preus actualitzats cada dia. En euros o en dòlars. Prova les eines d'aquí sota sense compte.",
+    "ctaStart": "Afegeix la teva cartera",
+    "ctaTry": "Valora una empresa",
     "ctaHowTo": "Com preparar el meu Excel",
     "feat1Title": "Sense fricció",
     "feat1Desc": "Compatibilitat amb Excel i Google Sheets exportats com a XLSX.",
@@ -41,49 +41,43 @@
     "feat2Desc": "Actualització automàtica un cop al dia després del tancament del mercat US.",
     "feat3Title": "Dòlars o euros",
     "feat3Desc": "Fes servir TrimmTrack en dòlars (USD) o en euros (EUR), pensat tant per a inversors dels Estats Units com d'Europa. La conversió de divises és automàtica.",
-    "previewCaption": "Vista d'exemple del panell (dades il·lustratives)",
+    "previewCaption": "Exemple inventat. Les xifres no són resultats d'inversió.",
     "tools": {
-      "title": "Sis eines, un objectiu",
-      "intro": "Sis eines, un objectiu: entendre les teves inversions. Recerca profunda, visuals potents.",
+      "title": "Comença per la pregunta que tens",
+      "intro": "Sis eines, una per a cada mena de pregunta. Tria'n una per començar.",
       "dashboard": {
         "title": "La meva cartera",
-        "desc": "Posicions en viu, P&L, pesos i evolució davant l'S&P 500.",
-        "tag": "En temps real"
+        "desc": "Posicions en viu, P&L, pesos i evolució davant l'S&P 500."
       },
       "build": {
         "title": "Construir portfolio",
-        "desc": "Puja l'Excel del teu broker o afegeix posicions cercant pel ticker.",
-        "tag": "2 minuts"
+        "desc": "Puja l'Excel del teu broker o afegeix posicions cercant pel ticker."
       },
       "explore": {
         "title": "Explorar empreses",
-        "desc": "Valora qualsevol acció amb DCF, Graham, Monte Carlo, escenaris i NAV.",
-        "tag": "6 models"
+        "desc": "Valora qualsevol acció amb DCF, Graham, Monte Carlo, escenaris i NAV."
       },
       "forecast": {
         "title": "Simulador d'ETFs",
-        "desc": "Projecta la teva cartera a dècades vista amb bandes d'incertesa.",
-        "tag": "Monte Carlo"
+        "desc": "Projecta la teva cartera a dècades vista amb bandes d'incertesa."
       },
       "research": {
         "title": "Anàlisis",
-        "desc": "Tesis d'inversió amb els models aplicats: Netflix, EXOR i més.",
-        "tag": "Research"
+        "desc": "Tesis d'inversió amb els models aplicats: Netflix, EXOR i més."
       },
       "taxes": {
         "title": "Impostos",
-        "desc": "Prepara la Renda amb les teves operacions: caselles, FIFO i avisos.",
-        "tag": "Prepara la Renda"
+        "desc": "Prepara la Renda amb les teves operacions: caselles, FIFO i avisos."
       }
     },
     "steps": {
-      "title": "Com funciona, en 3 passos",
-      "s1t": "Construeix la cartera",
-      "s1d": "Puja l'Excel del teu bròker o afegeix posicions a mà. Si el teu full està desordenat, et donem un prompt per endreçar-lo amb una IA.",
-      "s2t": "Nosaltres fem la feina",
-      "s2d": "Descarreguem preus en viu, divises i històric automàticament, i ho mantenim actualitzat cada dia després del tancament.",
-      "s3t": "Analitza-la a fons",
-      "s3d": "Veus P&L, dividends, rendiment, evolució i sis models de valoració — sempre al dia."
+      "title": "D'un full de càlcul a les respostes",
+      "s1t": "Porta les teves operacions",
+      "s1d": "Puja l'Excel del teu bròker, enllaça un Google Sheets o afegeix posicions a mà. Si el full està desordenat, et donem un prompt per endreçar-lo amb una IA.",
+      "s2t": "Nosaltres hi posem la resta",
+      "s2d": "Busquem els preus, els canvis de divisa i l'històric, i ho actualitzem cada dia després del tancament del mercat.",
+      "s3t": "Mira-t'ho de prop",
+      "s3d": "Segueix guanys, dividends i rendiment, i valora cada empresa amb sis models."
     },
     "trust": {
       "t1t": "Privat i teu",
@@ -94,21 +88,56 @@
       "t3d": "No és assessorament financer: t'ajudem a veure-hi clar i les decisions les prens tu."
     },
     "preview": {
-      "title": "La meva cartera",
-      "badge": "demo",
       "totalValue": "Valor total",
       "cost": "Cost",
       "unrealized": "P&L no realitzat",
-      "irr": "TIR anual",
-      "ticker": "Ticker",
-      "value": "Valor",
-      "weight": "Pes",
-      "pl": "P&L"
+      "return": "Rendiment"
     },
     "research": {
       "title": "Anàlisis recents",
       "seeAll": "Veure totes les anàlisis"
-    }
+    },
+    "fan": {
+      "title": "{{amount}} d'avui es podrien convertir en",
+      "range_one": "D'aquí a 1 any, com a resultat del mig. En 8 de cada 10 escenaris queda entre {{low}} i {{high}}. Hi hauries posat {{invested}}.",
+      "range_other": "D'aquí a {{count}} anys, com a resultat del mig. En 8 de cada 10 escenaris queda entre {{low}} i {{high}}. Hi hauries posat {{invested}}.",
+      "monthly": "Aportació cada mes",
+      "years": "Anys invertits",
+      "risk": "Nivell de risc",
+      "chart": "Rang de valors simulats de la cartera al llarg dels anys",
+      "limits": "1.500 escenaris simulats amb un 0,2 % de comissions anuals, sense comptar inflació ni impostos. És una simulació, no una promesa.",
+      "open": "Obre el simulador d'ETFs"
+    },
+    "live": {
+      "title": "Treu una posició i mira com es mou la resta",
+      "body": "El total, els pesos i el rendiment es recalculen a partir de les teves operacions. Toca un ticker per veure com quedaria la cartera sense ell."
+    },
+    "fifo": {
+      "title": "Quines accions acabes de vendre?",
+      "body": "A Espanya i a molts altres països, primer surten les més antigues. Tria quantes en vens i mira de quina compra venen.",
+      "lot": "Compra {{n}}: {{shares}} a {{price}}",
+      "kept_one": "{{count}} encara teva",
+      "kept_other": "{{count}} encara teves",
+      "sold_one": "{{count}} venuda",
+      "sold_other": "{{count}} venudes",
+      "gain": "Guany que tributa, sense comissions",
+      "shares": "Accions venudes",
+      "price": "Preu de venda",
+      "open": "Fes servir la calculadora FIFO"
+    },
+    "xray": {
+      "title": "Deu accions es poden comportar com tres",
+      "body": "La radiografia mesura com de repartits estan els teus diners de debò: per empresa, regió i sector. També mira dins dels teus ETFs.",
+      "pick": "Cartera d'exemple",
+      "three": "3 tecnològiques",
+      "heavy": "10 accions, una al 55 %",
+      "spread": "10 accions iguals",
+      "acts": "Tens {{held}} empreses, però els diners estan tan repartits com si en tinguessis {{effective}} del mateix pes.",
+      "limits": "Carteres inventades, puntuades amb la mateixa fórmula que l'eina. La nota mesura el repartiment, no si són bones inversions.",
+      "open": "Fes la radiografia de la teva cartera",
+      "actsEqual": "Tens {{held}} empreses i els diners estan tan repartits com es pot entre elles."
+    },
+    "close": "Porta el teu Excel. Mira tota la teva cartera."
   },
   "disclaimer": {
     "title": "Llegeix-ho abans de pujar",
@@ -832,7 +861,9 @@
     "remainingCost": "Cost mitjà restant",
     "totalRealized": "Resultat realitzat total",
     "fee": "Comissió",
-    "example": "Omple amb un exemple"
+    "example": "Omple amb un exemple",
+    "lots": "Les teves compres, de la més antiga a la més nova. La part fosca és el que has venut.",
+    "lotLeft": "Queden {{left}} de {{bought}}, a {{price}}"
   },
   "howTo": {
     "title": "Com preparar el meu Excel",
