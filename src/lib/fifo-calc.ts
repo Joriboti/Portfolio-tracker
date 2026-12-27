@@ -89,3 +89,22 @@ export function matchFifo(ops: FifoOp[]): FifoResult {
     totalRealized,
   };
 }
+
+/** Trades as a short URL value: "b10x100,b10x150,s15x200". */
+export function writeOps(ops: { type: "buy" | "sell"; shares: number; price: number }[]): string {
+  return ops.map((o) => `${o.type === "buy" ? "b" : "s"}${o.shares}x${o.price}`).join(",");
+}
+
+/** The trades in such a value, or none at all if any part of it is malformed. */
+export function readOps(value: string | null): FifoOp[] {
+  if (!value) return [];
+  const parts = value.split(",");
+  if (parts.length > 50) return [];
+  const ops: FifoOp[] = [];
+  for (const part of parts) {
+    const m = /^([bs])(\d{1,12}(?:\.\d{1,8})?)x(\d{1,12}(?:\.\d{1,8})?)$/.exec(part);
+    if (!m) return [];
+    ops.push({ type: m[1] === "b" ? "buy" : "sell", shares: m[2], price: m[3] });
+  }
+  return ops;
+}

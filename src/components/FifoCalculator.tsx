@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { matchFifo, type FifoLot } from "@/lib/fifo-calc";
+import { matchFifo, readOps, type FifoLot } from "@/lib/fifo-calc";
 
 type OpType = "buy" | "sell";
 
@@ -26,7 +26,13 @@ function makeOp(type: OpType, shares = "", price = ""): Op {
  */
 export function FifoCalculator() {
   const { t } = useTranslation();
-  const [ops, setOps] = useState<Op[]>(() => [makeOp("buy"), makeOp("sell")]);
+  const [ops, setOps] = useState<Op[]>(() => {
+    // The home page's demo hands over the trades you were playing with.
+    const given = readOps(new URLSearchParams(window.location.search).get("ops"));
+    return given.length > 0
+      ? given.map((o) => makeOp(o.type, o.shares, o.price))
+      : [makeOp("buy"), makeOp("sell")];
+  });
 
   const { rows, lots, remainingShares, remainingCost, totalRealized } = useMemo(() => matchFifo(ops), [ops]);
 

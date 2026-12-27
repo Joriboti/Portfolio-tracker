@@ -106,11 +106,13 @@
       "risk": "Nivel de riesgo",
       "chart": "Rango de valores simulados de la cartera a lo largo de los años",
       "limits": "1.500 escenarios simulados con un 0,2 % de comisiones anuales, sin contar inflación ni impuestos. Es una simulación, no una promesa.",
-      "open": "Abre el simulador de ETFs"
+      "open": "Continúa en el simulador de ETFs"
     },
     "live": {
       "title": "Quita una posición y mira cómo se mueve el resto",
-      "body": "El total, los pesos y la rentabilidad se recalculan a partir de tus operaciones. Toca un ticker para ver cómo quedaría la cartera sin él."
+      "body": "El total, los pesos y la rentabilidad se recalculan a partir de tus operaciones. Toca un ticker para ver cómo quedaría la cartera sin él.",
+      "open": "Hazlo con tu cartera",
+      "company": "Mira las cifras de {{ticker}} y valórala"
     },
     "fifo": {
       "title": "¿Qué acciones acabas de vender?",
@@ -123,7 +125,7 @@
       "gain": "Ganancia que tributa, sin comisiones",
       "shares": "Acciones vendidas",
       "price": "Precio de venta",
-      "open": "Usa la calculadora FIFO"
+      "open": "Continúa con estas operaciones"
     },
     "xray": {
       "title": "Diez acciones pueden comportarse como tres",
@@ -134,10 +136,16 @@
       "spread": "10 acciones iguales",
       "acts": "Tienes {{held}} empresas, pero tu dinero está tan repartido como si tuvieras {{effective}} del mismo peso.",
       "limits": "Carteras inventadas, puntuadas con la misma fórmula que la herramienta. La nota mide el reparto, no si son buenas inversiones.",
-      "open": "Haz la radiografía de tu cartera",
-      "actsEqual": "Tienes {{held}} empresas y tu dinero está tan repartido como se puede entre ellas."
+      "open": "Radiografía tu cartera",
+      "actsEqual": "Tienes {{held}} empresas y tu dinero está tan repartido como se puede entre ellas.",
+      "example": "Mira una terminada, con precios de hoy"
     },
-    "close": "Trae tu Excel. Mira toda tu cartera."
+    "close": "Trae tu Excel. Mira toda tu cartera.",
+    "search": {
+      "label": "Busca una empresa",
+      "go": "Valórala",
+      "missing": "No la hemos encontrado. Prueba con el símbolo del ticker."
+    }
   },
   "disclaimer": {
     "title": "Léelo antes de subir",

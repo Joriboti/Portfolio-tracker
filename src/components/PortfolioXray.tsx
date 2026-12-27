@@ -400,6 +400,15 @@ export function PortfolioXray() {
     );
   }
 
+  // ?example (the home page's link) goes straight to a finished X-ray.
+  const exampleAsked = useRef(new URLSearchParams(window.location.search).has("example"));
+  useEffect(() => {
+    if (!exampleAsked.current) return;
+    exampleAsked.current = false;
+    onExample();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   async function onManualSubmit() {
     const rows = manual
       .map((r) => ({

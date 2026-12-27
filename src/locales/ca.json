@@ -106,11 +106,13 @@
       "risk": "Nivell de risc",
       "chart": "Rang de valors simulats de la cartera al llarg dels anys",
       "limits": "1.500 escenaris simulats amb un 0,2 % de comissions anuals, sense comptar inflació ni impostos. És una simulació, no una promesa.",
-      "open": "Obre el simulador d'ETFs"
+      "open": "Continua al simulador d'ETFs"
     },
     "live": {
       "title": "Treu una posició i mira com es mou la resta",
-      "body": "El total, els pesos i el rendiment es recalculen a partir de les teves operacions. Toca un ticker per veure com quedaria la cartera sense ell."
+      "body": "El total, els pesos i el rendiment es recalculen a partir de les teves operacions. Toca un ticker per veure com quedaria la cartera sense ell.",
+      "open": "Fes-ho amb la teva cartera",
+      "company": "Mira les xifres de {{ticker}} i valora-la"
     },
     "fifo": {
       "title": "Quines accions acabes de vendre?",
@@ -123,7 +125,7 @@
       "gain": "Guany que tributa, sense comissions",
       "shares": "Accions venudes",
       "price": "Preu de venda",
-      "open": "Fes servir la calculadora FIFO"
+      "open": "Continua amb aquestes operacions"
     },
     "xray": {
       "title": "Deu accions es poden comportar com tres",
@@ -134,10 +136,16 @@
       "spread": "10 accions iguals",
       "acts": "Tens {{held}} empreses, però els diners estan tan repartits com si en tinguessis {{effective}} del mateix pes.",
       "limits": "Carteres inventades, puntuades amb la mateixa fórmula que l'eina. La nota mesura el repartiment, no si són bones inversions.",
-      "open": "Fes la radiografia de la teva cartera",
-      "actsEqual": "Tens {{held}} empreses i els diners estan tan repartits com es pot entre elles."
+      "open": "Radiografia la teva cartera",
+      "actsEqual": "Tens {{held}} empreses i els diners estan tan repartits com es pot entre elles.",
+      "example": "Mira'n una de feta, amb preus d'avui"
     },
-    "close": "Porta el teu Excel. Mira tota la teva cartera."
+    "close": "Porta el teu Excel. Mira tota la teva cartera.",
+    "search": {
+      "label": "Cerca una empresa",
+      "go": "Valora-la",
+      "missing": "No l'hem trobat. Prova amb el símbol del ticker."
+    }
   },
   "disclaimer": {
     "title": "Llegeix-ho abans de pujar",

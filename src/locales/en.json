@@ -106,11 +106,13 @@
       "risk": "Level of risk",
       "chart": "Range of simulated portfolio values over the years",
       "limits": "1,500 simulated scenarios with 0.2% yearly fees, before inflation and taxes. A simulation, not a promise.",
-      "open": "Open the ETF simulator"
+      "open": "Continue in the ETF simulator"
     },
     "live": {
       "title": "Take a position out and watch the rest move",
-      "body": "Your total, weights and return are recalculated from your own trades. Tap a ticker to see what your portfolio looks like without it."
+      "body": "Your total, weights and return are recalculated from your own trades. Tap a ticker to see what your portfolio looks like without it.",
+      "open": "Do it with your portfolio",
+      "company": "See {{ticker}}'s figures and value it"
     },
     "fifo": {
       "title": "Which shares did you just sell?",
@@ -123,7 +125,7 @@
       "gain": "Taxable gain, before fees",
       "shares": "Shares sold",
       "price": "Sale price",
-      "open": "Use the FIFO calculator"
+      "open": "Continue with these trades"
     },
     "xray": {
       "title": "Ten stocks can behave like three",
@@ -135,9 +137,15 @@
       "acts": "You hold {{held}} companies, but your money is only as spread out as if you held {{effective}} of equal size.",
       "limits": "Made-up portfolios, scored with the same formula as the tool. The grade measures spread, not whether they are good investments.",
       "open": "X-ray your portfolio",
-      "actsEqual": "You hold {{held}} companies, and your money is as spread out as it can be among them."
+      "actsEqual": "You hold {{held}} companies, and your money is as spread out as it can be among them.",
+      "example": "See a finished one, with today's prices"
     },
-    "close": "Bring your spreadsheet. See your whole portfolio."
+    "close": "Bring your spreadsheet. See your whole portfolio.",
+    "search": {
+      "label": "Search a company",
+      "go": "Value it",
+      "missing": "We couldn't find it. Try the ticker symbol."
+    }
   },
   "disclaimer": {
     "title": "Read this before uploading",

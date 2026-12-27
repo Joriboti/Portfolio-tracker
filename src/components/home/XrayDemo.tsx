@@ -1,7 +1,6 @@
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Choice } from "@/components/Choice";
-import { LocaleLink } from "@/components/LocaleLink";
 import { useArrived, useTween } from "@/hooks/useMotion";
 import { XRAY_EXAMPLES } from "@/lib/tool-examples";
 import { concentrationOf, scoreDiversification } from "@/lib/xray-core";
@@ -55,7 +54,7 @@ export function XrayDemo() {
           </p>
           <p className="mt-5 text-sm tabular-nums text-slate-600">{t("xray.card.scoreOf", { score: Math.round(score) })}</p>
         </div>
-        <div aria-hidden="true" className="flex h-44 items-end gap-1 border-b-2 border-slate-900 sm:h-56 sm:gap-2">
+        <div aria-hidden="true" className="flex h-48 items-end gap-1 border-b-2 border-slate-900 sm:h-64 sm:gap-2">
           {Array.from({ length: COLUMNS }, (_, i) => {
             const w = arrived ? (p.weights[i] ?? 0) : 0;
             return (
@@ -76,9 +75,6 @@ export function XrayDemo() {
         {t(p.effectiveN > p.weights.length - 0.05 ? "home.xray.actsEqual" : "home.xray.acts", { held: p.weights.length, effective: decimal(effective) })}
       </p>
       <p className="mt-2 text-sm text-slate-500">{t("home.xray.limits")}</p>
-      <LocaleLink to="/radiografia" className="arrow-link mt-5 inline-block text-sm text-brand-700 hover:text-brand-800">
-        {t("home.xray.open")}
-      </LocaleLink>
     </div>
   );
 }

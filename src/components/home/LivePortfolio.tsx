@@ -1,13 +1,14 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { LocaleLink } from "@/components/LocaleLink";
 import { useTween } from "@/hooks/useMotion";
 import { useDisplayCurrency } from "@/lib/preferences";
 import { money, percent } from "./format";
 
-// Made-up positions. Everything else on the card (totals, weights, returns) is
+// Made-up positions, of companies that have a page of their own. Everything else on the card (totals, weights, returns) is
 // worked out from them, so taking one out moves every figure for real.
 const POSITIONS = [
-  { ticker: "VWCE", cost: 5_600, value: 7_010, color: "#d1550f" },
+  { ticker: "GOOGL", cost: 5_600, value: 7_010, color: "#d1550f" },
   { ticker: "NVDA", cost: 4_000, value: 6_120, color: "#ef8540" },
   { ticker: "MSFT", cost: 4_100, value: 4_980, color: "#853513" },
   { ticker: "ASML", cost: 3_900, value: 3_740, color: "#b98a5e" },
@@ -68,7 +69,7 @@ export function LivePortfolio() {
           const on = !out.includes(p.ticker);
           const gain = p.value / p.cost - 1;
           return (
-            <li key={p.ticker} className="border-t border-[#f0e5d1] first:border-t-0">
+            <li key={p.ticker} className="flex items-center border-t border-[#f0e5d1] first:border-t-0">
               <button
                 type="button"
                 aria-pressed={on}
@@ -76,9 +77,9 @@ export function LivePortfolio() {
                 onPointerEnter={() => setFocus(on ? p.ticker : null)}
                 onFocus={() => setFocus(on ? p.ticker : null)}
                 onBlur={() => setFocus(null)}
-                className="grid min-h-12 w-full grid-cols-[1.3fr_1fr_0.8fr_0.8fr] items-center rounded px-1 text-left text-sm tabular-nums text-slate-800 transition-colors hover:bg-[#faf3e6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+                className="grid min-h-12 min-w-0 flex-1 grid-cols-[1.35fr_1fr_0.85fr_0.95fr] items-center gap-x-2 rounded text-left text-[13px] sm:px-1 sm:text-sm tabular-nums text-slate-800 transition-colors hover:bg-[#faf3e6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
               >
-                <span className="flex items-center gap-3 font-semibold">
+                <span className="flex items-center gap-2 font-semibold sm:gap-3">
                   <span
                     aria-hidden="true"
                     className="flex h-5 w-5 items-center justify-center rounded border-2 transition-colors"
@@ -96,6 +97,16 @@ export function LivePortfolio() {
                   {percent(gain, true)}
                 </span>
               </button>
+              <LocaleLink
+                to={`/explore/${p.ticker.toLowerCase()}`}
+                aria-label={t("home.live.company", { ticker: p.ticker })}
+                title={t("home.live.company", { ticker: p.ticker })}
+                className="flex h-12 w-7 shrink-0 sm:ml-1 sm:w-9 items-center justify-center rounded text-slate-400 transition hover:translate-x-0.5 hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 motion-reduce:transform-none"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5">
+                  <path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </LocaleLink>
             </li>
           );
         })}

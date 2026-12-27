@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
+import { CompanySearch } from "@/components/home/CompanySearch";
 import { FifoLots } from "@/components/home/FifoLots";
 import { FutureFan } from "@/components/home/FutureFan";
 import { LivePortfolio } from "@/components/home/LivePortfolio";
@@ -34,22 +35,19 @@ export function HomePage() {
   return (
     <div className="overflow-x-clip bg-[#f7f1e7]">
       <section className="bg-[#1d1510]">
-        <div className="mx-auto grid max-w-6xl gap-x-16 gap-y-6 px-4 pb-12 pt-12 sm:pt-16 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-end lg:pb-14">
-          <h1 className="text-balance font-display text-[2.6rem] font-semibold leading-[1.02] tracking-tight text-[#f3ead9] sm:text-6xl lg:text-7xl">
+        <div className="mx-auto grid max-w-6xl gap-x-16 gap-y-6 px-4 pb-12 pt-10 sm:pt-14 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-end lg:pb-12">
+          <h1 className="text-balance font-display text-[2.6rem] font-semibold leading-[1.02] tracking-tight text-[#f3ead9] sm:text-6xl lg:text-[4rem]">
             {t("home.heroTitle")}
           </h1>
           <div>
-            <p className="max-w-xl leading-relaxed text-[#c9bda9] sm:text-lg">{t("home.heroSubtitle")}</p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <LocaleLink to="/disclaimer" className="btn-primary px-5 py-2.5 sm:text-base">
+            <p className="max-w-xl leading-relaxed text-[#c9bda9]">{t("home.heroSubtitle")}</p>
+            <div className="mt-5 flex flex-wrap items-start gap-3">
+              <LocaleLink to="/disclaimer" className="btn-primary px-5 py-3 text-base">
                 {t("home.ctaStart")}
               </LocaleLink>
-              <LocaleLink
-                to="/explore"
-                className="btn border border-white/25 px-5 py-2.5 text-[#f3ead9] hover:border-white/50 hover:bg-white/5 focus-visible:ring-brand-500 focus-visible:ring-offset-[#1d1510] sm:text-base"
-              >
-                {t("home.ctaTry")}
-              </LocaleLink>
+              <div className="min-w-0 basis-64 grow">
+                <CompanySearch />
+              </div>
             </div>
           </div>
         </div>
@@ -58,18 +56,22 @@ export function HomePage() {
 
       <Band>
         <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] lg:gap-16">
-          <Heading title={t("home.live.title")} body={t("home.live.body")} />
+          <Heading title={t("home.live.title")} body={t("home.live.body")}>
+            <LocaleLink to="/disclaimer" className="btn-primary px-5 py-2.5">
+              {t("home.live.open")}
+            </LocaleLink>
+          </Heading>
           <LivePortfolio />
         </div>
       </Band>
 
       <section className="bg-[#b0450f]">
-        <div className="mx-auto max-w-6xl px-4 py-20 sm:py-28">
-          <div className="scroll-rise mb-12">
+        <div className="mx-auto max-w-6xl px-4 py-16 sm:py-20">
+          <div className="scroll-rise mb-10 grid gap-x-16 gap-y-4 lg:grid-cols-[minmax(0,1fr)_21rem] lg:items-end">
             <h2 className="max-w-3xl text-balance font-display text-3xl font-semibold leading-tight tracking-tight text-white sm:text-5xl">
               {t("home.fifo.title")}
             </h2>
-            <p className="mt-4 max-w-xl leading-relaxed text-[#fde8d3] sm:text-lg">{t("home.fifo.body")}</p>
+            <p className="max-w-xl leading-relaxed text-[#fde8d3]">{t("home.fifo.body")}</p>
           </div>
           <FifoLots />
         </div>
@@ -78,24 +80,30 @@ export function HomePage() {
       <Band>
         <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-16">
           <div className="lg:order-2">
-            <Heading title={t("home.xray.title")} body={t("home.xray.body")} />
+            <Heading title={t("home.xray.title")} body={t("home.xray.body")}>
+              <LocaleLink to="/radiografia" className="btn-primary px-5 py-2.5">
+                {t("home.xray.open")}
+              </LocaleLink>
+              <LocaleLink to="/radiografia?example=1" className="arrow-link self-center text-sm text-brand-700 hover:text-brand-800">
+                {t("home.xray.example")}
+              </LocaleLink>
+            </Heading>
           </div>
           <XrayDemo />
         </div>
       </Band>
 
       <section className="bg-[#efe5d3]">
-        <div className="mx-auto max-w-6xl px-4 py-20 sm:py-28">
-          <div className="mb-10">
+        <div className="mx-auto max-w-6xl px-4 py-16 sm:py-20">
+          <ToolCompass tools={TOOLS}>
             <Heading title={t("home.tools.title")} body={t("home.tools.intro")} />
-          </div>
-          <ToolCompass tools={TOOLS} />
+          </ToolCompass>
         </div>
       </section>
 
       <Band>
         <Heading title={t("home.steps.title")} />
-        <ol className="mt-10 grid gap-8 md:grid-cols-3">
+        <ol className="mt-8 grid gap-8 md:grid-cols-3">
           {(["1", "2", "3"] as const).map((n) => (
             <li key={n} className="scroll-rise border-t-2 border-slate-900 pt-4">
               <h3 className="font-display text-xl font-semibold text-slate-900">
@@ -112,7 +120,7 @@ export function HomePage() {
       <RecentResearch />
 
       <section className="bg-[#1d1510]">
-        <div className="mx-auto max-w-6xl px-4 py-20 sm:py-24">
+        <div className="mx-auto max-w-6xl px-4 py-16 sm:py-20">
           <div className="flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-end">
             <h2 className="max-w-2xl text-balance font-display text-4xl font-semibold leading-[1.05] tracking-tight text-[#f3ead9] sm:text-5xl">
               {t("home.close")}
@@ -121,7 +129,7 @@ export function HomePage() {
               {t("home.ctaStart")}
             </LocaleLink>
           </div>
-          <dl className="mt-14 grid gap-8 border-t border-white/15 pt-8 sm:grid-cols-3">
+          <dl className="mt-12 grid gap-8 border-t border-white/15 pt-8 sm:grid-cols-3">
             {(["1", "2", "3"] as const).map((n) => (
               <div key={n}>
                 <dt className="font-semibold text-[#f3ead9]">{t(`home.trust.t${n}t`)}</dt>
@@ -136,16 +144,17 @@ export function HomePage() {
 }
 
 function Band({ children }: { children: ReactNode }) {
-  return <section className="mx-auto max-w-6xl px-4 py-20 sm:py-28">{children}</section>;
+  return <section className="mx-auto max-w-6xl px-4 py-16 sm:py-20">{children}</section>;
 }
 
-function Heading({ title, body }: { title: string; body?: string }) {
+function Heading({ title, body, children }: { title: string; body?: string; children?: ReactNode }) {
   return (
     <div className="scroll-rise">
       <h2 className="text-balance font-display text-3xl font-semibold leading-tight tracking-tight text-slate-900 sm:text-4xl">
         {title}
       </h2>
       {body && <p className="mt-4 max-w-xl leading-relaxed text-slate-600 sm:text-lg">{body}</p>}
+      {children && <div className="mt-6 flex flex-wrap gap-x-5 gap-y-3">{children}</div>}
     </div>
   );
 }
@@ -169,7 +178,7 @@ function RecentResearch() {
   if (articles.length === 0) return null;
 
   return (
-    <section className="mx-auto max-w-6xl px-4 pb-20 sm:pb-28">
+    <section className="mx-auto max-w-6xl px-4 pb-16 sm:pb-20">
       <div className="flex items-end justify-between gap-4">
         <h2 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl text-slate-900">
           {t("home.research.title")}

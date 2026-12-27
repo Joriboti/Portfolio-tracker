@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { LocaleLink } from "@/components/LocaleLink";
 import { Slider } from "@/components/Slider";
 import { useArrived, useTween } from "@/hooks/useMotion";
-import { matchFifo } from "@/lib/fifo-calc";
+import { matchFifo, writeOps } from "@/lib/fifo-calc";
 import { useDisplayCurrency } from "@/lib/preferences";
 import { money } from "./format";
 
@@ -41,7 +41,7 @@ export function FifoLots() {
   }, [arrived]);
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-16">
+    <div className="grid items-end gap-10 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-16">
       <div ref={stage}>
         <div className="flex gap-3 sm:gap-6">
           {LOTS.map((lot, l) => {
@@ -51,7 +51,10 @@ export function FifoLots() {
                 <p className="min-h-10 text-sm leading-snug text-[#fde8d3]">
                   {t("home.fifo.lot", { n: l + 1, shares: lot.shares, price: money(lot.price, currency) })}
                 </p>
-                <div aria-hidden="true" className="mt-3 grid h-24 grid-cols-10 gap-[3px] border-y border-white/25 py-2 sm:h-36 sm:gap-1.5">
+                <div
+                  aria-hidden="true"
+                  className="mt-3 grid h-28 grid-cols-10 gap-[3px] border-y border-white/25 py-2 sm:h-44 sm:gap-1.5"
+                >
                   {Array.from({ length: lot.shares }, (_, i) => {
                     const gone = before + i < sold;
                     return (
@@ -100,9 +103,24 @@ export function FifoLots() {
               setChosen(v);
             }}
           />
-          <Slider dark label={t("home.fifo.price")} display={money(price, currency)} value={price} min={50} max={300} step={5} onChange={setPrice} />
+          <Slider
+            dark
+            label={t("home.fifo.price")}
+            display={money(price, currency)}
+            value={price}
+            min={50}
+            max={300}
+            step={5}
+            onChange={setPrice}
+          />
         </div>
-        <LocaleLink to="/calculadora-fifo" className="arrow-link mt-5 inline-block text-sm text-brand-300 hover:text-brand-200">
+        <LocaleLink
+          to={`/calculadora-fifo?ops=${writeOps([
+            ...LOTS.map((l) => ({ type: "buy" as const, ...l })),
+            ...(chosen > 0 ? [{ type: "sell" as const, shares: chosen, price }] : []),
+          ])}`}
+          className="arrow-link mt-5 inline-block text-sm text-brand-300 hover:text-brand-200"
+        >
           {t("home.fifo.open")}
         </LocaleLink>
       </div>
