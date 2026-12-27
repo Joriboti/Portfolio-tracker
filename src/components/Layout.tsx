@@ -9,7 +9,7 @@ import { Logo, Wordmark } from "./Logo";
 import { useUser } from "@/hooks/useUser";
 import { authClient } from "@/lib/auth";
 import i18n, { HAD_LANGUAGE_CHOICE } from "@/lib/i18n";
-import { ROUTE_SLUGS, isLocalizable, stripLocale, withLocale } from "@/lib/locale";
+import { ROUTE_SLUGS, isLocalizable, withLocale } from "@/lib/locale";
 import { NAV_SECTIONS, currentNav, type NavItem } from "@/lib/nav";
 import { X_HANDLE, X_URL } from "@/lib/brand";
 
@@ -81,11 +81,6 @@ export function Layout() {
   const { user } = useUser();
   const navigate = useNavigate();
   const location = useLocation();
-  // The landing opens and closes dark; header/footer follow it there so the
-  // charcoal runs edge to edge. Every other route keeps the light chrome.
-  // Match the home of every locale (/, /en, /es), not just the Catalan root.
-  const dark = stripLocale(location.pathname) === "/";
-
   const here = currentNav(location.pathname);
 
   // Below lg the sections don't fit in the header; they live in this drawer.
@@ -123,11 +118,7 @@ export function Layout() {
     <div className="min-h-full flex flex-col">
       <LocaleSync />
       <header
-        className={`sticky top-0 z-40 border-b backdrop-blur ${
-          dark
-            ? "border-white/10 bg-[#1d1510]"
-            : "border-[#ece0cb] bg-[#f7f1e7]/95"
-        }`}
+        className="sticky top-0 z-40 border-b border-white/10 bg-[#1d1510] print:hidden"
       >
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4">
           <button
@@ -135,9 +126,7 @@ export function Layout() {
             onClick={() => setMenuOpen(true)}
             aria-label={t("nav.menu")}
             aria-expanded={menuOpen}
-            className={`-ml-2 flex h-10 w-10 items-center justify-center rounded-full transition-colors lg:hidden ${
-              dark ? "text-[#e9dcc4] hover:bg-white/10" : "text-slate-800 hover:bg-[#e9ddc8]"
-            }`}
+            className="-ml-2 flex h-10 w-10 items-center justify-center rounded-full text-[#e9dcc4] transition-colors hover:bg-white/10 lg:hidden"
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
               <line x1="3" y1="8" x2="21" y2="8" />
@@ -145,8 +134,8 @@ export function Layout() {
             </svg>
           </button>
           <LocaleLink to="/" className="flex items-center gap-2.5 transition-opacity hover:opacity-80">
-            <Logo className="h-8 w-8" light={dark} />
-            <Wordmark className="text-lg" light={dark} />
+            <Logo className="h-8 w-8" light />
+            <Wordmark className="text-lg" light />
           </LocaleLink>
           <nav aria-label={t("nav.menu")} className="ml-5 hidden h-full items-stretch lg:flex xl:ml-8">
             {NAV_SECTIONS.map((s) => {
@@ -157,11 +146,7 @@ export function Layout() {
                   to={s.items[0].to}
                   aria-current={active ? "true" : undefined}
                   className={`relative flex items-center whitespace-nowrap px-3 text-sm font-medium transition-colors ${
-                    dark
-                      ? "text-[#c9bda9] hover:text-[#f3ead9]"
-                      : active
-                        ? "text-slate-900"
-                        : "text-slate-500 hover:text-slate-900"
+                    active ? "text-[#f3ead9]" : "text-[#c9bda9] hover:text-[#f3ead9]"
                   }`}
                 >
                   {t(s.label)}
@@ -170,7 +155,7 @@ export function Layout() {
                     <svg
                       viewBox="0 0 12 10"
                       aria-hidden="true"
-                      className="absolute bottom-0 left-1/2 h-2.5 w-3 -translate-x-1/2 text-brand-600"
+                      className="absolute bottom-0 left-1/2 h-2.5 w-3 -translate-x-1/2 text-brand-500"
                     >
                       <path d="M6 0 L12 10 L0 10 Z" fill="currentColor" />
                     </svg>
@@ -182,11 +167,11 @@ export function Layout() {
           <div className="ml-auto flex items-center gap-2.5">
             {/* Phones: no room for the levers; they're in the drawer. */}
             <div className="hidden items-center gap-2.5 sm:flex">
-              <CurrencySwitcher dark={dark} />
-              <LanguageSwitcher dark={dark} />
+              <CurrencySwitcher dark />
+              <LanguageSwitcher dark />
             </div>
             {user ? (
-              <AccountMenu email={user.email} onSignOut={() => void signOut()} dark={dark} />
+              <AccountMenu email={user.email} onSignOut={() => void signOut()} dark />
             ) : (
               <LocaleLink to="/auth/sign-in" className="btn-primary whitespace-nowrap text-xs">
                 {t("nav.signIn")}
@@ -201,60 +186,56 @@ export function Layout() {
 
       <NavDrawer open={menuOpen} onClose={() => setMenuOpen(false)} loggedIn={!!user} />
 
-      <main className={`flex-1 ${dark ? "bg-[#f7f1e7]" : ""}`}>
+      <main className="flex-1">
         <Outlet />
       </main>
       <footer
-        className={
-          dark ? "border-t border-white/10 bg-[#1d1510]" : "border-t border-[#ece0cb] bg-[#f7f1e7]"
-        }
+        className="border-t border-white/10 bg-[#1d1510] print:hidden"
       >
         <div
-          className={`mx-auto max-w-6xl px-4 py-4 text-xs flex flex-wrap justify-between gap-x-6 gap-y-3 ${
-            dark ? "text-[#a99e8c]" : "text-slate-500"
-          }`}
+          className="mx-auto flex max-w-6xl flex-wrap justify-between gap-x-6 gap-y-3 px-4 py-4 text-xs text-[#a99e8c]"
         >
           <span className="flex items-center gap-1.5">
-            <Logo className="h-4 w-4" light={dark} />© {new Date().getFullYear()} TrimmTrack
+            <Logo className="h-4 w-4" light />© {new Date().getFullYear()} TrimmTrack
           </span>
           <span className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <LocaleLink
               to="/radiografia"
-              className={dark ? "hover:text-[#f3ead9]" : "hover:text-slate-700"}
+              className="hover:text-[#f3ead9]"
             >
               {t("xray.short")}
             </LocaleLink>
             <LocaleLink
               to="/calculadora-fifo"
-              className={dark ? "hover:text-[#f3ead9]" : "hover:text-slate-700"}
+              className="hover:text-[#f3ead9]"
             >
               {t("fifoPage.short")}
             </LocaleLink>
             <LocaleLink
               to="/taxes"
-              className={dark ? "hover:text-[#f3ead9]" : "hover:text-slate-700"}
+              className="hover:text-[#f3ead9]"
             >
               {t("taxes.short")}
             </LocaleLink>
             <LocaleLink
               to={ROUTE_SLUGS.about.ca}
-              className={dark ? "hover:text-[#f3ead9]" : "hover:text-slate-700"}
+              className="hover:text-[#f3ead9]"
             >
               {t("footer.about")}
             </LocaleLink>
             <LocaleLink
               to={ROUTE_SLUGS.privacy.ca}
-              className={dark ? "hover:text-[#f3ead9]" : "hover:text-slate-700"}
+              className="hover:text-[#f3ead9]"
             >
               {t("footer.privacy")}
             </LocaleLink>
             <LocaleLink
               to={ROUTE_SLUGS.terms.ca}
-              className={dark ? "hover:text-[#f3ead9]" : "hover:text-slate-700"}
+              className="hover:text-[#f3ead9]"
             >
               {t("footer.terms")}
             </LocaleLink>
-            <LocaleLink to="/disclaimer" className={dark ? "hover:text-[#f3ead9]" : "hover:text-slate-700"}>
+            <LocaleLink to="/disclaimer" className="hover:text-[#f3ead9]">
               {t("footer.disclaimer")}
             </LocaleLink>
             {/* rel="me" is what identifies this profile as the site's own. */}
@@ -263,7 +244,7 @@ export function Layout() {
               target="_blank"
               rel="me noopener noreferrer"
               aria-label={t("footer.xAria")}
-              className={dark ? "hover:text-[#f3ead9]" : "hover:text-slate-700"}
+              className="hover:text-[#f3ead9]"
             >
               {X_HANDLE}
             </a>
@@ -286,7 +267,7 @@ function SectionPages({ items, current, label }: { items: NavItem[]; current: Na
   }, [current]);
 
   return (
-    <nav aria-label={label} className="border-t border-[#ece0cb] bg-[#fffdf8]">
+    <nav aria-label={label} className="border-t border-white/10">
       <div
         ref={row}
         className="relative mx-auto flex max-w-6xl gap-6 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
@@ -300,8 +281,8 @@ function SectionPages({ items, current, label }: { items: NavItem[]; current: Na
               aria-current={it === current ? "page" : undefined}
               className={`whitespace-nowrap border-b-2 py-2.5 text-sm transition-colors ${
                 it === current
-                  ? "border-brand-600 font-semibold text-slate-900"
-                  : "border-transparent text-slate-500 hover:text-slate-900"
+                  ? "border-brand-500 font-semibold text-[#f3ead9]"
+                  : "border-transparent text-[#a99e8c] hover:text-[#f3ead9]"
               }`}
             >
               {t(it.label)}

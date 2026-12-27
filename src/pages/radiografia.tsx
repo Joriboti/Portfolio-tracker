@@ -3,6 +3,7 @@ import { localeUrl } from "@/lib/locale";
 import { LocaleLink, useLocale } from "@/components/LocaleLink";
 
 import { useTranslation } from "react-i18next";
+import { PageBand, PageBody } from "@/components/PageBand";
 import { PortfolioXray } from "@/components/PortfolioXray";
 import { useSeo } from "@/lib/seo";
 import { RelatedTools } from "@/components/tools/RelatedTools";
@@ -55,44 +56,43 @@ export function RadiografiaPage() {
   });
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10 space-y-8">
-      <header>
-        <p className="text-sm font-semibold text-brand-600">{t("xray.eyebrow")}</p>
-        <h1 className="mt-2 text-3xl font-semibold text-slate-900 sm:text-4xl">{t("xray.h1")}</h1>
-        <p className="mt-3 text-slate-600">{t("xray.lead")}</p>
-      </header>
-
+    <>
+      <PageBand overlap title={t("xray.h1")} lead={<p>{t("xray.lead")}</p>} />
+      <PageBody overlap>
       <PortfolioXray />
 
-      <section className="grid gap-4 sm:grid-cols-3">
+      <ol className="mt-12 grid gap-8 sm:grid-cols-3">
         {STEP_KEYS.map((k, i) => (
-          <div key={k} className="rounded-xl border border-slate-200 p-4">
-            <div className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-100 text-sm font-semibold text-brand-700">
-              {i + 1}
-            </div>
-            <p className="mt-2 font-medium text-slate-800">{t(`xray.steps.${k}.title`)}</p>
-            <p className="mt-1 text-sm text-slate-500">{t(`xray.steps.${k}.body`)}</p>
-          </div>
+          <li key={k} className="scroll-rise border-t-2 border-slate-900 pt-4">
+            <p className="font-display text-xl font-semibold text-slate-900">
+              <span className="mr-2 text-brand-600">{i + 1}</span>
+              {t(`xray.steps.${k}.title`)}
+            </p>
+            <p className="mt-2 leading-relaxed text-slate-700">{t(`xray.steps.${k}.body`)}</p>
+          </li>
         ))}
-      </section>
+      </ol>
 
-      <section className="space-y-3">
-        <h2 className="text-xl font-semibold text-slate-900">{t("xray.whatTitle")}</h2>
-        <p className="text-sm leading-relaxed text-slate-600">{t("xray.whatBody")}</p>
+      <div className="guide mt-12">
+      <section>
+        <h2>{t("xray.whatTitle")}</h2>
+        <p className="leading-relaxed text-slate-700">{t("xray.whatBody")}</p>
       </section>
 
       {locale === "en" && <XrayGuideEn />}
 
       <GuideFaqs title={t("xray.faqTitle")} faqs={faqs} />
 
-      <section className="rounded-2xl bg-brand-50 p-6 ring-1 ring-brand-200">
-        <h2 className="text-lg font-semibold text-slate-900">{t("xray.ctaTitle")}</h2>
-        <p className="mt-1 text-sm text-slate-600">{t("xray.ctaBody")}</p>
+      </div>
+
+      <section className="cta">
+        <h2>{t("xray.ctaTitle")}</h2>
+        <p>{t("xray.ctaBody")}</p>
         <div className="mt-4 flex flex-wrap gap-3">
-          <LocaleLink to="/explore" className="btn-primary text-sm px-4 py-2">
+          <LocaleLink to="/explore" className="btn-primary px-5 py-2.5">
             {t("xray.exploreCta")}
           </LocaleLink>
-          <LocaleLink to="/forecast" className="btn-ghost text-sm px-4 py-2">
+          <LocaleLink to="/forecast" className="btn-ghost px-5 py-2.5">
             {t("xray.forecastCta")}
           </LocaleLink>
         </div>
@@ -100,7 +100,8 @@ export function RadiografiaPage() {
 
       <RelatedTools />
 
-      <p className="text-xs text-slate-400">{t("xray.disclaimer")}</p>
-    </div>
+      <p className="mt-6 text-xs text-slate-500">{t("xray.disclaimer")}</p>
+      </PageBody>
+    </>
   );
 }

@@ -50,7 +50,12 @@ import { ScenarioValuation } from "@/components/ScenarioValuation";
 import { CompanyOverview } from "@/components/CompanyOverview";
 import { CompanyLogo } from "@/components/CompanyLogo";
 import { Stat, StatCell, StatStrip } from "@/components/StatStrip";
+import { Choice } from "@/components/Choice";
 import { Logo, PageLoading } from "@/components/Logo";
+import { PageBody } from "@/components/PageBand";
+import { Count, Tick } from "@/components/Count";
+import { useArrived } from "@/hooks/useMotion";
+import { holdingColor } from "@/lib/palette";
 import { PortfolioVerifier } from "@/components/PortfolioVerifier";
 import { TickerRenameDialog } from "@/components/TickerRenameDialog";
 
@@ -522,31 +527,36 @@ function DashboardInner() {
     realized: realizedPL,
   });
 
+  const money = (v: number) => formatMoney(v, currency);
+  const tone = (v: number) => (v > 0 ? "pos" : v < 0 ? "neg" : undefined);
+
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 space-y-6">
-      <header className="flex items-center justify-between gap-4 flex-wrap">
-        <h1 className="text-2xl font-semibold text-slate-900">
+    <>
+    <section className="bg-[#1d1510]">
+      <div className="mx-auto max-w-6xl px-4 pb-12 pt-8 sm:pt-10">
+      <header className="mb-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <h1 className="font-display text-xl font-semibold text-[#f3ead9]">
           {t("dashboard.title")}
         </h1>
-        <div className="flex items-center gap-3 flex-wrap">
-          <p className="text-xs text-slate-500">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <p className="text-xs text-[#a99e8c]">
             {pricesUpdatedAt
               ? t("dashboard.lastUpdated", {
                   when: new Date(pricesUpdatedAt).toLocaleString(),
                 })
               : t("dashboard.neverUpdated")}
             {refresh.stale && (
-              <span className="ml-1.5 rounded-full border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-800">
+              <span className="ml-1.5 rounded-full border border-[#e8b45a]/50 px-1.5 py-0.5 text-[11px] font-medium text-[#f0c987]">
                 {t("dashboard.stale")}
               </span>
             )}
           </p>
           {refresh.error && !refresh.active && (
-            <p className="text-xs text-rose-700">
+            <p className="text-xs text-[#ff9a8f]">
               {refresh.error}{" "}
               <button
                 onClick={handleRefresh}
-                className="font-medium underline hover:text-rose-900"
+                className="font-medium underline hover:text-white"
               >
                 {t("dashboard.retry")}
               </button>
@@ -555,11 +565,11 @@ function DashboardInner() {
           <button
             onClick={handleRefresh}
             disabled={refresh.active}
-            className="btn-ghost inline-flex items-center gap-1.5 text-xs px-3 py-1.5"
+            className="btn-dark"
           >
             {refresh.active ? (
               <>
-                <Logo className="h-3.5 w-3.5" spinning label={t("common.loading")} />
+                <Logo className="h-3.5 w-3.5" spinning light label={t("common.loading")} />
                 <span aria-live="polite">
                   {refresh.total > 1
                     ? t("dashboard.updating", { done: refresh.done, total: refresh.total })
@@ -573,6 +583,38 @@ function DashboardInner() {
         </div>
       </header>
 
+      <StatStrip label={t("dashboard.totalValue")} value={<Count value={totalValue} format={money} />}>
+        <Stat label={t("dashboard.totalCost")} value={<Count value={totalCost} format={money} />} />
+        <Stat
+          label={t("dashboard.totalPL")}
+          value={<Count value={unrealized} format={money} />}
+          tone={tone(unrealized)}
+        />
+        <Stat
+          label={t("dashboard.realizedPL")}
+          value={<Count value={realizedPL} format={money} />}
+          tone={tone(realizedPL)}
+        />
+        <Stat
+          label={t(income.source === "estimate" ? "dashboard.dividendsEstimated" : "dashboard.dividends")}
+          value={<Count value={totalDividends} format={money} />}
+        />
+        <PerStat
+          perStats={perStats}
+          refreshing={fundRefreshing}
+          onRefresh={() => void handleFundamentalsRefresh()}
+        />
+      </StatStrip>
+
+      {user && (
+        <div className="mt-12">
+          <HistoryChart userId={user.id} currency={currency} fxRates={fxRates} />
+        </div>
+      )}
+      </div>
+    </section>
+
+    <PageBody className="space-y-8">
       {removed.length > 0 && (
         <div className="flex flex-wrap items-center gap-2 rounded-lg border border-brand-200 bg-brand-50/70 px-4 py-2.5 text-sm text-slate-700">
           <button
@@ -633,57 +675,10 @@ function DashboardInner() {
         unclear={data.splits.unclear.filter((s) => !removedSet.has(s.ticker))}
       />
 
-      <StatStrip
-        label={t("dashboard.totalValue")}
-        value={formatMoney(totalValue, currency)}
-        className={`transition-opacity duration-300 ${refresh.active ? "opacity-60" : ""}`}
-      >
-        <Stat label={t("dashboard.totalCost")} value={formatMoney(totalCost, currency)} />
-        <Stat
-          label={t("dashboard.totalPL")}
-          value={formatMoney(unrealized, currency)}
-          tone={unrealized > 0 ? "pos" : unrealized < 0 ? "neg" : undefined}
-        />
-        <Stat
-          label={t("dashboard.realizedPL")}
-          value={formatMoney(realizedPL, currency)}
-          tone={realizedPL > 0 ? "pos" : realizedPL < 0 ? "neg" : undefined}
-        />
-        <Stat
-          label={t(income.source === "estimate" ? "dashboard.dividendsEstimated" : "dashboard.dividends")}
-          value={formatMoney(totalDividends, currency)}
-        />
-        <PerStat
-          perStats={perStats}
-          refreshing={fundRefreshing}
-          onRefresh={() => void handleFundamentalsRefresh()}
-        />
-      </StatStrip>
-
-      {user && (
-        <HistoryChart userId={user.id} currency={currency} fxRates={fxRates} />
-      )}
-
-      {user && (
-        <PerformanceCard
-          userId={user.id}
-          since={since}
-          yearly={yearlyBreakdown}
-          currency={currency}
-        />
-      )}
-
-      <DividendsCard
-        income={income}
-        totalValue={totalValue}
-        currency={currency}
-        ratesLoaded={Object.keys(fxRates).length > 0}
-      />
-
       {openPositions.length > 0 && (
-        <section className="card overflow-x-auto">
-          <div className="flex items-center justify-between gap-2 mb-3 flex-wrap">
-            <h2 className="text-lg font-medium text-slate-900">
+        <section className="card">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+            <h2 className="section-title">
               {t("dashboard.positions")}
             </h2>
             <div className="flex items-center gap-3 flex-wrap">
@@ -697,7 +692,7 @@ function DashboardInner() {
               <button
                 onClick={() => void handleFundamentalsRefresh()}
                 disabled={fundRefreshing}
-                className="btn-ghost text-xs px-3 py-1.5"
+                className="btn-ghost"
               >
                 {fundRefreshing
                   ? t("fundamentals.refreshing")
@@ -705,7 +700,7 @@ function DashboardInner() {
               </button>
               <button
                 onClick={() => setShowPie(true)}
-                className="btn-ghost text-xs px-3 py-1.5"
+                className="btn-ghost"
               >
                 {t("dashboard.pieButton")}
               </button>
@@ -736,6 +731,22 @@ function DashboardInner() {
         />
       )}
 
+      {user && (
+        <PerformanceCard
+          userId={user.id}
+          since={since}
+          yearly={yearlyBreakdown}
+          currency={currency}
+        />
+      )}
+
+      <DividendsCard
+        income={income}
+        totalValue={totalValue}
+        currency={currency}
+        ratesLoaded={Object.keys(fxRates).length > 0}
+      />
+
       {showPie && (
         <PieChartModal
           positions={openInDisplay}
@@ -748,8 +759,8 @@ function DashboardInner() {
       )}
 
       {closedPositions.length > 0 && (
-        <section className="card overflow-x-auto">
-          <h2 className="text-lg font-medium text-slate-900 mb-3">
+        <section className="card rise overflow-x-auto">
+          <h2 className="section-title mb-4">
             {t("dashboard.closedPositions")}
           </h2>
           {yearlyPL.length > 0 && (
@@ -786,8 +797,8 @@ function DashboardInner() {
       )}
 
       {income.rows.length > 0 && (
-        <section className="card overflow-x-auto">
-          <h2 className="text-lg font-medium text-slate-900 mb-3">
+        <section className="card rise overflow-x-auto">
+          <h2 className="section-title mb-4">
             {t(income.source === "estimate" ? "dashboard.dividendsSectionEstimated" : "dashboard.dividendsSection")}
           </h2>
           <DividendsTable
@@ -799,7 +810,8 @@ function DashboardInner() {
           />
         </section>
       )}
-    </div>
+    </PageBody>
+    </>
   );
 }
 
@@ -848,19 +860,19 @@ function PerStat({
     <StatCell label={`${t("fundamentals.perCard")} ⓘ`} hint={t("fundamentals.perCardHint")}>
       {perStats ? (
         <>
-          <p className="mt-1.5 text-lg font-semibold tabular-nums text-slate-900">
+          <p className="mt-1 text-lg font-semibold tabular-nums text-[#f3ead9]">
             {new Intl.NumberFormat(i18n.language, {
               maximumFractionDigits: 1,
             }).format(perStats.per)}
           </p>
-          <p className="mt-1 text-[11px] text-slate-500">
+          <p className="mt-1 text-xs text-[#a99e8c]">
             {t("fundamentals.coverage", {
               pct: Math.round(perStats.coverage * 100),
             })}
           </p>
           {perStats.uncovered.length > 0 && (
             <p
-              className="mt-0.5 text-[11px] text-slate-400"
+              className="mt-0.5 text-xs text-[#a99e8c]"
               title={perStats.uncovered.join(", ")}
             >
               {t("fundamentals.uncovered", {
@@ -876,13 +888,13 @@ function PerStat({
         </>
       ) : (
         <>
-          <p className="mt-1.5 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-[#a99e8c]">
             {t("fundamentals.noData")}
           </p>
           <button
             onClick={onRefresh}
             disabled={refreshing}
-            className="mt-1 text-left text-xs text-brand-700 underline disabled:text-slate-400"
+            className="mt-1 text-left text-xs text-brand-300 underline disabled:text-[#a99e8c]"
           >
             {refreshing
               ? t("fundamentals.refreshing")
@@ -913,12 +925,15 @@ function SortTh({
   sort,
   onSort,
   align = "right",
+  wide = false,
 }: {
   label: string;
   k: SortKey;
   sort: { key: SortKey; dir: "asc" | "desc" };
   onSort: (k: SortKey) => void;
   align?: "left" | "right";
+  /** Left out on phones, where the opened row carries it. */
+  wide?: boolean;
 }) {
   const active = sort.key === k;
   return (
@@ -926,7 +941,7 @@ function SortTh({
       onClick={() => onSort(k)}
       className={`cursor-pointer select-none whitespace-nowrap hover:text-slate-900 ${
         align === "right" ? "text-right" : ""
-      }`}
+      } ${wide ? "max-sm:hidden" : ""}`}
     >
       {label}
       <span className="ml-0.5 text-[10px] text-slate-400">
@@ -984,6 +999,7 @@ function PositionsTable({
 }) {
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState<string | null>(null);
+  const [focus, setFocus] = useState<string | null>(null);
   // Default to biggest-position-first; click any header to re-sort.
   const [sort, setSort] = useState<{ key: SortKey; dir: "asc" | "desc" }>({
     key: "value",
@@ -1056,6 +1072,23 @@ function PositionsTable({
     return mapped;
   }, [positions, quotes, fundamentals, currency, fxRates, totalPortfolioValue, sort]);
 
+  // Biggest first whatever the table is sorted by, so a holding keeps its place
+  // and its colour while you sort.
+  const byWeight = useMemo<Holding[]>(
+    () =>
+      rows
+        .flatMap(({ p, marketValue, weight }) =>
+          marketValue != null && weight != null && weight > 0
+            ? [{ ticker: p.ticker, value: marketValue, weight }]
+            : [],
+        )
+        .sort((a, b) => b.value - a.value)
+        .map((h, i) => ({ ...h, color: holdingColor(i) })),
+    [rows],
+  );
+  const colors = useMemo(() => new Map(byWeight.map((h) => [h.ticker, h.color])), [byWeight]);
+  const heaviest = byWeight[0]?.weight ?? 1;
+
   function toggleSort(k: SortKey) {
     setSort((s) =>
       s.key === k
@@ -1065,17 +1098,29 @@ function PositionsTable({
   }
 
   return (
-    <table className="table-base">
+    <>
+    <AllocationBar
+      holdings={byWeight}
+      currency={currency}
+      focus={focus}
+      onFocus={setFocus}
+      onOpen={(tk) => {
+        setExpanded(tk);
+        document.getElementById(`holding-${tk}`)?.scrollIntoView({ block: "center", behavior: "smooth" });
+      }}
+    />
+    <div className="-mx-5 overflow-x-auto px-5 sm:-mx-7 sm:px-7">
+    <table className="table-base tabular-nums">
       <thead>
         <tr>
           <SortTh label={t("dashboard.headers.ticker")} k="ticker" align="left" sort={sort} onSort={toggleSort} />
-          <SortTh label={t("dashboard.headers.shares")} k="shares" sort={sort} onSort={toggleSort} />
-          <SortTh label={t("dashboard.headers.avgCost")} k="avgCost" sort={sort} onSort={toggleSort} />
-          <SortTh label={t("dashboard.headers.currentPrice")} k="price" sort={sort} onSort={toggleSort} />
+          <SortTh label={t("dashboard.headers.shares")} k="shares" wide sort={sort} onSort={toggleSort} />
+          <SortTh label={t("dashboard.headers.avgCost")} k="avgCost" wide sort={sort} onSort={toggleSort} />
+          <SortTh label={t("dashboard.headers.currentPrice")} k="price" wide sort={sort} onSort={toggleSort} />
           <SortTh label={t("dashboard.headers.marketValue")} k="value" sort={sort} onSort={toggleSort} />
-          <SortTh label={t("dashboard.headers.weight")} k="weight" sort={sort} onSort={toggleSort} />
-          <SortTh label={t("dashboard.headers.cost")} k="cost" sort={sort} onSort={toggleSort} />
-          <SortTh label={t("dashboard.headers.pl")} k="pl" sort={sort} onSort={toggleSort} />
+          <SortTh label={t("dashboard.headers.weight")} k="weight" wide sort={sort} onSort={toggleSort} />
+          <SortTh label={t("dashboard.headers.cost")} k="cost" wide sort={sort} onSort={toggleSort} />
+          <SortTh label={t("dashboard.headers.pl")} k="pl" wide sort={sort} onSort={toggleSort} />
           <SortTh label={t("dashboard.headers.plPct")} k="plPct" sort={sort} onSort={toggleSort} />
           <th className={onRename ? "w-16" : "w-8"} />
         </tr>
@@ -1087,36 +1132,59 @@ function PositionsTable({
           return (
             <Fragment key={p.ticker}>
               <tr
-                className="cursor-pointer hover:bg-slate-50"
+                id={`holding-${p.ticker}`}
+                className={`cursor-pointer transition-colors hover:bg-[#faf3e6] ${focus === p.ticker ? "bg-[#faf3e6]" : ""}`}
+                onPointerEnter={() => setFocus(p.ticker)}
+                onPointerLeave={() => setFocus(null)}
                 onClick={() => setExpanded(isExpanded ? null : p.ticker)}
               >
                 <td className="font-medium">
                   <div className="flex items-center gap-2">
-                    <span className="inline-block w-3 text-slate-400">
-                      {isExpanded ? "▾" : "▸"}
+                    <span
+                      aria-hidden="true"
+                      className={`inline-block w-3 text-slate-400 transition-transform duration-200 ${isExpanded ? "rotate-90" : ""}`}
+                    >
+                      ▸
                     </span>
+                    <span
+                      aria-hidden="true"
+                      className="h-6 w-1 rounded-full"
+                      style={{ background: colors.get(p.ticker) ?? "#d3c9b7" }}
+                    />
                     <CompanyLogo ticker={p.ticker} website={fund?.website} size={24} />
                     <span>{p.ticker}</span>
                   </div>
                 </td>
-                <td className="text-right">{p.shares.toFixed(4)}</td>
-                <td className="text-right">{formatMoney(money.avgCost, currency)}</td>
-                <td className="text-right">
+                <td className="text-right max-sm:hidden">{p.shares.toFixed(4)}</td>
+                <td className="text-right max-sm:hidden">{formatMoney(money.avgCost, currency)}</td>
+                <td className="text-right max-sm:hidden">
                   <NativeAwarePrice
                     row={money}
                     display={currency}
                     fallback={<PriceUnavailable reason={unavailable[p.ticker] ?? null} />}
                   />
                 </td>
-                <td className="text-right">{formatMoney(marketValue, currency)}</td>
-                <td className="text-right text-slate-500">{formatPct(weight)}</td>
-                <td className="text-right">{formatMoney(money.cost, currency)}</td>
+                <td className="text-right font-medium">
+                  <Tick value={marketValue} context={currency}>
+                    {formatMoney(marketValue, currency)}
+                  </Tick>
+                </td>
+                <td className="text-right text-slate-600 max-sm:hidden">
+                  {formatPct(weight)}
+                  <span aria-hidden="true" className="mt-1 block h-1 overflow-hidden rounded-full bg-[#efe5d3]">
+                    <span
+                      className="block h-full rounded-full transition-[width] duration-700 ease-out motion-reduce:transition-none"
+                      style={{ width: `${((weight ?? 0) / heaviest) * 100}%`, background: colors.get(p.ticker) }}
+                    />
+                  </span>
+                </td>
+                <td className="text-right max-sm:hidden">{formatMoney(money.cost, currency)}</td>
                 <td
-                  className={`text-right ${
+                  className={`text-right max-sm:hidden ${
                     pl == null
                       ? ""
                       : pl > 0
-                        ? "text-emerald-600"
+                        ? "text-emerald-700"
                         : pl < 0
                           ? "text-rose-600"
                           : ""
@@ -1129,7 +1197,7 @@ function PositionsTable({
                     plPct == null
                       ? ""
                       : plPct > 0
-                        ? "text-emerald-600"
+                        ? "text-emerald-700"
                         : plPct < 0
                           ? "text-rose-600"
                           : ""
@@ -1173,8 +1241,26 @@ function PositionsTable({
                 </td>
               </tr>
               {isExpanded && (
-                <tr className="bg-slate-50/70">
+                <tr className="bg-[#fbf6ec]">
                   <td colSpan={10} className="px-4 py-3">
+                    <div className="unfold">
+                    <dl className="mb-4 grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:hidden">
+                      {(
+                        [
+                          ["shares", p.shares.toFixed(4)],
+                          ["currentPrice", formatMoney(money.price, currency)],
+                          ["avgCost", formatMoney(money.avgCost, currency)],
+                          ["cost", formatMoney(money.cost, currency)],
+                          ["weight", formatPct(weight)],
+                          ["pl", formatMoney(pl, currency)],
+                        ] as const
+                      ).map(([k, v]) => (
+                        <div key={k}>
+                          <dt className="text-slate-600">{t(`dashboard.headers.${k}`)}</dt>
+                          <dd className="font-semibold text-slate-900">{v}</dd>
+                        </div>
+                      ))}
+                    </dl>
                     <ExpandedPositionDetail
                       p={p}
                       quote={quote}
@@ -1185,6 +1271,7 @@ function PositionsTable({
                       totalPortfolioValue={totalPortfolioValue}
                       fxRates={fxRates}
                     />
+                    </div>
                   </td>
                 </tr>
               )}
@@ -1193,6 +1280,71 @@ function PositionsTable({
         })}
       </tbody>
     </table>
+    </div>
+    </>
+  );
+}
+
+type Holding = { ticker: string; value: number; weight: number; color: string };
+
+// The whole portfolio as one bar. Pointing at a piece names it and lights its
+// row; pressing it opens the row. Taking a holding out of the view (✕) shrinks
+// its piece to nothing and the others share the space.
+function AllocationBar({
+  holdings,
+  currency,
+  focus,
+  onFocus,
+  onOpen,
+}: {
+  holdings: Holding[];
+  currency: Currency;
+  focus: string | null;
+  onFocus: (ticker: string | null) => void;
+  onOpen: (ticker: string) => void;
+}) {
+  const { t } = useTranslation();
+  const root = useRef<HTMLDivElement>(null);
+  const arrived = useArrived(root);
+  if (holdings.length === 0) return null;
+  const on = holdings.find((h) => h.ticker === focus);
+  return (
+    <div ref={root} className="mb-5">
+      <p className="mb-2 flex min-h-6 flex-wrap items-baseline gap-x-3 text-sm text-slate-600" aria-hidden="true">
+        {on ? (
+          <>
+            <span className="font-semibold text-slate-900">{on.ticker}</span>
+            <span className="tabular-nums">{formatPct(on.weight)}</span>
+            <span className="tabular-nums">{formatMoney(on.value, currency)}</span>
+          </>
+        ) : (
+          t("motion.holdings", { count: holdings.length })
+        )}
+      </p>
+      <div
+        className="flex h-11 gap-0.5 overflow-hidden rounded-lg transition-[clip-path] duration-1000 ease-out motion-reduce:transition-none"
+        style={{ clipPath: arrived ? "inset(0 0 0 0)" : "inset(0 100% 0 0)" }}
+        onPointerLeave={() => onFocus(null)}
+      >
+        {holdings.map((h) => (
+          <button
+            key={h.ticker}
+            type="button"
+            aria-label={t("motion.holdingOpen", { ticker: h.ticker, pct: formatPct(h.weight) })}
+            onPointerEnter={() => onFocus(h.ticker)}
+            onFocus={() => onFocus(h.ticker)}
+            onBlur={() => onFocus(null)}
+            onClick={() => onOpen(h.ticker)}
+            className="h-full min-w-[3px] transition-[flex-grow,opacity] duration-500 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white motion-reduce:transition-none"
+            style={{
+              flex: `${h.weight} 1 0%`,
+              background: h.color,
+              opacity: focus && focus !== h.ticker ? 0.35 : 1,
+            }}
+          />
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -1249,21 +1401,16 @@ function ExpandedPositionDetail({
   return (
     <div className="space-y-4">
       {liveCompany && (
-        <div className="flex items-center gap-1.5">
-          {(["resum", "valoracio"] as const).map((tb) => (
-            <button
-              key={tb}
-              type="button"
-              onClick={() => setTab(tb)}
-              className={`rounded-full border px-3 py-1 text-xs ${
-                tab === tb
-                  ? "border-brand-300 bg-brand-50 font-medium text-brand-700"
-                  : "border-slate-200 text-slate-500 hover:bg-slate-50"
-              }`}
-            >
-              {t(tb === "resum" ? "explore.tabOverview" : "explore.tabValuation")}
-            </button>
-          ))}
+        <div className="max-w-xs">
+          <Choice
+            label={p.ticker}
+            value={tab}
+            onChange={setTab}
+            options={[
+              { value: "resum", text: t("explore.tabOverview") },
+              { value: "valoracio", text: t("explore.tabValuation") },
+            ]}
+          />
         </div>
       )}
 
@@ -1374,7 +1521,7 @@ function YearSelector({
       <div className="flex flex-wrap items-center gap-2 mb-2">
         <button
           onClick={() => onSelect(null)}
-          className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
+          className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${
             selectedYear === null
               ? "bg-slate-900 text-[#f7f1e7]"
               : "bg-slate-100 text-slate-600 hover:bg-slate-200"
@@ -1386,7 +1533,7 @@ function YearSelector({
           <button
             key={y.year}
             onClick={() => onSelect(y.year === selectedYear ? null : y.year)}
-            className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
+            className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${
               selectedYear === y.year
                 ? "bg-slate-900 text-[#f7f1e7]"
                 : "bg-slate-100 text-slate-600 hover:bg-slate-200"
@@ -1398,7 +1545,7 @@ function YearSelector({
       </div>
       {activeData && (
         <p className={`text-sm font-semibold ${
-          activeData.total > 0 ? "text-emerald-600" : activeData.total < 0 ? "text-rose-600" : "text-slate-900"
+          activeData.total > 0 ? "text-emerald-700" : activeData.total < 0 ? "text-rose-600" : "text-slate-900"
         }`}>
           {t("dashboard.yearPL", { year: activeData.year })}:{" "}
           {formatMoney(activeData.total, currency)}
@@ -1452,7 +1599,7 @@ function ClosedPositionsTable({
   const total = rows.reduce((s, r) => s + r.pl, 0);
 
   return (
-    <table className="table-base">
+    <table className="table-base tabular-nums">
       <thead>
         <tr>
           <th>{t("dashboard.headers.ticker")}</th>
@@ -1468,7 +1615,7 @@ function ClosedPositionsTable({
             <td
               className={`text-right ${
                 r.pl > 0
-                  ? "text-emerald-600"
+                  ? "text-emerald-700"
                   : r.pl < 0
                     ? "text-rose-600"
                     : ""
@@ -1488,7 +1635,7 @@ function ClosedPositionsTable({
           </td>
           <td
             className={`text-right ${
-              total > 0 ? "text-emerald-600" : total < 0 ? "text-rose-600" : ""
+              total > 0 ? "text-emerald-700" : total < 0 ? "text-rose-600" : ""
             }`}
           >
             {formatMoney(total, currency)}
@@ -1550,7 +1697,7 @@ function DividendsTable({
   const grandTotal = byTicker.reduce((s, d) => s + d.total, 0);
 
   return (
-    <table className="table-base">
+    <table className="table-base tabular-nums">
       <thead>
         <tr>
           <th>{t("dashboard.headers.ticker")}</th>

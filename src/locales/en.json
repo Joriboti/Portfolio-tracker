@@ -1483,5 +1483,21 @@
       "GBP": "British pound (GBP)",
       "CHF": "Swiss franc (CHF)"
     }
+  },
+  "motion": {
+    "range": "Period",
+    "ranges": {
+      "6m": "6 mo",
+      "1y": "1 yr",
+      "3y": "3 yrs",
+      "all": "All"
+    },
+    "holdings_one": "{{count}} position",
+    "holdings_other": "{{count}} positions",
+    "holdingOpen": "Open {{ticker}}, {{pct}} of the portfolio",
+    "gainMade": "What the gain is made of",
+    "yearHint": "Click a year to see who paid",
+    "allYears": "Last 12 months",
+    "inYear": "By position in {{year}}"
   }
 }

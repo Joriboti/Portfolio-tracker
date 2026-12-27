@@ -42,6 +42,8 @@ import {
   quoteConverter,
   rebase,
 } from "@/lib/pe-history";
+import { PageBand, PageBody } from "@/components/PageBand";
+import { PeriodToggle } from "@/components/PeriodToggle";
 import { CompanyLogo } from "@/components/CompanyLogo";
 import { useSeo } from "@/lib/seo";
 import { withLocale, localeFromPath, SITE_ORIGIN } from "@/lib/locale";
@@ -93,16 +95,11 @@ export function CompareHubPage() {
     description: t("seo.compareHubDesc"),
   });
   return (
-    <div className="mx-auto max-w-3xl space-y-6 px-4 py-10">
-      <header className="space-y-2">
-        <h1 className="text-2xl font-semibold text-slate-900 sm:text-3xl">
-          {t("compare.hubTitle")}
-        </h1>
-        <p className="text-sm text-slate-600">{t("compare.hubLead")}</p>
-      </header>
-      <ComparePicker />
-      <section className="border-t border-slate-200 pt-6">
-        <h2 className="text-sm font-semibold text-slate-700">
+    <>
+      <PageBand title={t("compare.hubTitle")} lead={<p>{t("compare.hubLead")}</p>} aside={<ComparePicker dark />} />
+      <PageBody>
+      <section>
+        <h2 className="section-title">
           {t("compare.hubPairsTitle")}
         </h2>
         <div className="mt-3 flex flex-wrap gap-2">
@@ -110,14 +107,15 @@ export function CompareHubPage() {
             <LocaleLink
               key={pairSlug(p)}
               to={`/explore/compare/${pairSlug(p)}`}
-              className="rounded-full border border-slate-200 px-3 py-1 text-xs text-slate-600 transition-colors hover:border-brand-300 hover:bg-brand-50"
+              className="chip"
             >
               {companyName(p.a)} vs {companyName(p.b)}
             </LocaleLink>
           ))}
         </div>
       </section>
-    </div>
+      </PageBody>
+    </>
   );
 }
 
@@ -293,20 +291,17 @@ function CompareInner({ pair }: { pair: Pair }) {
     : [];
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 px-4 py-8">
-      <header className="space-y-2">
-        <h1 className="text-2xl font-semibold text-slate-900 sm:text-3xl">
-          {t("compare.heading", { a: nameA, b: nameB })}
-        </h1>
-        <p className="text-sm text-slate-500">
-          {t("compare.subtitle", { a: nameA, b: nameB })}
-        </p>
-      </header>
-
-      <div className="grid grid-cols-2 gap-4">
-        <CompanyCard side={a} symbol={pair.a} name={nameA} color={COLOR_A} />
-        <CompanyCard side={b} symbol={pair.b} name={nameB} color={COLOR_B} />
-      </div>
+    <>
+      <PageBand
+        title={t("compare.heading", { a: nameA, b: nameB })}
+        lead={<p>{t("compare.subtitle", { a: nameA, b: nameB })}</p>}
+      >
+        <div className="mt-8 grid grid-cols-2 gap-5 sm:gap-10">
+          <CompanyCard side={a} symbol={pair.a} name={nameA} color="#f2802a" />
+          <CompanyCard side={b} symbol={pair.b} name={nameB} color="#5cc0f2" />
+        </div>
+      </PageBand>
+      <PageBody className="space-y-10">
 
       {loading && <p className="text-sm text-slate-500">{t("company.loading")}</p>}
 
@@ -343,43 +338,28 @@ function CompareInner({ pair }: { pair: Pair }) {
             />
           </section>
           {(priceA.length > 1 || peA.length > 1) && (
-            <p className="text-[11px] text-slate-400">{t("compare.priceActionNote")}</p>
+            <p className="text-xs text-slate-500">{t("compare.priceActionNote")}</p>
           )}
 
           {hasForecast && (
             <section className="space-y-3">
               <div className="flex flex-wrap items-end justify-between gap-2">
                 <div>
-                  <h2 className="text-sm font-semibold text-slate-700">
+                  <h2 className="section-title">
                     {t("company.forecast.title")}
                   </h2>
                   <p className="text-xs text-slate-500">
                     {t("company.forecast.subtitle")}
                   </p>
                 </div>
-                <div className="flex items-center gap-1.5">
-                  {(["q", "a"] as const).map((p) => (
-                    <button
-                      key={p}
-                      type="button"
-                      onClick={() => setFcPeriod(p)}
-                      className={`rounded-full border px-3 py-1 text-xs ${
-                        fcPeriod === p
-                          ? "border-brand-300 bg-brand-50 font-medium text-brand-700"
-                          : "border-slate-200 text-slate-500 hover:bg-slate-50"
-                      }`}
-                    >
-                      {t(p === "q" ? "company.toggle.quarterly" : "company.toggle.annual")}
-                    </button>
-                  ))}
-                </div>
+                <PeriodToggle value={fcPeriod} onChange={setFcPeriod} label={t("motion.range")} />
               </div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {FORECAST_CARDS.map((k) => (
                   <Fragment key={k}>{forecastCard(k, () => setFcOpen(k))}</Fragment>
                 ))}
               </div>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-xs text-slate-500">
                 {t("company.forecast.note")}
                 {fcPeriod === "a" && ` ${t("company.forecast.projectionNote")}`}
               </p>
@@ -394,25 +374,10 @@ function CompareInner({ pair }: { pair: Pair }) {
           {charts.length > 0 && (
             <section className="space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <h2 className="text-sm font-semibold text-slate-700">
+                <h2 className="section-title">
                   {t("compare.chartsTitle")}
                 </h2>
-                <div className="flex items-center gap-1.5">
-                  {(["q", "a"] as const).map((p) => (
-                    <button
-                      key={p}
-                      type="button"
-                      onClick={() => setPeriod(p)}
-                      className={`rounded-full border px-3 py-1 text-xs ${
-                        period === p
-                          ? "border-brand-300 bg-brand-50 font-medium text-brand-700"
-                          : "border-slate-200 text-slate-500 hover:bg-slate-50"
-                      }`}
-                    >
-                      {t(p === "q" ? "company.toggle.quarterly" : "company.toggle.annual")}
-                    </button>
-                  ))}
-                </div>
+                <PeriodToggle value={period} onChange={setPeriod} label={t("motion.range")} />
               </div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {charts.map(([titleKey, c, format]) => (
@@ -429,7 +394,7 @@ function CompareInner({ pair }: { pair: Pair }) {
                 ))}
               </div>
               {fxNeeded && fxRate != null && (
-                <p className="text-[11px] text-slate-400">
+                <p className="text-xs text-slate-500">
                   {t("compare.fxNote", {
                     name: nameB,
                     from: ccyB,
@@ -438,7 +403,7 @@ function CompareInner({ pair }: { pair: Pair }) {
                   })}
                 </p>
               )}
-              <p className="text-[11px] text-slate-400">{t("company.depthNote")}</p>
+              <p className="text-xs text-slate-500">{t("company.depthNote")}</p>
             </section>
           )}
 
@@ -450,8 +415,8 @@ function CompareInner({ pair }: { pair: Pair }) {
         </>
       )}
 
-      <section className="border-t border-slate-200 pt-6">
-        <h2 className="text-sm font-semibold text-slate-700">
+      <section className="border-t border-[#e0d2b8] pt-8">
+        <h2 className="section-title">
           {t("compare.changeTitle")}
         </h2>
         <div className="mt-3">
@@ -460,7 +425,8 @@ function CompareInner({ pair }: { pair: Pair }) {
       </section>
 
       <OtherComparisons current={pair} />
-    </div>
+      </PageBody>
+    </>
   );
 }
 
@@ -481,20 +447,20 @@ function CompanyCard({
   const price = side.company?.price;
   const ccy = side.company?.currency;
   return (
-    <section className="card" style={{ borderTopColor: color, borderTopWidth: 3 }}>
+    <section className="border-t-[3px] pt-4" style={{ borderTopColor: color }}>
       <div className="flex items-center gap-2">
-        <CompanyLogo ticker={symbol} website={side.company?.fundamentals.website} size={28} />
+        <CompanyLogo ticker={symbol} website={side.company?.fundamentals.website} size={40} />
         <div className="min-w-0">
-          <h2 className="truncate text-sm font-semibold text-slate-900">{name}</h2>
-          <p className="text-[11px] uppercase text-slate-400">{symbol}</p>
+          <h2 className="truncate text-lg font-semibold text-[#f3ead9]">{name}</h2>
+          <p className="text-sm uppercase text-[#a99e8c]">{symbol}</p>
         </div>
       </div>
-      <p className="mt-2 text-lg font-semibold tabular-nums text-slate-900">
+      <p className="mt-3 font-display text-3xl font-semibold tabular-nums tracking-tight text-[#f3ead9] sm:text-4xl">
         {price != null && ccy ? formatCompact(price, ccy) : "—"}
       </p>
       <LocaleLink
         to={`/explore/${symbol.toLowerCase()}`}
-        className="mt-1 inline-block text-xs text-brand-600 hover:underline"
+        className="mt-2 inline-block text-sm text-brand-300 underline-offset-4 hover:underline"
       >
         {t("compare.viewCompany", { name })}
       </LocaleLink>
@@ -614,7 +580,7 @@ function MetricsTable({
 
   return (
     <section className="card overflow-x-auto">
-      <h2 className="text-sm font-semibold text-slate-800">
+      <h2 className="section-title">
         {t("compare.tableTitle", { a: nameA, b: nameB })}
       </h2>
       <table className="table-base mt-3 w-full text-sm">
@@ -657,7 +623,7 @@ function MetricsTable({
           ))}
         </tbody>
       </table>
-      <p className="mt-3 text-[11px] text-slate-400">
+      <p className="mt-3 text-xs text-slate-500">
         {t("compare.tableNote", { ticker: pair.a })}
       </p>
     </section>
@@ -679,14 +645,14 @@ function OtherComparisons({ current }: { current: Pair }) {
     24,
   );
   return (
-    <section className="border-t border-slate-200 pt-6">
-      <h2 className="text-sm font-semibold text-slate-700">{t("compare.othersTitle")}</h2>
+    <section className="border-t border-[#e0d2b8] pt-8">
+      <h2 className="section-title">{t("compare.othersTitle")}</h2>
       <div className="mt-3 flex flex-wrap gap-2">
         {others.map((p) => (
           <LocaleLink
             key={pairSlug(p)}
             to={`/explore/compare/${pairSlug(p)}`}
-            className="rounded-full border border-slate-200 px-3 py-1 text-xs text-slate-600 transition-colors hover:border-brand-300 hover:bg-brand-50"
+            className="chip"
           >
             {companyName(p.a)} vs {companyName(p.b)}
           </LocaleLink>

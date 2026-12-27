@@ -1,5 +1,6 @@
 import { useMemo, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { PageBand, PageBody } from "@/components/PageBand";
 import { LocaleLink } from "@/components/LocaleLink";
 import { RelatedTools } from "@/components/tools/RelatedTools";
 import { useSeo } from "@/lib/seo";
@@ -97,51 +98,58 @@ export function ToolPage(props: ToolPageProps) {
   });
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10 space-y-8">
-      <header>
-        <h1 className="text-3xl font-bold tracking-tight text-slate-900">{props.h1}</h1>
-        <p className="mt-2 text-slate-600">{props.lead}</p>
-        <p className="mt-2 text-sm text-slate-500">{t("tools.currencyLine")}</p>
-      </header>
-
-      {props.tool}
-
-      <section className="space-y-3">
-        <h2 className="text-xl font-semibold text-slate-900">{props.example.title}</h2>
+    <>
+      <PageBand
+        overlap
+        title={props.h1}
+        lead={
+          <>
+            <p>{props.lead}</p>
+            <p className="text-sm text-[#a99e8c]">{t("tools.currencyLine")}</p>
+          </>
+        }
+      />
+      <PageBody overlap>
+        {props.tool}
+        <div className="guide mt-10">
+      <section>
+        <h2>{props.example.title}</h2>
         <div className="rounded-lg border border-slate-200 bg-slate-50/60 p-4 text-sm leading-relaxed text-slate-700">
           {props.example.body}
         </div>
       </section>
 
       {props.sections.map((s) => (
-        <section key={s.title} className="space-y-3">
-          <h2 className="text-xl font-semibold text-slate-900">{s.title}</h2>
-          <div className="space-y-3 text-sm leading-relaxed text-slate-600">{s.body}</div>
+        <section key={s.title}>
+          <h2>{s.title}</h2>
+          <div className="space-y-3 leading-relaxed text-slate-700">{s.body}</div>
         </section>
       ))}
 
-      <section className="space-y-4">
-        <h2 className="text-xl font-semibold text-slate-900">{t("tools.faqHeading")}</h2>
+      <section>
+        <h2>{t("tools.faqHeading")}</h2>
         <dl className="space-y-4">
           {faqs.map((f) => (
             <div key={f.q}>
-              <dt className="font-medium text-slate-900">{f.q}</dt>
-              <dd className="mt-1 text-sm leading-relaxed text-slate-600">{f.a}</dd>
+              <dt className="font-semibold text-slate-900">{f.q}</dt>
+              <dd className="mt-1 leading-relaxed text-slate-700">{f.a}</dd>
             </div>
           ))}
         </dl>
       </section>
 
+        </div>
+
       {props.cta ? (
-        <section className="rounded-2xl bg-brand-50 p-6 ring-1 ring-brand-200">
-          <h2 className="text-lg font-semibold text-slate-900">{props.cta.title}</h2>
-          <p className="mt-1 text-sm text-slate-600">{props.cta.body}</p>
+        <section className="cta">
+          <h2>{props.cta.title}</h2>
+          <p>{props.cta.body}</p>
           <div className="mt-4 flex flex-wrap gap-3">
-            <LocaleLink to={props.cta.primaryTo} className="btn-primary text-sm px-4 py-2">
+            <LocaleLink to={props.cta.primaryTo} className="btn-primary px-5 py-2.5">
               {props.cta.primaryLabel}
             </LocaleLink>
             {props.cta.secondaryTo ? (
-              <LocaleLink to={props.cta.secondaryTo} className="btn-ghost text-sm px-4 py-2">
+              <LocaleLink to={props.cta.secondaryTo} className="btn-ghost px-5 py-2.5">
                 {props.cta.secondaryLabel}
               </LocaleLink>
             ) : null}
@@ -150,6 +158,7 @@ export function ToolPage(props: ToolPageProps) {
       ) : null}
 
       <RelatedTools />
-    </div>
+      </PageBody>
+    </>
   );
 }

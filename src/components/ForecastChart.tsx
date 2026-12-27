@@ -1,3 +1,4 @@
+import { Rise } from "@/components/Reveal";
 import { useTranslation } from "react-i18next";
 import { nextEstimate, type ForecastBar } from "@/lib/estimates";
 import { axisLabel, niceTicks, unitFrom } from "@/lib/axis";
@@ -90,11 +91,11 @@ export function ForecastChart({
 
   return (
     <div
-      className={`card ${onExpand ? "cursor-zoom-in transition-shadow hover:shadow-card-hover" : ""}`}
+      className={`card sm:p-5 ${onExpand ? "cursor-zoom-in transition-shadow hover:shadow-card-hover" : ""}`}
       onClick={onExpand}
     >
       <div className="flex items-baseline justify-between gap-2">
-        <h3 className="text-sm font-medium text-slate-700">{title}</h3>
+        <h3 className="font-semibold text-slate-900">{title}</h3>
         <div className="flex items-center gap-2.5 text-[10px] text-slate-500">
           <span className="flex items-center gap-1">
             <span
@@ -149,7 +150,7 @@ export function ForecastChart({
               x2={W - PAD_X}
               y1={y(v)}
               y2={y(v)}
-              stroke="#eef2f7"
+              stroke="#f0e5d1"
               strokeWidth={0.8}
             />
             <text
@@ -157,7 +158,7 @@ export function ForecastChart({
               y={y(v) + 2.6}
               textAnchor="end"
               fontSize={7.5}
-              fill="#b6c2d1"
+              fill="#847a6a"
             >
               {axisLabel(v)}
             </text>
@@ -168,7 +169,7 @@ export function ForecastChart({
           x2={W - PAD_X}
           y1={zeroY}
           y2={zeroY}
-          stroke="#e2e8f0"
+          stroke="#d3c9b7"
           strokeWidth={1}
         />
 
@@ -179,12 +180,13 @@ export function ForecastChart({
             x2={AXIS_W + firstEstimate * slot}
             y1={PAD_TOP - 6}
             y2={H - PAD_BOTTOM + 4}
-            stroke="#cbd5e1"
+            stroke="#a99e8b"
             strokeWidth={1}
             strokeDasharray="2 2"
           />
         )}
 
+        <Rise base={zeroY}>
         {bars.map((b, i) => {
           const x0 = center(i) - barW / 2;
           const value = b.actual ?? b.estimate?.avg ?? null;
@@ -274,7 +276,7 @@ export function ForecastChart({
                   y={H - 6}
                   textAnchor="middle"
                   fontSize={8.5}
-                  fill={projected ? "#e2e8f0" : forecast ? "#cbd5e1" : "#94a3b8"}
+                  fill={projected ? "#d3c9b7" : forecast ? "#a99e8b" : "#847a6a"}
                 >
                   {b.label}
                 </text>
@@ -283,20 +285,22 @@ export function ForecastChart({
           );
         })}
 
+        </Rise>
+
         {/* The unit the axis numbers are in, stated once. */}
         {unitFrom(format) && (
-          <text x={2} y={8} fontSize={7.5} fill="#b6c2d1">
+          <text x={2} y={8} fontSize={7.5} fill="#847a6a">
             {unitFrom(format)}
           </text>
         )}
       </svg>
 
-      <p className="mt-0.5 text-[11px] text-slate-400">
+      <p className="mt-0.5 text-xs text-slate-500">
         {analysts != null
           ? t("company.forecast.analysts", { count: analysts, period: next.label })
           : t("company.forecast.consensusOn", { period: next.label })}
         {growth != null && (
-          <span className={growth >= 0 ? "text-emerald-600" : "text-rose-600"}>
+          <span className={growth >= 0 ? "text-emerald-700" : "text-rose-600"}>
             {" · "}
             {formatSignedPct(growth)} {t("company.forecast.yoy")}
           </span>

@@ -4,15 +4,10 @@ import type { Position } from "@/lib/excel-parser";
 import type { PriceQuote, Fundamentals } from "@/lib/api";
 import type { Currency } from "@/lib/currency";
 import { convert, formatMoney } from "@/lib/currency";
+import { Choice } from "@/components/Choice";
+import { holdingColor } from "@/lib/palette";
 
 type Slice = { ticker: string; value: number; pct: number };
-
-const COLORS = [
-  "#0d9488", "#0891b2", "#2563eb", "#7c3aed", "#c026d3",
-  "#e11d48", "#ea580c", "#d97706", "#65a30d", "#059669",
-  "#6366f1", "#ec4899", "#f59e0b", "#14b8a6", "#8b5cf6",
-  "#ef4444", "#3b82f6", "#10b981", "#f97316", "#a855f7",
-];
 
 function buildRawValues(
   positions: Position[],
@@ -95,31 +90,40 @@ function buildSectorSlices(
     .sort((a, b) => b.value - a.value);
 }
 
+/** Pale pieces need dark lettering. */
+function darkInk(hex: string): boolean {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  return 0.299 * r + 0.587 * g + 0.114 * b > 140;
+}
+
 function drawPie(
   canvas: HTMLCanvasElement,
   slices: Slice[],
   currency: Currency,
   title: string,
+  /** How much of the turn has been drawn, 0 to 1. */
+  turn = 1,
 ) {
   const dpr = window.devicePixelRatio || 1;
   const W = 700;
   const H = 580;
   canvas.width = W * dpr;
   canvas.height = H * dpr;
-  canvas.style.width = `${W}px`;
-  canvas.style.height = `${H}px`;
+  canvas.style.width = "100%";
+  canvas.style.maxWidth = `${W}px`;
+  canvas.style.aspectRatio = `${W} / ${H}`;
 
   const ctx = canvas.getContext("2d")!;
   ctx.scale(dpr, dpr);
   ctx.clearRect(0, 0, W, H);
 
   // Background
-  ctx.fillStyle = "#ffffff";
+  ctx.fillStyle = "#fffdf8";
   ctx.fillRect(0, 0, W, H);
 
   // Title
-  ctx.fillStyle = "#1e293b";
-  ctx.font = "bold 18px system-ui, sans-serif";
+  ctx.fillStyle = "#221d15";
+  ctx.font = "bold 18px Archivo, system-ui, sans-serif";
   ctx.textAlign = "center";
   ctx.fillText(title, W / 2, 32);
 
@@ -130,21 +134,24 @@ function drawPie(
   let angle = -Math.PI / 2;
   for (let i = 0; i < slices.length; i++) {
     const s = slices[i];
-    const sweep = s.pct * Math.PI * 2;
+    const sweep = s.pct * Math.PI * 2 * turn;
     ctx.beginPath();
     ctx.moveTo(cx, cy);
     ctx.arc(cx, cy, radius, angle, angle + sweep);
     ctx.closePath();
-    ctx.fillStyle = COLORS[i % COLORS.length];
+    ctx.fillStyle = holdingColor(i);
     ctx.fill();
+    ctx.strokeStyle = "#fffdf8";
+    ctx.lineWidth = 2;
+    ctx.stroke();
 
     // Label on slice if big enough
-    if (s.pct > 0.04) {
+    if (s.pct > 0.04 && turn === 1) {
       const mid = angle + sweep / 2;
       const lx = cx + Math.cos(mid) * radius * 0.65;
       const ly = cy + Math.sin(mid) * radius * 0.65;
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 11px system-ui, sans-serif";
+      ctx.fillStyle = darkInk(holdingColor(i)) ? "#221d15" : "#ffffff";
+      ctx.font = "bold 11px Archivo, system-ui, sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText(`${(s.pct * 100).toFixed(1)}%`, lx, ly);
@@ -163,18 +170,18 @@ function drawPie(
     const s = slices[i];
     const y = legendY + i * lineH;
 
-    ctx.fillStyle = COLORS[i % COLORS.length];
+    ctx.fillStyle = holdingColor(i);
     ctx.beginPath();
     ctx.arc(legendX, y, 6, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = "#334155";
-    ctx.font = "bold 13px system-ui, sans-serif";
+    ctx.fillStyle = "#332d22";
+    ctx.font = "bold 13px Archivo, system-ui, sans-serif";
     ctx.textAlign = "left";
     ctx.fillText(s.ticker, legendX + 16, y);
 
-    ctx.fillStyle = "#64748b";
-    ctx.font = "12px system-ui, sans-serif";
+    ctx.fillStyle = "#655c4e";
+    ctx.font = "12px Archivo, system-ui, sans-serif";
     ctx.textAlign = "right";
     const valStr = `${formatMoney(s.value, currency)}  (${(s.pct * 100).toFixed(1)}%)`;
     ctx.fillText(valStr, W - 20, y);
@@ -183,8 +190,8 @@ function drawPie(
   // Total
   const totalY = legendY + slices.length * lineH + 12;
   const total = slices.reduce((s, r) => s + r.value, 0);
-  ctx.fillStyle = "#1e293b";
-  ctx.font = "bold 14px system-ui, sans-serif";
+  ctx.fillStyle = "#221d15";
+  ctx.font = "bold 14px Archivo, system-ui, sans-serif";
   ctx.textAlign = "left";
   ctx.fillText("Total", legendX + 16, totalY);
   ctx.textAlign = "right";
@@ -225,18 +232,29 @@ export function PieChartModal({
         )
       : tickerSlices;
 
+  // Turns open when it appears and when the grouping changes, not on every
+  // price that arrives.
+  const drawn = useRef<string | null>(null);
+  const drawing = JSON.stringify([slices, currency, mode]);
   useEffect(() => {
-    if (canvasRef.current && slices.length > 0) {
-      drawPie(
-        canvasRef.current,
-        slices,
-        currency,
-        mode === "sectors"
-          ? t("dashboard.pieSectorTitle")
-          : t("dashboard.pieTitle"),
-      );
-    }
-  }, [slices, currency, mode, t]);
+    const canvas = canvasRef.current;
+    const [pieces, money, grouping] = JSON.parse(drawing) as [Slice[], Currency, typeof mode];
+    if (!canvas || pieces.length === 0) return;
+    const title = t(grouping === "sectors" ? "dashboard.pieSectorTitle" : "dashboard.pieTitle");
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (still || drawn.current === grouping) return drawPie(canvas, pieces, money, title);
+    drawn.current = grouping;
+    let frame = 0;
+    let start: number | null = null;
+    const step = (now: number) => {
+      start ??= now;
+      const p = Math.min(1, (now - start) / 700);
+      drawPie(canvas, pieces, money, title, p < 1 ? 1 - Math.pow(1 - p, 3) : 1);
+      if (p < 1) frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [drawing, t]);
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -256,12 +274,12 @@ export function PieChartModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#1d1510]/70"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="bg-white rounded-2xl shadow-2xl p-6 max-w-[780px] w-full mx-4 relative">
+      <div className="unfold relative mx-4 w-full max-w-[780px] rounded-xl bg-[#fffdf8] p-5 shadow-2xl sm:p-7">
         <button
           onClick={onClose}
           className="absolute top-3 right-4 text-slate-400 hover:text-slate-700 text-2xl leading-none"
@@ -270,22 +288,16 @@ export function PieChartModal({
         </button>
 
         {hasSectors && (
-          <div className="flex justify-center gap-2 mb-2">
-            {(["tickers", "sectors"] as const).map((m) => (
-              <button
-                key={m}
-                onClick={() => setMode(m)}
-                className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
-                  mode === m
-                    ? "bg-brand-600 text-white"
-                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                }`}
-              >
-                {m === "tickers"
-                  ? t("dashboard.pieByTicker")
-                  : t("dashboard.pieBySector")}
-              </button>
-            ))}
+          <div className="mx-auto mb-3 max-w-xs">
+            <Choice
+              label={t("dashboard.pieButton")}
+              value={mode}
+              onChange={setMode}
+              options={[
+                { value: "tickers", text: t("dashboard.pieByTicker") },
+                { value: "sectors", text: t("dashboard.pieBySector") },
+              ]}
+            />
           </div>
         )}
         {slices.length > 0 ? (

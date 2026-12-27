@@ -1,3 +1,4 @@
+import { Reveal } from "@/components/Reveal";
 import { useTranslation } from "react-i18next";
 import { axisLabel, niceTicks } from "@/lib/axis";
 
@@ -104,11 +105,11 @@ export function TimeSeriesChart({
 
   return (
     <div
-      className={`card ${onExpand ? "cursor-zoom-in transition-shadow hover:shadow-card-hover" : ""}`}
+      className={`card sm:p-5 ${onExpand ? "cursor-zoom-in transition-shadow hover:shadow-card-hover" : ""}`}
       onClick={onExpand}
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <h3 className="text-sm font-medium text-slate-700">{title}</h3>
+        <h3 className="font-semibold text-slate-900">{title}</h3>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           {legend &&
             withData.map((s) => (
@@ -145,7 +146,7 @@ export function TimeSeriesChart({
               x2={W - PAD_X}
               y1={y(v)}
               y2={y(v)}
-              stroke="#eef2f7"
+              stroke="#f0e5d1"
               strokeWidth={0.8}
             />
             <text
@@ -153,7 +154,7 @@ export function TimeSeriesChart({
               y={y(v) + 2.6}
               textAnchor="end"
               fontSize={7.5}
-              fill="#b6c2d1"
+              fill="#847a6a"
             >
               {axisLabel(v)}
             </text>
@@ -174,9 +175,11 @@ export function TimeSeriesChart({
             opacity={0.75}
           />
         ))}
-        {withData.map((s) => (
-          <path key={s.name} d={path(s)} fill="none" stroke={s.color} strokeWidth={1.6} />
-        ))}
+        <Reveal>
+          {withData.map((s) => (
+            <path key={s.name} d={path(s)} fill="none" stroke={s.color} strokeWidth={1.6} />
+          ))}
+        </Reveal>
         {/* Their labels over it, outlined in the card's own colour. A
             company's own median runs through the middle of its data by
             construction, so its label lands on the series every time; drawn
@@ -198,10 +201,10 @@ export function TimeSeriesChart({
           </text>
         ))}
         {/* The scale is on the axis now; these two are the time span. */}
-        <text x={AXIS_W} y={H - 6} fontSize={8.5} fill="#94a3b8">
+        <text x={AXIS_W} y={H - 6} fontSize={8.5} fill="#847a6a">
           {firstYear}
         </text>
-        <text x={W - PAD_X} y={H - 6} textAnchor="end" fontSize={8.5} fill="#94a3b8">
+        <text x={W - PAD_X} y={H - 6} textAnchor="end" fontSize={8.5} fill="#847a6a">
           {lastYear}
         </text>
       </svg>

@@ -245,7 +245,7 @@ export function ScenarioValuation({
   ]);
 
   if (!model) {
-    return <p className="text-xs text-slate-400">{t("common.loading")}</p>;
+    return <p className="text-xs text-slate-500">{t("common.loading")}</p>;
   }
 
   const fmt = (v: number | null | undefined) => formatMoney(v ?? null, qc);
@@ -254,7 +254,7 @@ export function ScenarioValuation({
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-2 flex-wrap">
-        <h4 className="text-sm font-semibold text-slate-800">
+        <h4 className="text-lg font-semibold text-slate-900">
           {t("valuation.title")}
         </h4>
         <SaveBadge state={saveState} />
@@ -346,7 +346,7 @@ export function ScenarioValuation({
           <input
             type="number"
             step="0.01"
-            className="w-28 rounded-md border border-slate-200 px-2 py-1 text-sm"
+            className="w-28 rounded-md border border-[#e0d2b8] bg-white px-2 py-1 text-sm"
             value={
               model.baseEpsOverride != null
                 ? model.baseEpsOverride
@@ -380,7 +380,7 @@ export function ScenarioValuation({
             type="number"
             step="1"
             min="1"
-            className="w-20 rounded-md border border-slate-200 px-2 py-1 text-sm"
+            className="w-20 rounded-md border border-[#e0d2b8] bg-white px-2 py-1 text-sm"
             value={model.years}
             onChange={(e) =>
               patch((m) => ({ ...m, years: Math.max(0, Number(e.target.value) || 0) }))
@@ -441,15 +441,15 @@ function TabBar({
     { id: "sotp", label: t("valuation.tabs.sotp") },
   ];
   return (
-    <div className="flex flex-wrap gap-1 border-b border-slate-200">
+    <div className="flex gap-1 overflow-x-auto border-b border-[#e0d2b8] [scrollbar-width:none]">
       {tabs.map((tb) => (
         <button
           key={tb.id}
           onClick={() => onChange(tb.id)}
-          className={`-mb-px border-b-2 px-3 py-1.5 text-sm font-medium transition-colors ${
+          className={`whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium transition-colors ${
             tab === tb.id
               ? "border-brand-600 text-brand-700"
-              : "border-transparent text-slate-400 hover:text-slate-600"
+              : "border-transparent text-slate-600 hover:text-slate-900"
           }`}
         >
           {tb.label}
@@ -463,7 +463,7 @@ function SaveBadge({ state }: { state: SaveState }) {
   const { t } = useTranslation();
   if (state === "idle") return null;
   return (
-    <span className="text-[11px] text-slate-400">
+    <span className="text-[11px] text-slate-500">
       {state === "saving" ? t("scenario.saving") : t("scenario.saved")}
     </span>
   );
@@ -555,7 +555,7 @@ function ScenarioTable({
                       onChange={(e) => updateScenario(s.id, { color: e.target.value })}
                     />
                     <input
-                      className="w-24 rounded-md border border-slate-200 px-1.5 py-0.5 text-sm"
+                      className="w-24 rounded-md border border-[#e0d2b8] bg-white px-1.5 py-0.5 text-sm"
                       value={s.name}
                       onChange={(e) => updateScenario(s.id, { name: e.target.value })}
                     />
@@ -613,14 +613,14 @@ function ScenarioTable({
         </tbody>
         <tfoot>
           <tr>
-            <td colSpan={3} className="text-xs text-slate-400">
+            <td colSpan={3} className="text-xs text-slate-500">
               {model.scenarios.length < MAX_SCENARIOS && (
                 <button className="text-brand-700 underline" onClick={addScenario}>
                   + {t("scenario.addScenario")}
                 </button>
               )}
             </td>
-            <td className={`text-right text-xs ${probWarn ? "text-amber-600 font-medium" : "text-slate-400"}`}>
+            <td className={`text-right text-xs ${probWarn ? "text-amber-600 font-medium" : "text-slate-500"}`}>
               Σ {result ? Math.round(result.probSum) : 0}%
             </td>
             <td colSpan={4} className="text-xs text-amber-600">
@@ -649,11 +649,11 @@ function NumCell({
       <input
         type="number"
         step={step}
-        className="w-16 rounded-md border border-slate-200 px-1.5 py-0.5 text-sm text-right"
+        className="w-16 rounded-md border border-[#e0d2b8] bg-white px-1.5 py-0.5 text-sm text-right"
         value={value}
         onChange={(e) => onChange(Number(e.target.value) || 0)}
       />
-      {suffix && <span className="text-xs text-slate-400">{suffix}</span>}
+      {suffix && <span className="text-xs text-slate-500">{suffix}</span>}
     </span>
   );
 }
@@ -697,7 +697,7 @@ function DcaSimulator({
       </p>
 
       {buys.length === 0 ? (
-        <p className="mb-2 text-xs text-slate-400">{t("scenario.dcaEmpty")}</p>
+        <p className="mb-2 text-xs text-slate-500">{t("scenario.dcaEmpty")}</p>
       ) : (
         <div className="mb-2 space-y-1.5">
           <div className="flex items-center gap-2 px-0.5 text-xs text-slate-500">
@@ -712,7 +712,7 @@ function DcaSimulator({
                 type="number"
                 step="0.0001"
                 min="0"
-                className="w-24 rounded-md border border-slate-200 px-2 py-1 text-sm"
+                className="w-24 rounded-md border border-[#e0d2b8] bg-white px-2 py-1 text-sm"
                 value={b.shares}
                 onChange={(e) =>
                   updateBuy(b.id, { shares: Math.max(0, Number(e.target.value) || 0) })
@@ -722,7 +722,7 @@ function DcaSimulator({
                 type="number"
                 step="0.01"
                 min="0"
-                className="w-24 rounded-md border border-slate-200 px-2 py-1 text-sm"
+                className="w-24 rounded-md border border-[#e0d2b8] bg-white px-2 py-1 text-sm"
                 value={b.price}
                 onChange={(e) =>
                   updateBuy(b.id, { price: Math.max(0, Number(e.target.value) || 0) })
@@ -934,7 +934,7 @@ function ValuationRuler({
 
 function tone(v: number | null | undefined): string {
   if (v == null) return "";
-  return v > 0 ? "text-emerald-600" : v < 0 ? "text-rose-600" : "";
+  return v > 0 ? "text-emerald-700" : v < 0 ? "text-rose-600" : "";
 }
 
 
@@ -988,11 +988,11 @@ function PctField({
         <input
           type="number"
           step={step}
-          className="w-20 rounded-md border border-slate-200 px-2 py-1 text-sm text-right"
+          className="w-20 rounded-md border border-[#e0d2b8] bg-white px-2 py-1 text-sm text-right"
           value={Number((value * 100).toFixed(4))}
           onChange={(e) => onChange((Number(e.target.value) || 0) / 100)}
         />
-        <span className="text-xs text-slate-400">%</span>
+        <span className="text-xs text-slate-500">%</span>
       </span>
     </label>
   );
@@ -1022,11 +1022,11 @@ function ValField({
           type="number"
           step={step ?? "any"}
           min={min}
-          className="w-24 rounded-md border border-slate-200 px-2 py-1 text-sm text-right"
+          className="w-24 rounded-md border border-[#e0d2b8] bg-white px-2 py-1 text-sm text-right"
           value={value}
           onChange={(e) => onChange(Number(e.target.value) || 0)}
         />
-        {suffix && <span className="text-xs text-slate-400">{suffix}</span>}
+        {suffix && <span className="text-xs text-slate-500">{suffix}</span>}
       </span>
     </label>
   );
@@ -1050,7 +1050,7 @@ function BaseField({
       <input
         type="number"
         step="0.01"
-        className="w-28 rounded-md border border-slate-200 px-2 py-1 text-sm text-right"
+        className="w-28 rounded-md border border-[#e0d2b8] bg-white px-2 py-1 text-sm text-right"
         value={value ?? ""}
         placeholder={placeholder}
         onChange={(e) => {
@@ -1413,7 +1413,7 @@ function ReverseDcfTab({
             </p>
             <p className="text-2xl font-bold" style={{ color: GOLD }}>
               {nf1(implied)}%
-              <span className="ml-1 text-sm font-normal text-slate-400">
+              <span className="ml-1 text-sm font-normal text-slate-500">
                 /{t("dcf.perYear")} · {config.years} {t("dcf.yearsShort")}
               </span>
             </p>
@@ -1608,7 +1608,7 @@ function MonteCarloTab({
           suffix="×"
           onChange={(v) => onChange((c) => ({ ...c, multipleSd: Math.max(0, v) }))}
         />
-        <div className="pb-1 text-[11px] text-slate-400">
+        <div className="pb-1 text-[11px] text-slate-500">
           {t("mc.pointHint", {
             growth: (dcfConfig.growthRate * 100).toFixed(1),
             multiple: dcfConfig.exitMultiple,
@@ -1642,7 +1642,7 @@ function MonteCarloTab({
             </div>
             <div className="rounded-lg border border-slate-200 px-4 py-3">
               <p className="text-xs text-slate-500">{t("mc.p90")}</p>
-              <p className="text-lg font-semibold text-emerald-600">{fmt(result.p90)}</p>
+              <p className="text-lg font-semibold text-emerald-700">{fmt(result.p90)}</p>
             </div>
             <div className="rounded-lg border border-slate-200 px-4 py-3">
               <p className="text-xs text-slate-500">{t("mc.mean")}</p>
@@ -1853,7 +1853,7 @@ function SoTPTab({
           <tbody>
             {config.holdings.length === 0 && (
               <tr>
-                <td colSpan={7} className="py-3 text-center text-xs text-slate-400">
+                <td colSpan={7} className="py-3 text-center text-xs text-slate-500">
                   {t("sotp.empty")}
                 </td>
               </tr>
@@ -1864,7 +1864,7 @@ function SoTPTab({
                 <tr key={h.id}>
                   <td>
                     <input
-                      className="w-28 rounded-md border border-slate-200 px-1.5 py-0.5 text-sm"
+                      className="w-28 rounded-md border border-[#e0d2b8] bg-white px-1.5 py-0.5 text-sm"
                       value={h.name}
                       placeholder={t("sotp.cols.name")}
                       onChange={(e) => updateHolding(h.id, { name: e.target.value })}
@@ -1872,7 +1872,7 @@ function SoTPTab({
                   </td>
                   <td>
                     <input
-                      className="w-20 rounded-md border border-slate-200 px-1.5 py-0.5 text-sm uppercase"
+                      className="w-20 rounded-md border border-[#e0d2b8] bg-white px-1.5 py-0.5 text-sm uppercase"
                       value={h.ticker ?? ""}
                       placeholder="—"
                       onChange={(e) =>
@@ -1887,7 +1887,7 @@ function SoTPTab({
                       <input
                         type="number"
                         step="0.1"
-                        className="w-16 rounded-md border border-slate-200 px-1.5 py-0.5 text-right text-sm"
+                        className="w-16 rounded-md border border-[#e0d2b8] bg-white px-1.5 py-0.5 text-right text-sm"
                         value={Number((h.stakePct * 100).toFixed(4))}
                         onChange={(e) =>
                           updateHolding(h.id, {
@@ -1895,14 +1895,14 @@ function SoTPTab({
                           })
                         }
                       />
-                      <span className="text-xs text-slate-400">%</span>
+                      <span className="text-xs text-slate-500">%</span>
                     </span>
                   </td>
                   <td className="text-right">
                     <input
                       type="number"
                       step="any"
-                      className="w-24 rounded-md border border-slate-200 px-1.5 py-0.5 text-right text-sm"
+                      className="w-24 rounded-md border border-[#e0d2b8] bg-white px-1.5 py-0.5 text-right text-sm"
                       value={h.manualValue ?? ""}
                       placeholder={h.ticker ? t("sotp.auto") : "—"}
                       onChange={(e) =>
@@ -1940,7 +1940,7 @@ function SoTPTab({
                 <button className="text-brand-700 underline" onClick={addHolding}>
                   + {t("sotp.addHolding")}
                 </button>
-                {loading && <span className="ml-3 text-slate-400">{t("sotp.loading")}</span>}
+                {loading && <span className="ml-3 text-slate-500">{t("sotp.loading")}</span>}
               </td>
             </tr>
           </tfoot>
@@ -2016,7 +2016,7 @@ function SoTPTab({
               currentPrice !== 0 && (
                 <p
                   className={`mt-0.5 truncate text-[11px] font-medium ${
-                    result.targetPrice >= currentPrice ? "text-emerald-600" : "text-rose-600"
+                    result.targetPrice >= currentPrice ? "text-emerald-700" : "text-rose-600"
                   }`}
                 >
                   {formatPct(result.targetPrice / currentPrice - 1)} {t("sotp.vsPrice")}
@@ -2030,7 +2030,7 @@ function SoTPTab({
                 result.discountToNav == null
                   ? ""
                   : result.discountToNav > 0
-                    ? "text-emerald-600"
+                    ? "text-emerald-700"
                     : "text-rose-600"
               }`}
             >

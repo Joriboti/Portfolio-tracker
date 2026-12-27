@@ -1483,5 +1483,21 @@
       "GBP": "Lliura esterlina (GBP)",
       "CHF": "Franc suís (CHF)"
     }
+  },
+  "motion": {
+    "range": "Període",
+    "ranges": {
+      "6m": "6 mesos",
+      "1y": "1 any",
+      "3y": "3 anys",
+      "all": "Tot"
+    },
+    "holdings_one": "{{count}} posició",
+    "holdings_other": "{{count}} posicions",
+    "holdingOpen": "Obre {{ticker}}, {{pct}} de la cartera",
+    "gainMade": "De què està fet el guany",
+    "yearHint": "Clica un any per veure qui va pagar",
+    "allYears": "Últims 12 mesos",
+    "inYear": "Per posició el {{year}}"
   }
 }

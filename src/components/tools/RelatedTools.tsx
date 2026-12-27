@@ -22,14 +22,14 @@ export function RelatedTools() {
     to === here ||
     Object.values(ROUTE_SLUGS).some((s) => s.ca === to && Object.values(s).some((slug) => slug === here));
   return (
-    <nav aria-label={t("tools.related")} className="space-y-3 border-t border-slate-200 pt-6">
-      <h2 className="text-sm font-semibold text-slate-900">{t("tools.related")}</h2>
-      <ul className="flex flex-wrap gap-2">
+    <nav aria-label={t("tools.related")} className="mt-12">
+      <h2 className="section-title">{t("tools.related")}</h2>
+      <ul className="mt-4 flex flex-wrap gap-2.5">
         {TOOLS.filter((x) => !isHere(x.to)).map((x) => (
           <li key={x.to}>
             <LocaleLink
               to={x.to}
-              className="inline-block rounded-full border border-slate-200 px-3 py-1.5 text-sm text-slate-600 hover:border-slate-400 hover:text-slate-900"
+              className="chip"
             >
               {t(x.label)}
             </LocaleLink>

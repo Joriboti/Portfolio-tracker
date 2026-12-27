@@ -1,5 +1,6 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { Count } from "@/components/Count";
 import { matchFifo, readOps, type FifoLot } from "@/lib/fifo-calc";
 
 type OpType = "buy" | "sell";
@@ -57,12 +58,13 @@ export function FifoCalculator() {
     n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
   return (
-    <section className="card">
-      <p className="text-sm text-slate-600">{t("fifo.intro")}</p>
+    <section className="card grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+      <div className="min-w-0">
+      <p className="text-slate-700">{t("fifo.intro")}</p>
 
       <div className="mt-4 overflow-x-auto">
         <table className="table-base max-sm:[&_td]:!px-1 max-sm:[&_th]:!px-1">
-          <thead className="bg-slate-50">
+          <thead>
             <tr>
               <th className="text-left">{t("fifo.opType")}</th>
               <th className="text-left">{t("fifo.shares")}</th>
@@ -83,7 +85,7 @@ export function FifoCalculator() {
                       onChange={(e) =>
                         update(op.id, { type: e.target.value as OpType })
                       }
-                      className="rounded-md border border-slate-200 px-2 py-1 text-sm bg-white"
+                      className="rounded-lg border border-[#e0d2b8] bg-white px-2 py-2 text-sm"
                     >
                       <option value="buy">{t("fifo.buy")}</option>
                       <option value="sell">{t("fifo.sell")}</option>
@@ -96,7 +98,7 @@ export function FifoCalculator() {
                       step="any"
                       value={op.shares}
                       onChange={(e) => update(op.id, { shares: e.target.value })}
-                      className="w-14 rounded-md border border-slate-200 px-1.5 sm:w-24 sm:px-2 py-1 text-sm text-right"
+                      className="w-14 rounded-lg border border-[#e0d2b8] bg-white px-1.5 sm:w-24 sm:px-2 py-2 text-sm text-right"
                     />
                   </td>
                   <td>
@@ -106,7 +108,7 @@ export function FifoCalculator() {
                       step="any"
                       value={op.price}
                       onChange={(e) => update(op.id, { price: e.target.value })}
-                      className="w-14 rounded-md border border-slate-200 px-1.5 sm:w-24 sm:px-2 py-1 text-sm text-right"
+                      className="w-14 rounded-lg border border-[#e0d2b8] bg-white px-1.5 sm:w-24 sm:px-2 py-2 text-sm text-right"
                     />
                   </td>
                   <td>
@@ -118,7 +120,7 @@ export function FifoCalculator() {
                       placeholder="0"
                       aria-label={t("fifo.fee")}
                       onChange={(e) => update(op.id, { fee: e.target.value })}
-                      className="w-11 rounded-md border border-slate-200 px-1.5 sm:w-20 sm:px-2 py-1 text-sm text-right"
+                      className="w-11 rounded-lg border border-[#e0d2b8] bg-white px-1.5 sm:w-20 sm:px-2 py-2 text-sm text-right"
                     />
                   </td>
                   <td className="text-right tabular-nums">
@@ -129,7 +131,7 @@ export function FifoCalculator() {
                     ) : c?.result != null ? (
                       <span
                         className={
-                          c.result >= 0 ? "text-emerald-600" : "text-rose-600"
+                          c.result >= 0 ? "text-emerald-700" : "text-rose-600"
                         }
                       >
                         {fmt(c.result)}
@@ -155,28 +157,33 @@ export function FifoCalculator() {
       </div>
 
       <div className="mt-3 flex flex-wrap gap-3">
-        <button onClick={addRow} className="btn-ghost text-xs px-3 py-1.5">
+        <button onClick={addRow} className="btn-ghost">
           + {t("fifo.addRow")}
         </button>
-        <button onClick={loadExample} className="btn-ghost text-xs px-3 py-1.5">
+        <button onClick={loadExample} className="btn-ghost">
           {t("fifo.example")}
         </button>
-        <button onClick={reset} className="btn-ghost text-xs px-3 py-1.5">
+        <button onClick={reset} className="btn-ghost">
           {t("fifo.reset")}
         </button>
       </div>
 
-      {lots.length > 0 && <LotStrip lots={lots} fmt={fmt} />}
+      </div>
 
-      <dl className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <Stat label={t("fifo.remaining")} value={fmt(remainingShares)} />
-        <Stat label={t("fifo.remainingCost")} value={fmt(remainingCost)} />
+      <div className="flex flex-col rounded-xl bg-[#1d1510] p-5 sm:p-7">
+      <LotStrip lots={lots} fmt={fmt} />
+
+      <dl className="mt-auto grid grid-cols-2 gap-x-6 gap-y-5 pt-8">
         <Stat
           label={t("fifo.totalRealized")}
-          value={fmt(totalRealized)}
-          tone={totalRealized >= 0 ? "pos" : "neg"}
+          value={<Count value={totalRealized} format={fmt} ms={400} />}
+          tone={totalRealized > 0 ? "pos" : totalRealized < 0 ? "neg" : undefined}
+          big
         />
+        <Stat label={t("fifo.remaining")} value={<Count value={remainingShares} format={fmt} ms={400} />} />
+        <Stat label={t("fifo.remainingCost")} value={<Count value={remainingCost} format={fmt} ms={400} />} />
       </dl>
+      </div>
     </section>
   );
 }
@@ -185,27 +192,35 @@ export function FifoCalculator() {
 function LotStrip({ lots, fmt }: { lots: FifoLot[]; fmt: (n: number) => string }) {
   const { t } = useTranslation();
   return (
-    <div className="mt-5">
-      <p className="text-sm text-slate-600">{t("fifo.lots")}</p>
-      <ol className="mt-2 flex gap-1">
-        {lots.map((lot, i) => (
-          <li key={i} className="min-w-0" style={{ flex: `${lot.bought} 1 0%` }}>
-            <div className="relative h-9 overflow-hidden rounded bg-brand-500">
-              <div
-                className="absolute inset-y-0 left-0 bg-slate-800 transition-[width] duration-500 ease-out motion-reduce:transition-none"
-                style={{ width: `${(1 - lot.left / lot.bought) * 100}%` }}
-              />
-            </div>
-            <p className="mt-1 truncate text-xs tabular-nums text-slate-600">
-              {t("fifo.lotLeft", {
-                left: lot.left.toLocaleString(undefined, { maximumFractionDigits: 4 }),
-                bought: lot.bought.toLocaleString(undefined, { maximumFractionDigits: 4 }),
-                price: fmt(lot.price),
-              })}
-            </p>
-          </li>
-        ))}
-      </ol>
+    <div>
+      <p className="text-sm text-[#c9bda9]">{t("fifo.lots")}</p>
+      {lots.length === 0 ? (
+        <div className="mt-3 h-14 rounded border-2 border-dashed border-white/20" aria-hidden="true" />
+      ) : (
+        <ol className="mt-3 flex gap-1">
+          {lots.map((lot, i) => (
+            <li
+              key={i}
+              className="min-w-0 transition-[flex-grow] duration-500 ease-out motion-reduce:transition-none"
+              style={{ flex: `${lot.bought} 1 0%` }}
+            >
+              <div className="relative h-14 overflow-hidden rounded bg-brand-500">
+                <div
+                  className="absolute inset-y-0 left-0 bg-[#54402f] transition-[width] duration-500 ease-out motion-reduce:transition-none"
+                  style={{ width: `${(1 - lot.left / lot.bought) * 100}%` }}
+                />
+              </div>
+              <p className="mt-1.5 truncate text-xs tabular-nums text-[#c9bda9]">
+                {t("fifo.lotLeft", {
+                  left: lot.left.toLocaleString(undefined, { maximumFractionDigits: 4 }),
+                  bought: lot.bought.toLocaleString(undefined, { maximumFractionDigits: 4 }),
+                  price: fmt(lot.price),
+                })}
+              </p>
+            </li>
+          ))}
+        </ol>
+      )}
     </div>
   );
 }
@@ -214,21 +229,19 @@ function Stat({
   label,
   value,
   tone,
+  big = false,
 }: {
   label: string;
-  value: string;
+  value: ReactNode;
   tone?: "pos" | "neg";
+  big?: boolean;
 }) {
   return (
-    <div className="rounded-lg border border-slate-200 bg-slate-50/60 px-3 py-2">
-      <dt className="text-xs text-slate-500">{label}</dt>
+    <div className={big ? "col-span-2" : "border-t border-white/15 pt-3"}>
+      <dt className="text-sm text-[#a99e8c]">{label}</dt>
       <dd
-        className={`mt-0.5 text-lg font-semibold tabular-nums ${
-          tone === "pos"
-            ? "text-emerald-600"
-            : tone === "neg"
-              ? "text-rose-600"
-              : "text-slate-900"
+        className={`mt-0.5 font-semibold tabular-nums ${big ? "font-display text-4xl tracking-tight sm:text-5xl" : "text-xl"} ${
+          tone === "pos" ? "text-[#7fd0a3]" : tone === "neg" ? "text-[#ff9a8f]" : "text-[#f3ead9]"
         }`}
       >
         {value}

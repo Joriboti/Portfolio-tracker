@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import i18n from "@/lib/i18n";
 import { calculateSimpleDCF, impliedGrowth } from "@/lib/dcf";
@@ -6,6 +6,7 @@ import { grahamValue, grahamGrowthClamped, GRAHAM_GROWTH_CAP } from "@/lib/graha
 import { monteCarloSimpleDCF } from "@/lib/montecarlo";
 import { numberLocale } from "@/lib/money";
 import { useDisplayCurrency } from "@/lib/preferences";
+import { Count } from "@/components/Count";
 import { CurrencySwitcher } from "@/components/CurrencySwitcher";
 
 // Self-contained, signup-free calculator widgets for the tool landing pages
@@ -46,17 +47,22 @@ function Field({
   onChange,
   suffix,
   step = "any",
+  slide,
 }: {
   label: string;
   value: string;
   onChange: (v: string) => void;
   suffix?: string;
   step?: string;
+  /** Lowest, highest and step of the slider under the box, where one helps. */
+  slide?: [number, number, number];
 }) {
+  const at = num(value);
   return (
-    <label className="flex flex-col gap-1 text-sm">
-      <span className="font-medium text-slate-700">{label}</span>
-      <span className="flex items-center rounded-lg border border-slate-300 bg-white focus-within:ring-2 focus-within:ring-brand-400">
+    <div className="text-sm">
+    <label className="flex flex-col gap-1.5">
+      <span className="text-slate-700">{label}</span>
+      <span className="flex items-center rounded-lg border border-[#e0d2b8] bg-white focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-500/40">
         <input
           type="number"
           inputMode="decimal"
@@ -65,38 +71,93 @@ function Field({
           onChange={(e) => onChange(e.target.value)}
           className="w-full rounded-lg bg-transparent px-3 py-2 outline-none"
         />
-        {suffix ? <span className="px-3 text-slate-400">{suffix}</span> : null}
+        {suffix ? <span className="px-3 text-slate-500">{suffix}</span> : null}
       </span>
     </label>
-  );
-}
-
-function Stat({ label, value, accent }: { label: string; value: string; accent?: boolean }) {
-  return (
-    <div
-      className={`rounded-xl p-4 ${
-        accent ? "bg-brand-600 text-white" : "bg-slate-50 ring-1 ring-slate-200"
-      }`}
-    >
-      <div className={`text-xs ${accent ? "text-brand-50" : "text-slate-500"}`}>{label}</div>
-      <div className="mt-1 text-2xl font-semibold tabular-nums">{value}</div>
+    {slide && (
+      <input
+        type="range"
+        aria-label={label}
+        min={slide[0]}
+        max={slide[1]}
+        step={slide[2]}
+        value={Number.isFinite(at) ? at : slide[0]}
+        onChange={(e) => onChange(e.target.value)}
+        className="slider"
+        style={
+          {
+            "--filled": `${Math.min(100, Math.max(0, (((Number.isFinite(at) ? at : slide[0]) - slide[0]) / (slide[1] - slide[0])) * 100))}%`,
+          } as CSSProperties
+        }
+      />
+    )}
     </div>
   );
 }
 
-function Shell({ children }: { children: React.ReactNode }) {
+function Stat({ label, value, accent }: { label: string; value: ReactNode; accent?: boolean }) {
+  return (
+    <div className={accent ? "order-first w-full" : "border-t border-white/15 pt-3"}>
+      <p className="text-sm text-[#c9bda9]">{label}</p>
+      <p
+        className={`mt-0.5 font-semibold tabular-nums ${
+          accent
+            ? "break-words font-display text-4xl tracking-tight text-[#f3ead9] sm:text-5xl"
+            : "text-xl text-[#f3ead9]"
+        }`}
+      >
+        {value}
+      </p>
+    </div>
+  );
+}
+
+// What you put in on the left, what comes out on the right.
+function Shell({ results, note, children }: { results: ReactNode; note: ReactNode; children: ReactNode }) {
   const { t } = useTranslation();
   return (
-    <div className="card">
-      <div className="mb-4 flex justify-end">
-        <div className="flex items-center gap-2.5">
-          <span className="text-xs text-slate-500">{t("currencySwitcher.label")}</span>
+    <div className="card grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+      <div>
+        <div className="mb-5 flex items-center gap-2.5">
+          <span className="text-sm text-slate-600">{t("currencySwitcher.label")}</span>
           <CurrencySwitcher />
         </div>
+        {children}
       </div>
-      {children}
+      <div className="flex flex-col gap-5 rounded-xl bg-[#1d1510] p-5 sm:p-7">
+        {results}
+        <div className="mt-auto pt-2 text-xs leading-relaxed text-[#a99e8c]">{note}</div>
+      </div>
     </div>
   );
+}
+
+/** Two amounts as two bars on one scale. */
+function Versus({ rows }: { rows: { label: string; value: number; text: string; color: string }[] }) {
+  const max = Math.max(...rows.map((r) => (Number.isFinite(r.value) ? r.value : 0)), 0.0001);
+  return (
+    <dl className="space-y-3 text-sm">
+      {rows.map((r) => (
+        <div key={r.label}>
+          <div className="flex justify-between gap-4">
+            <dt className="text-[#c9bda9]">{r.label}</dt>
+            <dd className="font-semibold tabular-nums text-[#f3ead9]">{r.text}</dd>
+          </div>
+          <div className="mt-1.5 h-4 overflow-hidden rounded-sm bg-white/10" aria-hidden="true">
+            <div
+              className="h-full rounded-sm transition-[width] duration-500 ease-out motion-reduce:transition-none"
+              style={{ width: `${(Math.max(0, Number.isFinite(r.value) ? r.value : 0) / max) * 100}%`, background: r.color }}
+            />
+          </div>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/** A figure that glides to its new value, or a dash when there is none. */
+function Moving({ value, format }: { value: number | null; format: (v: number) => string }) {
+  return value != null && Number.isFinite(value) ? <Count value={value} format={format} ms={350} /> : <>—</>;
 }
 
 export function DcfCalculator() {
@@ -123,21 +184,32 @@ export function DcfCalculator() {
   );
 
   return (
-    <Shell>
-      <div className="grid gap-3 sm:grid-cols-3">
+    <Shell
+      note={t("calc.notes.dcf")}
+      results={
+        <>
+          <Stat label={t("calc.stats.fairValue")} value={<Moving value={r.fairValue} format={money} />} accent />
+          <Versus
+            rows={[
+              { label: t("calc.stats.fairValue"), value: r.fairValue, text: money(r.fairValue), color: "#e76b1c" },
+              { label: t("calc.fields.currentPrice"), value: num(price), text: money(num(price)), color: "#f3ead9" },
+            ]}
+          />
+          <div className="grid grid-cols-2 gap-6">
+            <Stat label={t("calc.stats.upside")} value={<Moving value={r.upsideVsPrice} format={pct} />} />
+            <Stat label={t("calc.stats.impliedReturn")} value={<Moving value={r.impliedReturn} format={pct} />} />
+          </div>
+        </>
+      }
+    >
+      <div className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
         <Field label={t("calc.fields.epsFcf")} value={eps} onChange={setEps} suffix={symbol} />
-        <Field label={t("calc.fields.growth")} value={growth} onChange={setGrowth} suffix="%" />
-        <Field label={t("calc.fields.years")} value={years} onChange={setYears} />
-        <Field label={t("calc.fields.exitMultiple")} value={mult} onChange={setMult} suffix="×" />
-        <Field label={t("calc.fields.requiredReturn")} value={ret} onChange={setRet} suffix="%" />
+        <Field label={t("calc.fields.growth")} value={growth} onChange={setGrowth} suffix="%" slide={[0, 40, 0.5]} />
+        <Field label={t("calc.fields.years")} value={years} onChange={setYears} slide={[1, 40, 1]} />
+        <Field label={t("calc.fields.exitMultiple")} value={mult} onChange={setMult} suffix="×" slide={[5, 50, 0.5]} />
+        <Field label={t("calc.fields.requiredReturn")} value={ret} onChange={setRet} suffix="%" slide={[1, 25, 0.5]} />
         <Field label={t("calc.fields.currentPrice")} value={price} onChange={setPrice} suffix={symbol} />
       </div>
-      <div className="mt-5 grid gap-3 sm:grid-cols-3">
-        <Stat label={t("calc.stats.fairValue")} value={money(r.fairValue)} accent />
-        <Stat label={t("calc.stats.upside")} value={r.upsideVsPrice == null ? "—" : pct(r.upsideVsPrice)} />
-        <Stat label={t("calc.stats.impliedReturn")} value={r.impliedReturn == null ? "—" : pct(r.impliedReturn)} />
-      </div>
-      <p className="mt-3 text-xs text-slate-400">{t("calc.notes.dcf")}</p>
     </Shell>
   );
 }
@@ -164,18 +236,21 @@ export function ReverseDcfCalculator() {
   );
 
   return (
-    <Shell>
-      <div className="grid gap-3 sm:grid-cols-3">
+    <Shell
+      note={t("calc.notes.reverse")}
+      results={
+        <>
+          <Stat label={t("calc.stats.impliedGrowth")} value={<Moving value={g} format={pct} />} accent />
+        </>
+      }
+    >
+      <div className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
         <Field label={t("calc.fields.currentPrice")} value={price} onChange={setPrice} suffix={symbol} />
         <Field label={t("calc.fields.epsFcf")} value={eps} onChange={setEps} suffix={symbol} />
-        <Field label={t("calc.fields.years")} value={years} onChange={setYears} />
-        <Field label={t("calc.fields.exitMultiple")} value={mult} onChange={setMult} suffix="×" />
-        <Field label={t("calc.fields.requiredReturn")} value={ret} onChange={setRet} suffix="%" />
+        <Field label={t("calc.fields.years")} value={years} onChange={setYears} slide={[1, 40, 1]} />
+        <Field label={t("calc.fields.exitMultiple")} value={mult} onChange={setMult} suffix="×" slide={[5, 50, 0.5]} />
+        <Field label={t("calc.fields.requiredReturn")} value={ret} onChange={setRet} suffix="%" slide={[1, 25, 0.5]} />
       </div>
-      <div className="mt-5">
-        <Stat label={t("calc.stats.impliedGrowth")} value={g == null ? "—" : pct(g)} accent />
-      </div>
-      <p className="mt-3 text-xs text-slate-400">{t("calc.notes.reverse")}</p>
     </Shell>
   );
 }
@@ -191,19 +266,23 @@ export function GrahamCalculator() {
   const clamped = grahamGrowthClamped(num(growth));
 
   return (
-    <Shell>
-      <div className="grid gap-3 sm:grid-cols-3">
+    <Shell
+      note={
+        <>
+          {t("calc.notes.graham")} {clamped ? t("calc.notes.grahamCapped", { cap: GRAHAM_GROWTH_CAP }) : ""}
+        </>
+      }
+      results={
+        <>
+          <Stat label={t("calc.stats.graham")} value={<Moving value={v} format={money} />} accent />
+        </>
+      }
+    >
+      <div className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
         <Field label={t("calc.fields.trailingEps")} value={eps} onChange={setEps} suffix={symbol} />
-        <Field label={t("calc.fields.expectedGrowth")} value={growth} onChange={setGrowth} suffix="%" />
-        <Field label={t("calc.fields.aaaYield")} value={aaa} onChange={setAaa} suffix="%" />
+        <Field label={t("calc.fields.expectedGrowth")} value={growth} onChange={setGrowth} suffix="%" slide={[0, 25, 0.5]} />
+        <Field label={t("calc.fields.aaaYield")} value={aaa} onChange={setAaa} suffix="%" slide={[1, 10, 0.1]} />
       </div>
-      <div className="mt-5">
-        <Stat label={t("calc.stats.graham")} value={money(v ?? NaN)} accent />
-      </div>
-      <p className="mt-3 text-xs text-slate-400">
-        {t("calc.notes.graham")}{" "}
-        {clamped ? t("calc.notes.grahamCapped", { cap: GRAHAM_GROWTH_CAP }) : ""}
-      </p>
     </Shell>
   );
 }
@@ -232,19 +311,26 @@ export function CompoundGrowthCalculator() {
   }, [initial, monthly, ret, years]);
 
   return (
-    <Shell>
-      <div className="grid gap-3 sm:grid-cols-2">
+    <Shell
+      note={t("calc.notes.compound")}
+      results={
+        <>
+          <Stat label={t("calc.stats.futureValue")} value={<Moving value={out.future} format={money} />} accent />
+          <Versus
+            rows={[
+              { label: t("calc.stats.contributed"), value: out.contributed, text: money(out.contributed), color: "#f3ead9" },
+              { label: t("calc.stats.investmentGrowth"), value: out.growth, text: money(out.growth), color: "#e76b1c" },
+            ]}
+          />
+        </>
+      }
+    >
+      <div className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
         <Field label={t("calc.fields.initial")} value={initial} onChange={setInitial} suffix={symbol} />
         <Field label={t("calc.fields.monthly")} value={monthly} onChange={setMonthly} suffix={symbol} />
-        <Field label={t("calc.fields.expectedReturn")} value={ret} onChange={setRet} suffix="%" />
-        <Field label={t("calc.fields.years")} value={years} onChange={setYears} />
+        <Field label={t("calc.fields.expectedReturn")} value={ret} onChange={setRet} suffix="%" slide={[0, 15, 0.5]} />
+        <Field label={t("calc.fields.years")} value={years} onChange={setYears} slide={[1, 40, 1]} />
       </div>
-      <div className="mt-5 grid gap-3 sm:grid-cols-3">
-        <Stat label={t("calc.stats.futureValue")} value={money(out.future)} accent />
-        <Stat label={t("calc.stats.contributed")} value={money(out.contributed)} />
-        <Stat label={t("calc.stats.investmentGrowth")} value={money(out.growth)} />
-      </div>
-      <p className="mt-3 text-xs text-slate-400">{t("calc.notes.compound")}</p>
     </Shell>
   );
 }
@@ -281,40 +367,49 @@ export function MonteCarloCalculator() {
   const maxCount = Math.max(1, ...res.bins.map((b) => b.count));
 
   return (
-    <Shell>
-      <div className="grid gap-3 sm:grid-cols-4">
+    <Shell
+      note={
+        <div className="flex items-center justify-between gap-4">
+          <span>{t("calc.notes.mcRuns", { runs: res.runs.toLocaleString(i18n.language) })}</span>
+          <button onClick={() => setSeed((s) => s + 1)} className="btn-dark shrink-0">
+            {t("calc.rerun")}
+          </button>
+        </div>
+      }
+      results={
+        <>
+          <Stat label={t("calc.stats.p50")} value={<Moving value={res.p50} format={money} />} accent />
+          <div className="flex h-36 items-end gap-0.5" aria-hidden>
+            {res.bins.map((b, i) => {
+              const mid = (b.x0 + b.x1) / 2;
+              return (
+                <div
+                  key={i}
+                  className={`flex-1 rounded-t transition-[height] duration-500 ease-out hover:bg-[#f3ead9] motion-reduce:transition-none ${
+                    mid >= res.p10 && mid <= res.p90 ? "bg-brand-500" : "bg-[#6b4427]"
+                  }`}
+                  style={{ height: `${(b.count / maxCount) * 100}%` }}
+                  title={`${money(b.x0)}–${money(b.x1)}: ${b.count}`}
+                />
+              );
+            })}
+          </div>
+          <div className="grid grid-cols-2 gap-6">
+            <Stat label={t("calc.stats.p10")} value={<Moving value={res.p10} format={money} />} />
+            <Stat label={t("calc.stats.p90")} value={<Moving value={res.p90} format={money} />} />
+          </div>
+        </>
+      }
+    >
+      <div className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
         <Field label={t("calc.fields.forwardEps")} value={eps} onChange={setEps} suffix={symbol} />
-        <Field label={t("calc.fields.growthMean")} value={growth} onChange={setGrowth} suffix="%" />
-        <Field label={t("calc.fields.growthSd")} value={growthSd} onChange={setGrowthSd} suffix="pp" />
-        <Field label={t("calc.fields.years")} value={years} onChange={setYears} />
-        <Field label={t("calc.fields.multipleMean")} value={mult} onChange={setMult} suffix="×" />
-        <Field label={t("calc.fields.multipleSd")} value={multSd} onChange={setMultSd} suffix="×" />
-        <Field label={t("calc.fields.requiredReturn")} value={ret} onChange={setRet} suffix="%" />
+        <Field label={t("calc.fields.growthMean")} value={growth} onChange={setGrowth} suffix="%" slide={[0, 40, 0.5]} />
+        <Field label={t("calc.fields.growthSd")} value={growthSd} onChange={setGrowthSd} suffix="pp" slide={[0, 15, 0.5]} />
+        <Field label={t("calc.fields.years")} value={years} onChange={setYears} slide={[1, 40, 1]} />
+        <Field label={t("calc.fields.multipleMean")} value={mult} onChange={setMult} suffix="×" slide={[5, 50, 0.5]} />
+        <Field label={t("calc.fields.multipleSd")} value={multSd} onChange={setMultSd} suffix="×" slide={[0, 20, 0.5]} />
+        <Field label={t("calc.fields.requiredReturn")} value={ret} onChange={setRet} suffix="%" slide={[1, 25, 0.5]} />
         <Field label={t("calc.fields.currentPrice")} value={price} onChange={setPrice} suffix={symbol} />
-      </div>
-      <div className="mt-5 grid gap-3 sm:grid-cols-3">
-        <Stat label={t("calc.stats.p10")} value={money(res.p10)} />
-        <Stat label={t("calc.stats.p50")} value={money(res.p50)} accent />
-        <Stat label={t("calc.stats.p90")} value={money(res.p90)} />
-      </div>
-      <div className="mt-4 flex h-24 items-end gap-0.5" aria-hidden>
-        {res.bins.map((b, i) => (
-          <div
-            key={i}
-            className="flex-1 rounded-t bg-brand-300"
-            style={{ height: `${(b.count / maxCount) * 100}%` }}
-            title={`${money(b.x0)}–${money(b.x1)}: ${b.count}`}
-          />
-        ))}
-      </div>
-      <div className="mt-3 flex items-center justify-between text-xs text-slate-400">
-        <span>{t("calc.notes.mcRuns", { runs: res.runs.toLocaleString(i18n.language) })}</span>
-        <button
-          onClick={() => setSeed((s) => s + 1)}
-          className="rounded-md border border-slate-300 px-3 py-1 font-medium text-slate-600 hover:bg-slate-50"
-        >
-          {t("calc.rerun")}
-        </button>
       </div>
     </Shell>
   );

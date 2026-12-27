@@ -1,3 +1,4 @@
+import { PageBand, PageBody } from "@/components/PageBand";
 import { useMemo, type ReactNode } from "react";
 import { LocaleLink } from "@/components/LocaleLink";
 import { useSeo } from "@/lib/seo";
@@ -1253,18 +1254,18 @@ export function TrustPage({ id, locale }: { id: TrustId; locale: Locale }) {
   });
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10 space-y-8">
-      <header>
-        <h1 className="text-3xl font-bold tracking-tight text-slate-900">{copy.h1}</h1>
-        <p className="mt-2 text-slate-600">{copy.lead}</p>
-      </header>
-
+    <>
+      <PageBand title={copy.h1} lead={<p>{copy.lead}</p>} />
+      <PageBody>
+      <div className="guide [&>section:first-child]:border-t-0 [&>section:first-child]:pt-0">
       {copy.sections.map((s) => (
-        <section key={s.title} className="space-y-3">
-          <h2 className="text-xl font-semibold text-slate-900">{s.title}</h2>
-          <div className="space-y-3 text-sm leading-relaxed text-slate-600">{s.body}</div>
+        <section key={s.title}>
+          <h2>{s.title}</h2>
+          <div className="space-y-3 leading-relaxed text-slate-700">{s.body}</div>
         </section>
       ))}
-    </div>
+      </div>
+      </PageBody>
+    </>
   );
 }

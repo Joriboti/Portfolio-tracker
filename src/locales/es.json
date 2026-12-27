@@ -1483,5 +1483,21 @@
       "GBP": "Libra esterlina (GBP)",
       "CHF": "Franco suizo (CHF)"
     }
+  },
+  "motion": {
+    "range": "Periodo",
+    "ranges": {
+      "6m": "6 meses",
+      "1y": "1 año",
+      "3y": "3 años",
+      "all": "Todo"
+    },
+    "holdings_one": "{{count}} posición",
+    "holdings_other": "{{count}} posiciones",
+    "holdingOpen": "Abrir {{ticker}}, {{pct}} de la cartera",
+    "gainMade": "De qué está hecha la ganancia",
+    "yearHint": "Haz clic en un año para ver quién pagó",
+    "allYears": "Últimos 12 meses",
+    "inYear": "Por posición en {{year}}"
   }
 }

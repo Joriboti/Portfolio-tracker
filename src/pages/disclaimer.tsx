@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router-dom";
+import { PageBand, PageBody } from "@/components/PageBand";
 import { LocaleLink } from "@/components/LocaleLink";
 import { useTranslation } from "react-i18next";
 import { useSeo } from "@/lib/seo";
@@ -25,36 +26,28 @@ export function DisclaimerPage() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-10">
-      <div className="card border-amber-200 bg-amber-50">
-        <h1 className="text-xl font-semibold text-amber-900">
-          {t("disclaimer.title")}
-        </h1>
-        <p className="mt-3 font-medium text-amber-900">
-          {t("disclaimer.important")}
-        </p>
-        <div className="mt-4 space-y-3 text-sm text-amber-900/90">
+    <>
+      <PageBand title={t("disclaimer.title")} lead={<p>{t("disclaimer.important")}</p>} />
+      <PageBody>
+        <div className="max-w-2xl space-y-4 leading-relaxed text-slate-700">
           <p>{t("disclaimer.p1")}</p>
           <p>
             {t("disclaimer.p2")}{" "}
-            <LocaleLink
-              to="/upload"
-              className="underline font-medium hover:text-amber-700"
-            >
-              {t("nav.howTo")} →
+            <LocaleLink to="/upload" className="arrow-link text-brand-700">
+              {t("nav.howTo")}
             </LocaleLink>
           </p>
           <p>{t("disclaimer.p3")}</p>
         </div>
-        <div className="mt-6 flex gap-3">
-          <button onClick={accept} className="btn-primary">
+        <div className="mt-8 flex flex-wrap gap-3">
+          <button onClick={accept} className="btn-primary px-6 py-3 text-base">
             {t("disclaimer.ack")}
           </button>
-          <LocaleLink to="/" className="btn-ghost">
+          <LocaleLink to="/" className="btn-ghost px-6 py-3 text-base">
             {t("nav.home")}
           </LocaleLink>
         </div>
-      </div>
-    </div>
+      </PageBody>
+    </>
   );
 }

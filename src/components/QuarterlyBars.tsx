@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { Rise } from "@/components/Reveal";
 import { useTranslation } from "react-i18next";
 import { axisLabel, niceTicks, unitFrom } from "@/lib/axis";
 
@@ -59,6 +61,7 @@ export function QuarterlyBars({
   estimateLabel?: string;
 }) {
   const { t } = useTranslation();
+  const [hover, setHover] = useState<number | null>(null);
   const est = series.length === 1 ? (estimate ?? null) : null;
   // The ghost bar occupies a real slot on the x axis, so it widens the grid and
   // participates in the extent — otherwise a consensus above the current high
@@ -121,12 +124,18 @@ export function QuarterlyBars({
 
   return (
     <div
-      className={`card ${onExpand ? "cursor-zoom-in transition-shadow hover:shadow-card-hover" : ""}`}
+      className={`card sm:p-5 ${onExpand ? "cursor-zoom-in transition-shadow hover:shadow-card-hover" : ""}`}
       onClick={onExpand}
     >
       <div className="flex items-baseline justify-between gap-2">
-        <h3 className="text-sm font-medium text-slate-700">{title}</h3>
-        <div className="flex items-center gap-2.5 text-[10px] text-slate-500">
+        <h3 className="font-semibold text-slate-900">{title}</h3>
+        {hover != null && (
+          <p className="ml-auto whitespace-nowrap text-xs font-semibold tabular-nums text-slate-900" aria-hidden="true">
+            <span className="mr-2 font-normal text-slate-600">{labels[hover]}</span>
+            {series.map((s) => (s.values[hover] == null ? "—" : format(s.values[hover]!))).join(" · ")}
+          </p>
+        )}
+        <div className={`flex items-center gap-2.5 text-[11px] text-slate-600 ${hover != null && !onExpand ? "hidden" : ""} ${hover != null ? "[&>span]:hidden" : ""}`}>
           {series.length > 1 &&
             series.map((s) => (
               <span key={s.name} className="flex items-center gap-1">
@@ -175,7 +184,7 @@ export function QuarterlyBars({
               x2={W - PAD_X}
               y1={y(v)}
               y2={y(v)}
-              stroke="#eef2f7"
+              stroke="#f0e5d1"
               strokeWidth={0.8}
             />
             <text
@@ -183,14 +192,15 @@ export function QuarterlyBars({
               y={y(v) + 2.6}
               textAnchor="end"
               fontSize={7.5}
-              fill="#b6c2d1"
+              fill="#847a6a"
             >
               {axisLabel(v)}
             </text>
           </g>
         ))}
         {/* zero line, drawn over the grid — it is where the bars stand */}
-        <line x1={x0Axis} x2={W - PAD_X} y1={zeroY} y2={zeroY} stroke="#e2e8f0" strokeWidth={1} />
+        <line x1={x0Axis} x2={W - PAD_X} y1={zeroY} y2={zeroY} stroke="#d3c9b7" strokeWidth={1} />
+        <Rise base={zeroY}>
         {labels.map((label, i) => {
           const x0 = x0Axis + i * slot + groupGap / 2;
           let stackUp = 0;
@@ -229,26 +239,34 @@ export function QuarterlyBars({
                     height={Math.max(0.5, bh)}
                     rx={1.5}
                     fill={fill}
-                    opacity={0.9}
+                    opacity={hover == null ? 0.9 : hover === i ? 1 : 0.35}
+                    className="transition-opacity duration-150"
                   >
                     <title>{`${label}${series.length > 1 ? ` · ${s.name}` : ""}: ${format(v)}`}</title>
                   </rect>
                 );
               })}
-              {showLabel(i) && (
-                <text
-                  x={x0 + groupW / 2}
-                  y={H - 5}
-                  textAnchor="middle"
-                  fontSize={8.5}
-                  fill="#94a3b8"
-                >
-                  {label}
-                </text>
-              )}
             </g>
           );
         })}
+        </Rise>
+        {labels.map((label, i) => (
+          <g key={`${label}-${i}`} onPointerEnter={() => setHover(i)} onPointerLeave={() => setHover(null)}>
+            {/* the whole column answers, not just the bar */}
+            <rect x={x0Axis + i * slot} y={0} width={slot} height={H} fill="transparent" />
+            {showLabel(i) && (
+              <text
+                x={x0Axis + i * slot + slot / 2}
+                y={H - 5}
+                textAnchor="middle"
+                fontSize={8.5}
+                fill="#847a6a"
+              >
+                {label}
+              </text>
+            )}
+          </g>
+        ))}
         {/* consensus ghost bar: outlined, never filled — reads as "not reported" */}
         {est &&
           (() => {
@@ -277,7 +295,7 @@ export function QuarterlyBars({
                   y={H - 5}
                   textAnchor="middle"
                   fontSize={8.5}
-                  fill="#94a3b8"
+                  fill="#847a6a"
                 >
                   {est.label}
                 </text>
@@ -286,7 +304,7 @@ export function QuarterlyBars({
           })()}
         {/* The unit the axis numbers are in, stated once. */}
         {unitFrom(format) && (
-          <text x={2} y={8} fontSize={7.5} fill="#b6c2d1">
+          <text x={2} y={8} fontSize={7.5} fill="#847a6a">
             {unitFrom(format)}
           </text>
         )}
