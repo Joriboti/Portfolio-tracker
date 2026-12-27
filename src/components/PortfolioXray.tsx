@@ -19,7 +19,7 @@ import { currencyOf, hasForeignCurrency, transactionsIn } from "@/lib/txn-curren
 import { numberLocale } from "@/lib/money";
 import { useDisplayCurrency } from "@/lib/preferences";
 import { useUser } from "@/hooks/useUser";
-import { getTrialTxns, hasTrial, setTrialFromExcel } from "@/lib/trial";
+import { getTrial, hasTrial, setTrialFromFile } from "@/lib/trial";
 import { SPREADSHEET_ACCEPT } from "@/lib/sheet-link";
 import { SheetLinkImport } from "@/components/SheetLinkImport";
 import {
@@ -118,12 +118,14 @@ type ManualRow = { ticker: string; shares: string; avgCost: string };
 
 // The portfolio the visitor already has in the app — the Excel they imported
 // into the dashboard (account) or the anonymous trial portfolio in
-// sessionStorage. Loaded lazily, only when the "saved" tab is opened.
+// localStorage. Loaded lazily, only when the "saved" tab is opened.
 type SavedPortfolio = {
   txns: Transaction[];
   dividends: Dividend[];
   interests: Interest[];
   from: "account" | "trial";
+  /** Positions of the file that didn't fit without an account. */
+  dropped?: string[];
 };
 type SavedState =
   | { status: "idle" }
@@ -141,6 +143,8 @@ export function PortfolioXray() {
   const [tab, setTab] = useState<Tab>("excel");
   const [report, setReport] = useState<XrayReport | null>(null);
   const [txns, setTxns] = useState<Transaction[]>([]);
+  // The file's dividends and interest, handed over with `txns` on "continue".
+  const income = useRef<{ dividends: Dividend[]; interests: Interest[] }>({ dividends: [], interests: [] });
   // Where the analysed transactions came from. "saved" ones already live in the
   // dashboard, so the "continue" CTA must not re-import them.
   const [source, setSource] = useState<Source>("excel");
@@ -212,9 +216,16 @@ export function PortfolioXray() {
     setSaved({ status: "loading" });
 
     const fromTrial = (): SavedState => {
-      const trial = getTrialTxns();
-      return trial.length > 0
-        ? { status: "ready", txns: trial, dividends: [], interests: [], from: "trial" }
+      const trial = getTrial();
+      return trial.transactions.length > 0
+        ? {
+            status: "ready",
+            txns: trial.transactions,
+            dividends: trial.dividends,
+            interests: trial.interests,
+            dropped: trial.dropped,
+            from: "trial",
+          }
         : { status: "empty" };
     };
 
@@ -293,6 +304,7 @@ export function PortfolioXray() {
     positions = positions.slice(0, MAX_LOOKUPS);
 
     setTxns(raw);
+    income.current = { dividends: divs, interests: ints };
     setProgress({ done: 0, total: positions.length });
     setMode("loading");
 
@@ -452,7 +464,7 @@ export function PortfolioXray() {
     // A saved portfolio is already in the dashboard (account or trial);
     // re-seeding the trial would duplicate it on the way in.
     if (source === "example") return navigate("/upload");
-    if (source !== "saved") setTrialFromExcel(txns);
+    if (source !== "saved") setTrialFromFile({ transactions: txns, ...income.current });
     navigate("/dashboard");
   }
 
@@ -686,6 +698,11 @@ function SavedPanel({
       <p className="text-sm text-slate-600">
         {t(saved.from === "account" ? "xray.saved.fromAccount" : "xray.saved.fromTrial")}
       </p>
+      {saved.dropped && saved.dropped.length > 0 && (
+        <p className="mt-2 text-sm text-amber-800">
+          {t("trial.dropped", { count: saved.dropped.length, list: saved.dropped.join(", ") })}
+        </p>
+      )}
 
       <div className="mt-4 border-t border-slate-200">
         {top.map((p) => (

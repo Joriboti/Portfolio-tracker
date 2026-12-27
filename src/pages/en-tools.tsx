@@ -606,16 +606,18 @@ export function PortfolioTrackerPage() {
       alternates={EN_ONLY}
       appName="TrimmTrack Portfolio Tracker"
       seoTitle="Free Portfolio Tracker from an Excel or CSV export — no signup | TrimmTrack"
-      seoDescription="Track your investment portfolio for free. Upload an Excel or CSV export with your trades or holdings and see live P&L, dividends, weights and valuation models. No subscription."
-      h1="Free Portfolio Tracker"
-      lead="Turn an Excel or CSV export of your trades or holdings into a live portfolio dashboard. See profit and loss, dividends, position weights and valuation models update with real prices, in dollars or euros."
+      seoDescription="Track your stock portfolio without signing in: up to 15 positions with live prices, P&L and weights. Add them by hand or upload an Excel or CSV export. Free."
+      h1="Free Portfolio Tracker, No Sign-In Needed"
+      lead="Add your positions by hand, or turn an Excel or CSV export into a live portfolio dashboard. Up to 15 positions work without an account. See profit and loss, dividends, position weights and valuation models update with real prices, in dollars or euros."
       tool={
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <ul className="grid gap-3 sm:grid-cols-2 text-sm text-slate-700">
             {[
+              ["No account needed", "Up to 15 positions, kept in your own browser for your next visit."],
               ["Live P&L", "Real prices pulled in automatically, per position and total."],
               ["Dividends", "Income tracked and projected across your holdings."],
               ["Weights & allocation", "See concentration and diversification at a glance."],
+              ["Portfolio X-ray", "A diversification grade, exposure by region and hidden risks."],
               ["Valuation built in", "DCF, reverse DCF, Graham number and Monte Carlo on each stock."],
               ["FIFO capital gains", "Realized gains by year, from your trade history."],
               ["Excel or CSV", "Upload a table with English column names, or use our template."],
@@ -628,7 +630,7 @@ export function PortfolioTrackerPage() {
           </ul>
           <div className="mt-5 flex flex-wrap gap-3">
             <LocaleLink to="/upload" className="btn-primary text-sm px-4 py-2">
-              Upload your file
+              Start without an account
             </LocaleLink>
             <LocaleLink to="/explore" className="btn-ghost text-sm px-4 py-2">
               Explore a demo
@@ -676,6 +678,10 @@ export function PortfolioTrackerPage() {
         {
           q: "Is the portfolio tracker free?",
           a: "Yes. You can upload an Excel or CSV export and see your live portfolio, P&L and valuation models without paying or subscribing.",
+        },
+        {
+          q: "Do I need to create an account?",
+          a: "Not for up to 15 positions. The portfolio is kept in your browser, so it is there when you come back on the same device. It isn't on your other devices, and clearing your browser data deletes it. A free account removes the limit, opens the portfolio on any device and adds charts of performance, risk and value over time. When you sign in, the portfolio you built comes with you.",
         },
         {
           q: "Do I have to connect my brokerage account?",

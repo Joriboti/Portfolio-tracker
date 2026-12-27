@@ -279,9 +279,11 @@ const CA: Record<TrustId, Copy> = {
               <LocaleLink to="/radiografia" className="text-brand-700 hover:underline">
                 radiografia de cartera
               </LocaleLink>{" "}
-              i la prova sense compte llegeixen l'Excel dins del navegador i el guarden només a la
-              sessió del navegador (<code>sessionStorage</code>), que s'esborra en tancar la
-              pestanya. El fitxer no es puja enlloc. L'esborrany fiscal i la calculadora FIFO també
+              i la cartera sense compte llegeixen l'Excel dins del navegador. El fitxer no es puja
+              enlloc: per saber els preus només s'envien els símbols de les empreses. La cartera
+              sense compte (fins a 15 posicions) es desa al teu navegador
+              (<code>localStorage</code>) i s'hi queda fins que l'esborres des del panell o
+              inicies sessió i la passes al teu compte. L'esborrany fiscal i la calculadora FIFO també
               calculen en local.
             </p>
             <p>
@@ -668,9 +670,11 @@ const ES: Record<TrustId, Copy> = {
               <LocaleLink to="/radiografia" className="text-brand-700 hover:underline">
                 radiografía de cartera
               </LocaleLink>{" "}
-              y la prueba sin cuenta leen el Excel dentro del navegador y lo guardan solo en la
-              sesión del navegador (<code>sessionStorage</code>), que se borra al cerrar la pestaña.
-              El fichero no se sube a ningún sitio. El borrador fiscal y la calculadora FIFO también
+              y la cartera sin cuenta leen el Excel dentro del navegador. El fichero no se sube a
+              ningún sitio: para saber los precios solo se envían los símbolos de las empresas. La
+              cartera sin cuenta (hasta 15 posiciones) se guarda en tu navegador
+              (<code>localStorage</code>) y sigue ahí hasta que la borras desde el panel o inicias
+              sesión y la pasas a tu cuenta. El borrador fiscal y la calculadora FIFO también
               calculan en local.
             </p>
             <p>
@@ -1053,9 +1057,11 @@ const EN: Record<TrustId, Copy> = {
               <LocaleLink to="/radiografia" className="text-brand-700 hover:underline">
                 portfolio X-ray
               </LocaleLink>{" "}
-              and the no-account trial read the Excel inside your browser and keep it only in
-              browser session storage (<code>sessionStorage</code>), which is cleared when you close
-              the tab. The file is not uploaded anywhere. The tax draft and the FIFO calculator also
+              and the no-account portfolio read the Excel inside your browser. The file is not
+              uploaded anywhere: only the company symbols are sent, to look up prices. The no-account
+              portfolio (up to 15 positions) is stored in your browser (<code>localStorage</code>)
+              and stays there until you delete it from the dashboard or sign in and move it to your
+              account. The tax draft and the FIFO calculator also
               compute locally.
             </p>
             <p>
