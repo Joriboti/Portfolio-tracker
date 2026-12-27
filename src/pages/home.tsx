@@ -84,6 +84,9 @@ export function HomePage() {
             <p className="max-w-xl leading-relaxed text-[#fde8d3]">{t("home.fifo.body")}</p>
           </div>
           <FifoLots />
+          <LocaleLink to="/informe-fiscal-anual" className="arrow-link mt-8 inline-block font-semibold text-white">
+            {t("home.fifo.report")}
+          </LocaleLink>
         </div>
       </section>
 

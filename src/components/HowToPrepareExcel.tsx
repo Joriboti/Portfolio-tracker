@@ -9,6 +9,7 @@ FULL 1: "Portfolio 1 (TR)"
 - Compra → ompliu columnes 1-5 i deixeu 6-10 buides.
 - Venda → deixeu 1-5 buides i ompliu 6-10. Resultat = (preu venda - preu mig compra) * nº títols venuts.
 - Dates en format Excel serial (número) o "yyyy-mm-dd".
+- Opcional: columna 11 "Comissió compra" i columna 12 "Comissió venda", només si les dades ho diuen. Els valors de compra i venda ja les han d'incloure.
 - "Nom" és el ticker tal com el coneix l'API (p.ex. AAPL, NVDA, AMSL).
 
 FULL 2: "Portfolio 2 (operacions)"
@@ -16,7 +17,8 @@ FULL 2: "Portfolio 2 (operacions)"
 
 FULL 3: "Interessos i dividends"
 - Columna A: data interès, Columna B: import interès.
-- Columna E: ticker dividend, Columna F: import, Columna G: data.
+- Columna E: ticker dividend, Columna F: import rebut, Columna G: data.
+- Opcional: Columna H "Retenció" i Columna I "Brut", amb aquestes capçaleres i només si les dades ho diuen.
 
 FULL 4: "Patrimoni"
 - Columna A: categoria ("Accions" o "Efectiu"), Columna B: nom del compte/cartera, Columna C: valor.
@@ -33,6 +35,7 @@ SHEET 1: "Portfolio 1 (TR)"
 - Buy → fill columns 1-5, leave 6-10 empty.
 - Sell → leave 1-5 empty, fill 6-10. Result = (sell price - avg buy price) * sold shares.
 - Dates in Excel serial format (number) or "yyyy-mm-dd".
+- Optional: column 11 "Buy fee" and column 12 "Sell fee", only if the data says so. The buy and sell values must already include them.
 - "Nom" is the ticker as the API recognizes it (e.g. AAPL, NVDA, AMSL).
 
 SHEET 2: "Portfolio 2 (operacions)"
@@ -40,7 +43,8 @@ SHEET 2: "Portfolio 2 (operacions)"
 
 SHEET 3: "Interessos i dividends"
 - Column A: interest date, Column B: interest amount.
-- Column E: dividend ticker, Column F: amount, Column G: date.
+- Column E: dividend ticker, Column F: amount received, Column G: date.
+- Optional: Column H "Withholding" and Column I "Gross", with those headers and only if the data says so.
 
 SHEET 4: "Patrimoni"
 - Column A: category ("Accions" or "Efectiu"), Column B: account/portfolio name, Column C: value.

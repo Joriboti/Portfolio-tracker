@@ -364,11 +364,11 @@ export function TrialDashboard() {
           <PortfolioReading holdings={readingHoldings} signals={signals} currency={currency} />
 
           {/* What this portfolio can already be used for, without an account. */}
-          <div className="grid gap-8 sm:grid-cols-2">
-            {(["xray", "taxes"] as const).map((k) => (
+          <div className="grid gap-8 sm:grid-cols-3">
+            {(["xray", "taxes", "report"] as const).map((k) => (
               <LocaleLink
                 key={k}
-                to={k === "xray" ? "/radiografia" : "/taxes"}
+                to={{ xray: "/radiografia", taxes: "/taxes", report: "/informe-fiscal-anual" }[k]}
                 className="group block border-t-2 border-slate-900 pt-4"
               >
                 <span className="arrow-link font-display text-xl font-semibold text-slate-900 group-hover:text-brand-700">{t(`trial.next.${k}`)}</span>

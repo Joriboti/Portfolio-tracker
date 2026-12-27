@@ -3,6 +3,8 @@
 // into a TaxReport the wizard can render as "box → amount" cards. Pure data,
 // no country logic here.
 
+import type { CostBasis } from "./disposals";
+
 export type TaxCountry = "es" | "us";
 
 /** One realized disposal, in book currency (EUR). Derived from the Excel row
@@ -15,6 +17,7 @@ export type SaleEvent = {
   proceeds: number; // what the sale returned, EUR
   cost: number; // FIFO cost basis of the sold shares, EUR
   gain: number; // proceeds − cost (falls back to the Excel "Resultat")
+  basis: CostBasis;
 };
 
 export type IncomeEvent = {
@@ -46,6 +49,7 @@ export type TaxWarningCode =
   | "crypto-regime"
   | "withholding-over-treaty"
   | "undated-events"
+  | "unknown-cost"
   | "no-w8ben-hint";
 
 export type TaxWarning = {

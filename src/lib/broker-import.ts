@@ -507,10 +507,11 @@ export function readBrokerTable(
         continue;
       }
       const unit = price ?? value / qty;
+      const fee = money("fees");
       transactions.push(
         kind === "buy"
-          ? { ...base, shares: qty, buyPrice: unit, buyValue: value, buyDate: when }
-          : { ...base, sellShares: qty, sellPrice: unit, sellValue: value, sellDate: when },
+          ? { ...base, shares: qty, buyPrice: unit, buyValue: value, buyDate: when, ...(fee != null && { buyFees: fee }) }
+          : { ...base, sellShares: qty, sellPrice: unit, sellValue: value, sellDate: when, ...(fee != null && { sellFees: fee }) },
       );
       continue;
     }
@@ -616,6 +617,8 @@ export function settleSales(txns: Transaction[]): { transactions: Transaction[];
             sellShares: add(prev.sellShares, t.sellShares),
             sellValue: add(prev.sellValue, t.sellValue),
             result: add(prev.result, t.result),
+            buyFees: add(prev.buyFees ?? null, t.buyFees ?? null),
+            sellFees: add(prev.sellFees ?? null, t.sellFees ?? null),
           }
         : t,
     );

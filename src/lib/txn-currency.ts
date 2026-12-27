@@ -41,6 +41,8 @@ export function transactionsIn(
       sellPrice: x(t.sellPrice),
       sellValue: x(t.sellValue),
       result: x(t.result),
+      buyFees: x(t.buyFees ?? null),
+      sellFees: x(t.sellFees ?? null),
       currency: target,
     };
   });

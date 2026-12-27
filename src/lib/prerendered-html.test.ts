@@ -77,6 +77,9 @@ const SAMPLE = [
   { url: "/dcf-calculator", lang: "en" },
   { url: "/es/taxes", lang: "es" },
   { url: "/ca/taxes", lang: "ca" },
+  { url: "/annual-tax-report", lang: "en" },
+  { url: "/es/informe-fiscal-anual", lang: "es" },
+  { url: "/ca/informe-fiscal-anual", lang: "ca" },
   { url: "/fifo-capital-gains-calculator", lang: "en" },
 ];
 
