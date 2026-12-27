@@ -6,6 +6,7 @@ import { Slider } from "@/components/Slider";
 import { useTween } from "@/hooks/useMotion";
 import { projectMonteCarlo } from "@/lib/forecast";
 import { useDisplayCurrency } from "@/lib/preferences";
+import { resample } from "@/lib/resample";
 import { ETF_EXAMPLES } from "@/lib/tool-examples";
 import { money } from "./format";
 
@@ -19,15 +20,6 @@ type Risk = (typeof RISKS)[number];
 const START = 10_000;
 /** Every curve is redrawn on this many points so it can glide to a new shape. */
 const POINTS = 41;
-
-function resample(series: number[]): number[] {
-  return Array.from({ length: POINTS }, (_, i) => {
-    const at = (i / (POINTS - 1)) * (series.length - 1);
-    const lo = Math.floor(at);
-    const hi = Math.min(series.length - 1, lo + 1);
-    return series[lo] + (series[hi] - series[lo]) * (at - lo);
-  });
-}
 
 /** The next round figure up, so the scale holds still while you drag a little. */
 function ceiling(v: number): number {
@@ -75,10 +67,10 @@ export function FutureFan() {
 
   const drawn = useTween([
     top,
-    ...resample(mc.p10),
-    ...resample(mc.p50),
-    ...resample(mc.p90),
-    ...resample(mc.invested),
+    ...resample(mc.p10, POINTS),
+    ...resample(mc.p50, POINTS),
+    ...resample(mc.p90, POINTS),
+    ...resample(mc.invested, POINTS),
   ]);
   const [scale, ...rest] = drawn;
   const curve = (n: number) =>

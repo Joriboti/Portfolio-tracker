@@ -20,9 +20,11 @@ const LIST_ID = "compare-ticker-options";
 export function ComparePicker({
   initialA = "",
   initialB = "",
+  dark = false,
 }: {
   initialA?: string;
   initialB?: string;
+  dark?: boolean;
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -61,22 +63,24 @@ export function ComparePicker({
           value={a}
           onChange={setA}
           placeholder="AAPL"
+          dark={dark}
         />
-        <span className="pb-2 text-sm text-slate-400">vs</span>
+        <span className={`pb-3 text-sm ${dark ? "text-[#a99e8c]" : "text-slate-500"}`}>vs</span>
         <Field
           label={t("compare.pickerB")}
           value={b}
           onChange={setB}
           placeholder="MSFT"
+          dark={dark}
         />
-        <button type="submit" className="btn-primary px-4 py-2 text-sm">
+        <button type="submit" className="btn-primary h-11 px-5">
           {t("compare.pickerCta")}
         </button>
       </div>
       {error ? (
-        <p className="text-xs text-rose-600">{error}</p>
+        <p role="alert" className={`text-sm ${dark ? "text-[#ff9a8f]" : "text-rose-600"}`}>{error}</p>
       ) : (
-        <p className="text-xs text-slate-400">{t("compare.pickerHint")}</p>
+        <p className={`text-xs ${dark ? "text-[#a99e8c]" : "text-slate-500"}`}>{t("compare.pickerHint")}</p>
       )}
     </form>
   );
@@ -87,15 +91,17 @@ function Field({
   value,
   onChange,
   placeholder,
+  dark,
 }: {
   label: string;
   value: string;
   onChange: (v: string) => void;
   placeholder: string;
+  dark: boolean;
 }) {
   return (
     <label className="flex-1 basis-32">
-      <span className="block text-xs text-slate-500">
+      <span className={`block text-sm ${dark ? "text-[#c9bda9]" : "text-slate-600"}`}>
         {label}
       </span>
       <input
@@ -106,7 +112,7 @@ function Field({
         autoCapitalize="characters"
         autoCorrect="off"
         spellCheck={false}
-        className="mt-1 w-full rounded-md border border-slate-200 px-3 py-2 text-sm uppercase"
+        className={`mt-1.5 h-11 w-full uppercase ${dark ? "field-dark" : "rounded-full border border-[#e0d2b8] bg-[#fffdf8] px-4 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/40"}`}
       />
     </label>
   );

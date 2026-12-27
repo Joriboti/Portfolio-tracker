@@ -109,10 +109,10 @@
       "open": "Continúa en el simulador de ETFs"
     },
     "live": {
-      "title": "Quita una posición y mira cómo se mueve el resto",
-      "body": "El total, los pesos y la rentabilidad se recalculan a partir de tus operaciones. Toca un ticker para ver cómo quedaría la cartera sin él.",
-      "open": "Hazlo con tu cartera",
-      "company": "Mira las cifras de {{ticker}} y valórala"
+      "company": "Mira las cifras de {{ticker}} y valórala",
+      "hint": "Toca una posición para ver tu cartera sin ella.",
+      "paid": "Lo que has puesto",
+      "chart": "Valor de la cartera de ejemplo en dos años, comparado con lo que se ha puesto"
     },
     "fifo": {
       "title": "¿Qué acciones acabas de vender?",
@@ -144,8 +144,10 @@
     "search": {
       "label": "Busca una empresa",
       "go": "Valórala",
-      "missing": "No la hemos encontrado. Prueba con el símbolo del ticker."
-    }
+      "missing": "No la hemos encontrado. Prueba con el símbolo del ticker.",
+      "or": "O empieza por una empresa"
+    },
+    "ctaOpen": "Abre tu cartera"
   },
   "disclaimer": {
     "title": "Léelo antes de subir",
@@ -1509,5 +1511,21 @@
       "GBP": "Libra esterlina (GBP)",
       "CHF": "Franco suizo (CHF)"
     }
+  },
+  "motion": {
+    "range": "Periodo",
+    "ranges": {
+      "6m": "6 meses",
+      "1y": "1 año",
+      "3y": "3 años",
+      "all": "Todo"
+    },
+    "holdings_one": "{{count}} posición",
+    "holdings_other": "{{count}} posiciones",
+    "holdingOpen": "Abrir {{ticker}}, {{pct}} de la cartera",
+    "gainMade": "De qué está hecha la ganancia",
+    "yearHint": "Haz clic en un año para ver quién pagó",
+    "allYears": "Últimos 12 meses",
+    "inYear": "Por posición en {{year}}"
   }
 }

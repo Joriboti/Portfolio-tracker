@@ -6,6 +6,7 @@ import { articleCardCopy, resolveArticleLocale } from "@/lib/research-locales";
 
 import { useTranslation } from "react-i18next";
 import { getResearchList, type ResearchCard } from "@/lib/research";
+import { PageBand, PageBody } from "@/components/PageBand";
 import { ResearchWordmark } from "@/components/Logo";
 import { useSeo } from "@/lib/seo";
 
@@ -69,15 +70,13 @@ export function ResearchPage() {
   }, []);
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-12">
-      <header className="mb-8">
-        <ResearchWordmark />
-        <h1 className="mt-5 text-xl font-semibold text-slate-800">
-          {t("research.title")}
-        </h1>
-        <p className="mt-2 max-w-2xl text-slate-600">{t("research.subtitle")}</p>
-      </header>
-
+    <>
+      <PageBand
+        title={t("research.title")}
+        lead={<p>{t("research.subtitle")}</p>}
+        aside={<div className="lg:flex lg:justify-end"><ResearchWordmark light /></div>}
+      />
+      <PageBody>
       {articles === null ? (
         <p className="text-slate-400">{t("research.loading")}</p>
       ) : articles.length === 0 ? (
@@ -85,7 +84,7 @@ export function ResearchPage() {
           {t("research.empty")}
         </div>
       ) : (
-        <div className="grid gap-5 sm:grid-cols-2">
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {articles.map((a) => {
             // Link straight to the language the article is actually written in.
             // Linking to the current locale's path would send every reader (and
@@ -97,7 +96,7 @@ export function ResearchPage() {
             <Link
               key={a.slug}
               to={withLocale(`/research/${a.slug}`, written)}
-              className="card group flex flex-col transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-card-hover"
+              className="card rise group flex flex-col hover:border-brand-400 sm:p-5"
             >
               {a.coverImage && (
                 <img
@@ -108,7 +107,7 @@ export function ResearchPage() {
                   onError={(e) => {
                     e.currentTarget.style.display = "none";
                   }}
-                  className="mb-4 h-40 w-full rounded-lg border border-slate-200 object-cover"
+                  className="mb-4 h-40 w-full rounded-lg object-cover transition-transform duration-300 group-hover:scale-[1.02] motion-reduce:transform-none"
                 />
               )}
               <div className="flex items-center gap-2">
@@ -147,6 +146,7 @@ export function ResearchPage() {
           })}
         </div>
       )}
-    </div>
+      </PageBody>
+    </>
   );
 }

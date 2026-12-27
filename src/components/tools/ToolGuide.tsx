@@ -4,9 +4,9 @@ import type { ReactNode } from "react";
 
 export function GuideSection({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="space-y-3">
-      <h2 className="text-xl font-semibold text-slate-900">{title}</h2>
-      <div className="space-y-3 text-sm leading-relaxed text-slate-600">{children}</div>
+    <section>
+      <h2>{title}</h2>
+      <div className="space-y-3 leading-relaxed text-slate-700">{children}</div>
     </section>
   );
 }
@@ -45,13 +45,13 @@ export type GuideFaq = { q: string; a: string };
 
 export function GuideFaqs({ title, faqs }: { title: string; faqs: GuideFaq[] }) {
   return (
-    <section className="space-y-4">
-      <h2 className="text-xl font-semibold text-slate-900">{title}</h2>
+    <section>
+      <h2>{title}</h2>
       <dl className="space-y-4">
         {faqs.map((f) => (
           <div key={f.q}>
-            <dt className="font-medium text-slate-900">{f.q}</dt>
-            <dd className="mt-1 text-sm leading-relaxed text-slate-600">{f.a}</dd>
+            <dt className="font-semibold text-slate-900">{f.q}</dt>
+            <dd className="mt-1 leading-relaxed text-slate-700">{f.a}</dd>
           </div>
         ))}
       </dl>

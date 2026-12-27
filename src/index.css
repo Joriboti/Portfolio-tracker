@@ -108,8 +108,72 @@
     background-color: #faf3e6;
     border-color: #d9c6a5;
   }
+  /* On the dark bands. */
+  .btn-dark {
+    @apply btn border border-white/25 text-[#f3ead9] hover:border-white/60 hover:bg-white/10 focus-visible:ring-brand-400 focus-visible:ring-offset-0;
+  }
+  .field {
+    @apply rounded-lg border border-[#d9c6a5] bg-white px-3 text-base text-slate-900 placeholder:text-slate-500 hover:border-[#b98a5e] focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30;
+  }
+  .field-dark {
+    @apply rounded-full border border-white/25 bg-white/5 px-5 text-[#f3ead9] placeholder:text-[#a99e8c] hover:border-white/50 focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-400/50;
+  }
+  .section-title {
+    @apply font-display text-2xl font-semibold tracking-tight text-slate-900;
+  }
+  /* A link to another page of the site, shown among many like it. */
+  .chip {
+    @apply inline-block rounded-full border border-[#e0d2b8] bg-[#fffdf8] px-3.5 py-1.5 text-sm text-slate-700 transition duration-200 hover:-translate-y-0.5 hover:border-brand-500 hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 motion-reduce:transform-none;
+  }
+  /*
+   * The reading under a tool: each section's heading stands in the margin and
+   * its text runs beside it, ruled off from the next.
+   */
+  .guide > section {
+    @apply border-t border-[#e0d2b8] py-9;
+  }
+  .guide > section > h2 {
+    @apply font-display text-2xl font-semibold leading-tight tracking-tight text-slate-900;
+  }
+  .guide > section > * + * {
+    @apply mt-4;
+  }
+  @screen lg {
+    .guide > section:has(> h2) {
+      display: grid;
+      grid-template-columns: 19rem minmax(0, 1fr);
+      column-gap: 4rem;
+    }
+    .guide > section > h2 + * {
+      margin-top: 0;
+    }
+    .guide > section > h2 {
+      grid-column: 1;
+      grid-row: 1 / span 12;
+      align-self: start;
+    }
+    .guide > section > :not(h2) {
+      grid-column: 2;
+    }
+  }
+  /* The next step after a tool: the home page's orange band, as a block. */
+  .cta {
+    @apply mt-10 rounded-xl bg-[#b0450f] p-7 sm:p-10;
+  }
+  .cta > h2 {
+    @apply max-w-2xl text-balance text-2xl font-semibold leading-tight tracking-tight text-white sm:text-3xl;
+  }
+  .cta > p {
+    @apply mt-3 max-w-2xl leading-relaxed text-[#fde8d3];
+  }
+  .cta .btn-primary {
+    @apply bg-[#1d1510] hover:bg-black;
+  }
+  .cta .btn-ghost {
+    @apply border-white/50 bg-transparent text-white hover:border-white hover:bg-white/10;
+  }
   .card {
-    @apply rounded-xl border p-5;
+    @apply rounded-xl border p-5 sm:p-7;
     background-color: #fffdf8;
     border-color: #ece0cb;
   }
@@ -245,6 +309,67 @@
       animation-timeline: view();
       animation-range: entry 0% entry 90%;
     }
+    /* The same for blocks taller than the screen: done after a fixed stretch
+       of scrolling. Not around anything that opens a full-screen overlay. */
+    .rise {
+      animation: scroll-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0px entry 200px;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* A refreshed price: a wash of colour that says which way it moved. */
+  .tick-up,
+  .tick-down {
+    margin: 0 -0.3em;
+    border-radius: 4px;
+    padding: 0.1em 0.3em;
+    animation: tick 1.6s ease-out;
+  }
+  .tick-up {
+    --tick: #a7dcbd;
+  }
+  .tick-down {
+    --tick: #f7b8ae;
+  }
+  /* Charts, once: lines run in from the left, bars stand up from zero. */
+  .chart-reveal {
+    clip-path: inset(-4px 100% -4px -4px);
+    transition: clip-path 1.2s cubic-bezier(0.3, 0, 0.2, 1);
+  }
+  .chart-reveal[data-in] {
+    clip-path: inset(-4px -4px -4px -4px);
+  }
+  .chart-rise {
+    transform-box: view-box;
+    transform-origin: 0 var(--base);
+    transform: scaleY(0);
+    transition: transform 0.8s cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+  .chart-rise[data-in] {
+    transform: none;
+  }
+  /* Something the reader just opened. */
+  .unfold {
+    animation: unfold 0.3s cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+}
+
+@keyframes tick {
+  from {
+    background-color: var(--tick);
+  }
+  to {
+    background-color: transparent;
+  }
+}
+
+@keyframes unfold {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
   }
 }
 

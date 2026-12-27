@@ -1,6 +1,7 @@
 import { AccountView } from "@neondatabase/neon-js/auth/react";
 import { useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { PageBand, PageBody } from "@/components/PageBand";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { SUPPORTED_CURRENCIES } from "@/lib/currency";
 import { useDisplayCurrency } from "@/lib/preferences";
@@ -14,13 +15,12 @@ function AccountInner() {
   const path = (pathname ?? "settings").trim() || "settings";
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10 space-y-6">
-      <h1 className="text-2xl font-semibold text-slate-900">
-        {t("account.title")}
-      </h1>
+    <>
+      <PageBand title={t("account.title")} />
+      <PageBody className="space-y-6">
 
       <section className="card">
-        <h2 className="text-lg font-medium text-slate-900 mb-4">
+        <h2 className="section-title mb-4">
           {t("account.preferences")}
         </h2>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -59,7 +59,8 @@ function AccountInner() {
           <AccountView path={path as any} />
         </AuthShell>
       </section>
-    </div>
+      </PageBody>
+    </>
   );
 }
 

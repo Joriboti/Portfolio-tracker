@@ -11,6 +11,7 @@ import {
 } from "@/lib/verify";
 import { buildVerifiedCardSvg } from "@/lib/verify-report";
 import { buildReportFormat, buildReportLabels } from "@/lib/verify-labels";
+import { PageBand, PageBody } from "@/components/PageBand";
 import { FundNotes } from "@/components/FundNotes";
 import { useSeo } from "@/lib/seo";
 
@@ -141,27 +142,27 @@ export function VerifyPage() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10 space-y-8">
-      <header>
-        <p className="text-sm font-semibold text-brand-600">
-          {t("verify.eyebrow")}
-        </p>
-        <h1 className="mt-2 text-3xl font-semibold text-slate-900">{t("verify.h1")}</h1>
-        <p className="mt-3 text-slate-600">{t("verify.lead")}</p>
-      </header>
-
-      <form onSubmit={submit} className="flex flex-wrap gap-3">
-        <input
-          value={input}
-          onChange={(e) => setInput(e.target.value.toUpperCase())}
-          placeholder={t("verify.codePlaceholder")}
-          maxLength={10}
-          className="w-full max-w-xs rounded-md border border-slate-200 px-3 py-2 font-medium tracking-widest tabular-nums uppercase"
-        />
-        <button type="submit" className="btn-primary text-sm px-4 py-2">
-          {t("verify.check")}
-        </button>
-      </form>
+    <>
+      <PageBand
+        title={t("verify.h1")}
+        lead={<p>{t("verify.lead")}</p>}
+        aside={
+          <form onSubmit={submit} className="flex gap-3">
+            <input
+              value={input}
+              onChange={(e) => setInput(e.target.value.toUpperCase())}
+              placeholder={t("verify.codePlaceholder")}
+              aria-label={t("verify.code")}
+              maxLength={10}
+              className="field-dark h-12 min-w-0 flex-1 font-medium uppercase tabular-nums tracking-widest"
+            />
+            <button type="submit" className="btn-primary px-6">
+              {t("verify.check")}
+            </button>
+          </form>
+        }
+      />
+      <PageBody className="space-y-8">
 
       {verdict.kind === "loading" && (
         <p className="text-slate-500">{t("common.loading")}</p>
@@ -180,7 +181,7 @@ export function VerifyPage() {
       )}
 
       {verdict.kind === "checked" && (
-        <div className="space-y-6">
+        <div className="unfold max-w-3xl space-y-6">
           {verdict.tampered ? (
             <Panel tone="bad" title={t("verify.result.tamperedTitle")}>
               {t("verify.result.tamperedBody")}
@@ -217,7 +218,7 @@ export function VerifyPage() {
           </dl>
 
           <section className="border-t border-slate-200 pt-5">
-            <h2 className="text-sm font-semibold text-slate-500">
+            <h2 className="section-title">
               {t("verify.meaningTitle")}
             </h2>
             <ul className="mt-3 space-y-2 text-sm text-slate-600">
@@ -248,8 +249,9 @@ export function VerifyPage() {
         </div>
       )}
 
-      <p className="text-xs text-slate-400">{t("verify.disclaimer")}</p>
-    </div>
+      <p className="text-xs text-slate-500">{t("verify.disclaimer")}</p>
+      </PageBody>
+    </>
   );
 }
 

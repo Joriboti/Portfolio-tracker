@@ -1,4 +1,4 @@
-/** A row of options where exactly one is on. */
+/** A row of options where one is on, or none (`value` null) when the figures are the reader's own. */
 export function Choice<T extends string>({
   options,
   value,
@@ -7,7 +7,7 @@ export function Choice<T extends string>({
   dark = false,
 }: {
   options: { value: T; text: string }[];
-  value: T;
+  value: T | null;
   onChange: (v: T) => void;
   label: string;
   dark?: boolean;
@@ -20,7 +20,7 @@ export function Choice<T extends string>({
       className={`relative grid rounded-lg p-1 ${dark ? "bg-white/10" : "bg-[#e9ddc8]"}`}
       style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
     >
-      <span
+      {index >= 0 && <span
         aria-hidden="true"
         className={`absolute inset-y-1 left-1 rounded-md transition-transform duration-300 ease-[cubic-bezier(0.3,1.2,0.5,1)] motion-reduce:transition-none ${
           dark ? "bg-[#f3ead9]" : "bg-slate-900"
@@ -29,7 +29,7 @@ export function Choice<T extends string>({
           width: `calc((100% - 0.5rem) / ${options.length})`,
           transform: `translateX(${index * 100}%)`,
         }}
-      />
+      />}
       {options.map((o) => (
         <button
           key={o.value}

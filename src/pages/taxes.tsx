@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from "react";
 import { localeUrl } from "@/lib/locale";
+import { PageBand, PageBody } from "@/components/PageBand";
 import { LocaleLink, useLocale } from "@/components/LocaleLink";
 
 import { useTranslation } from "react-i18next";
@@ -225,22 +226,22 @@ export function TaxesPage() {
   const stepIndex = STEPS.indexOf(step);
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-12">
-      <header className="max-w-2xl">
-        <h1 className="font-display text-4xl font-semibold text-slate-900">{t("taxes.h1")}</h1>
-        <p className="mt-3 leading-relaxed text-slate-600">{t("taxes.lead")}</p>
-        {/* English draws readers from everywhere, but the wizard only covers
-            Spain: point the rest at the tool that works in any country. */}
-        {locale === "en" && (
-          <LocaleLink
-            to="/calculadora-fifo"
-            className="mt-3 inline-block font-medium text-brand-700 underline underline-offset-2 print:hidden"
-          >
-            {t("fifoPage.h1")}
-          </LocaleLink>
-        )}
-      </header>
-
+    <>
+      <PageBand
+        title={t("taxes.h1")}
+        lead={
+          <>
+            <p>{t("taxes.lead")}</p>
+            {/* English draws readers from everywhere, but the wizard only covers
+                Spain: point the rest at the tool that works in any country. */}
+            {locale === "en" && (
+              <LocaleLink to="/calculadora-fifo" className="arrow-link inline-block text-brand-300 print:hidden">
+                {t("fifoPage.h1")}
+              </LocaleLink>
+            )}
+          </>
+        }
+      >
       {/* Progress line: numbered dots joined by a rule that fills as you go. */}
       <ol className="mt-10 flex items-center print:hidden" aria-label={t("taxes.progressLabel")}>
         {STEPS.map((s, i) => (
@@ -248,26 +249,26 @@ export function TaxesPage() {
             {i > 0 && (
               <span
                 aria-hidden
-                className={`mx-1.5 h-px flex-1 ${
-                  i <= stepIndex ? "bg-brand-500" : "bg-[#e5dbc8]"
+                className={`mx-1.5 h-0.5 flex-1 transition-colors duration-500 ${
+                  i <= stepIndex ? "bg-brand-500" : "bg-white/20"
                 }`}
               />
             )}
             <span className="flex flex-col items-center gap-1.5">
               <span
-                className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-semibold transition-colors ${
+                className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-semibold transition-colors ${
                   i < stepIndex
                     ? "bg-brand-500 text-white"
                     : i === stepIndex
-                      ? "bg-slate-900 text-white"
-                      : "border border-[#e5dbc8] text-slate-400"
+                      ? "bg-[#f3ead9] text-slate-900"
+                      : "border border-white/30 text-[#c9bda9]"
                 }`}
               >
                 {i < stepIndex ? "✓" : i + 1}
               </span>
               <span
-                className={`hidden text-[11px] sm:block ${
-                  i === stepIndex ? "font-medium text-slate-900" : "text-slate-400"
+                className={`hidden text-xs sm:block ${
+                  i === stepIndex ? "font-medium text-[#f3ead9]" : "text-[#a99e8c]"
                 }`}
               >
                 {t(`taxes.steps.${s}`)}
@@ -276,8 +277,9 @@ export function TaxesPage() {
           </li>
         ))}
       </ol>
-
-      <div className={`mt-8 border-t ${HAIR} pt-8`}>
+      </PageBand>
+      <PageBody>
+      <div key={step} className="unfold max-w-3xl">
         {step === "country" && (
           <section>
             <h2 className="font-display text-2xl text-slate-900">
@@ -809,21 +811,21 @@ export function TaxesPage() {
       </p>
 
       {/* Indexable copy + FAQ (the prerendered snapshot carries this). */}
-      <div className={`mt-12 space-y-12 border-t ${HAIR} pt-12`}>
-        <section className="grid gap-8 sm:grid-cols-[1fr_2fr]">
-          <h2 className="font-display text-xl text-slate-900">{t("taxes.whatTitle")}</h2>
-          <p className="text-sm leading-relaxed text-slate-600">{t("taxes.whatBody")}</p>
+      <div className="guide mt-12">
+        <section>
+          <h2>{t("taxes.whatTitle")}</h2>
+          <p className="leading-relaxed text-slate-700">{t("taxes.whatBody")}</p>
         </section>
-        <section className="grid gap-8 sm:grid-cols-[1fr_2fr]">
-          <h2 className="font-display text-xl text-slate-900">{t("taxes.howTitle")}</h2>
-          <p className="text-sm leading-relaxed text-slate-600">{t("taxes.howBody")}</p>
+        <section>
+          <h2>{t("taxes.howTitle")}</h2>
+          <p className="leading-relaxed text-slate-700">{t("taxes.howBody")}</p>
         </section>
 
         <section>
-          <h2 className="font-display text-xl text-slate-900">{t("taxes.faqTitle")}</h2>
-          <div className={`mt-4 divide-y ${HAIR} border-y ${HAIR}`}>
+          <h2>{t("taxes.faqTitle")}</h2>
+          <div className={`divide-y ${HAIR}`}>
             {FAQ_KEYS.map((k) => (
-              <details key={k} className="group py-4">
+              <details key={k} className="group py-4 first:pt-0">
                 <summary className="flex cursor-pointer list-none items-baseline justify-between gap-4 font-medium text-slate-900 [&::-webkit-details-marker]:hidden">
                   {t(`taxes.faq.${k}.q`)}
                   <span
@@ -833,7 +835,7 @@ export function TaxesPage() {
                     +
                   </span>
                 </summary>
-                <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600">
+                <p className="mt-2 max-w-2xl leading-relaxed text-slate-700">
                   {t(`taxes.faq.${k}.a`)}
                 </p>
               </details>
@@ -841,27 +843,25 @@ export function TaxesPage() {
           </div>
         </section>
 
-        {/* Single boxed moment: the dark brand band, mirroring the landing. */}
-        <section
-          className="rounded-3xl px-8 py-10 text-center"
-          style={{ background: "linear-gradient(180deg, #26211d 0%, #100d0b 100%)" }}
-        >
-          <h2 className="font-display text-2xl text-[#f3ead9]">{t("taxes.cta.title")}</h2>
-          <p className="mx-auto mt-2 max-w-md text-sm text-[#c9bda9]">{t("taxes.cta.body")}</p>
-          <div className="mt-6 flex flex-wrap justify-center gap-4">
-            <LocaleLink to="/upload" className="btn-primary text-sm px-5 py-2">
+      </div>
+
+        <section className="cta">
+          <h2>{t("taxes.cta.title")}</h2>
+          <p>{t("taxes.cta.body")}</p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <LocaleLink to="/upload" className="btn-primary px-5 py-2.5">
               {t("taxes.cta.primary")}
             </LocaleLink>
             <LocaleLink
               to="/calculadora-fifo"
-              className="inline-flex items-center px-5 py-2 text-sm text-[#c9bda9] underline-offset-2 hover:text-[#f3ead9] hover:underline"
+              className="btn-ghost px-5 py-2.5"
             >
               {t("taxes.cta.secondary")}
             </LocaleLink>
           </div>
         </section>
-      </div>
-    </div>
+    </PageBody>
+    </>
   );
 }
 

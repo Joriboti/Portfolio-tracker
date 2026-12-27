@@ -12,6 +12,8 @@ import {
 } from "@/lib/excel-parser";
 import { getPortfolio, getSotpQuotes, splitAdjusted } from "@/lib/api";
 import { lookUpCompanies } from "@/lib/company-lookup";
+import { Choice } from "@/components/Choice";
+import { useArrived } from "@/hooks/useMotion";
 import { SplitNotices } from "@/components/SplitNotices";
 import type { SplitNotice } from "@/lib/splits";
 import { formatMoney, formatPct } from "@/lib/currency";
@@ -509,18 +511,17 @@ export function PortfolioXray() {
   // ----- input -----
   return (
     <div className="card">
-      <div className="mb-5 flex flex-wrap gap-2">
-        {hasSavedSource && (
-          <TabBtn active={tab === "saved"} onClick={() => selectTab("saved")}>
-            {t("xray.tabSaved")}
-          </TabBtn>
-        )}
-        <TabBtn active={tab === "excel"} onClick={() => selectTab("excel")}>
-          {t("xray.tabExcel")}
-        </TabBtn>
-        <TabBtn active={tab === "manual"} onClick={() => selectTab("manual")}>
-          {t("xray.tabManual")}
-        </TabBtn>
+      <div className="mb-6 max-w-xl">
+        <Choice
+          label={t("xray.h1")}
+          value={tab}
+          onChange={selectTab}
+          options={[
+            ...(hasSavedSource ? [{ value: "saved" as const, text: t("xray.tabSaved") }] : []),
+            { value: "excel" as const, text: t("xray.tabExcel") },
+            { value: "manual" as const, text: t("xray.tabManual") },
+          ]}
+        />
       </div>
 
       {tab === "saved" ? (
@@ -543,7 +544,7 @@ export function PortfolioXray() {
               const f = e.dataTransfer.files?.[0];
               if (f) void onFile(f);
             }}
-            className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50/50 px-6 py-10 text-center transition-colors hover:border-brand-400 hover:bg-brand-50/40"
+            className="flex cursor-pointer flex-col items-center justify-center group rounded-xl border-2 border-dashed border-[#d3c2a2] bg-[#f7f1e7] px-6 py-14 text-center transition-colors hover:border-brand-500 hover:bg-brand-50"
           >
             <input
               ref={fileRef}
@@ -555,11 +556,14 @@ export function PortfolioXray() {
                 if (f) void onFile(f);
               }}
             />
-            <span className="font-medium text-slate-700">{t("xray.dropTitle")}</span>
+            <svg viewBox="0 0 48 48" aria-hidden="true" className="mb-3 h-12 w-12 text-brand-600 transition-transform duration-300 group-hover:-translate-y-1.5 motion-reduce:transform-none">
+              <path d="M24 31V9m-8 8 8-8 8 8M8 31v8h32v-8" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            <span className="font-display text-xl font-semibold text-slate-900">{t("xray.dropTitle")}</span>
             <span className="mt-1 text-sm text-slate-500">{t("xray.dropHint")}</span>
           </label>
           <SheetLinkImport onFile={onFile} className="mt-4" />
-          <p className="mt-3 text-center text-xs text-slate-400">{t("xray.privacy")}</p>
+          <p className="mt-3 text-center text-xs text-slate-500">{t("xray.privacy")}</p>
           <p className="mt-4 text-center text-sm text-slate-500">
             {t("xray.needFormat")}{" "}
             <LocaleLink to="/upload" className="text-brand-700 hover:underline">
@@ -582,21 +586,21 @@ export function PortfolioXray() {
                   value={r.ticker}
                   onChange={(e) => setManual((m) => m.map((x, j) => (j === i ? { ...x, ticker: e.target.value } : x)))}
                   placeholder="AAPL"
-                  className="w-full rounded-md border border-slate-200 px-3 py-2 text-sm uppercase"
+                  className="w-full rounded-lg border border-[#e0d2b8] bg-white px-3 py-2.5 text-sm uppercase"
                 />
                 <input
                   value={r.shares}
                   onChange={(e) => setManual((m) => m.map((x, j) => (j === i ? { ...x, shares: e.target.value } : x)))}
                   inputMode="decimal"
                   placeholder="10"
-                  className="w-full rounded-md border border-slate-200 px-3 py-2 text-sm text-right"
+                  className="w-full rounded-lg border border-[#e0d2b8] bg-white px-3 py-2.5 text-sm text-right"
                 />
                 <input
                   value={r.avgCost}
                   onChange={(e) => setManual((m) => m.map((x, j) => (j === i ? { ...x, avgCost: e.target.value } : x)))}
                   inputMode="decimal"
                   placeholder="150"
-                  className="w-full rounded-md border border-slate-200 px-3 py-2 text-sm text-right"
+                  className="w-full rounded-lg border border-[#e0d2b8] bg-white px-3 py-2.5 text-sm text-right"
                 />
                 <button
                   onClick={() => setManual((m) => (m.length > 1 ? m.filter((_, j) => j !== i) : m))}
@@ -614,7 +618,7 @@ export function PortfolioXray() {
           >
             {t("xray.manualAdd")}
           </button>
-          <p className="mt-2 text-xs text-slate-400">{t("xray.manualHint", { currency: manualCurrency })}</p>
+          <p className="mt-2 text-xs text-slate-500">{t("xray.manualHint", { currency: manualCurrency })}</p>
           <button onClick={() => void onManualSubmit()} className="btn-primary mt-4 w-full">
             {t("xray.generate")}
           </button>
@@ -732,21 +736,8 @@ function SavedPanel({
       <button onClick={onGenerate} className="btn-primary mt-4 w-full">
         {t("xray.generate")}
       </button>
-      <p className="mt-3 text-center text-xs text-slate-400">{t("xray.saved.hint")}</p>
+      <p className="mt-3 text-center text-xs text-slate-500">{t("xray.saved.hint")}</p>
     </div>
-  );
-}
-
-function TabBtn({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
-  return (
-    <button
-      onClick={onClick}
-      className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${
-        active ? "bg-slate-900 text-[#f7f1e7]" : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-      }`}
-    >
-      {children}
-    </button>
   );
 }
 
@@ -808,9 +799,11 @@ function XrayResult({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
+      <div className="grid items-start gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+      <div className="space-y-5 lg:sticky lg:top-32">
       {/* Shareable card preview */}
-      <div className="overflow-hidden rounded-2xl shadow-card">
+      <div className="unfold overflow-hidden rounded-xl ring-1 ring-white/20">
         <div
           className="[&>svg]:block [&>svg]:h-auto [&>svg]:w-full"
           // The card is our own generated SVG string (no user HTML) — safe to inline.
@@ -819,10 +812,10 @@ function XrayResult({
       </div>
 
       <div className="flex flex-wrap gap-3">
-        <button onClick={download} className="btn-primary text-sm px-4 py-2">
+        <button onClick={download} className="btn-primary">
           {t("xray.downloadImage")}
         </button>
-        <button onClick={onContinue} className="btn-ghost text-sm px-4 py-2">
+        <button onClick={onContinue} className="btn-ghost">
           {t("xray.continue")}
         </button>
         <button onClick={onReset} className="text-sm px-4 py-2 text-slate-500 hover:text-slate-800">
@@ -836,9 +829,11 @@ function XrayResult({
       )}
 
       <SplitNotices adjusted={splits.adjusted} unclear={splits.unclear} />
+      </div>
 
+      <div className="rounded-xl border border-[#ece0cb] bg-[#fffdf8] p-5 sm:p-7">
       {/* Metric tiles */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3">
         <Tile label={t("xray.metrics.holdings")} value={String(report.holdingsCount)} />
         <Tile label={t("xray.metrics.value")} value={usdPerEur
               ? formatMoney(report.totalValueEur * usdPerEur, "USD")
@@ -886,7 +881,7 @@ function XrayResult({
             bars
           />
           {report.sectorCoverage < 0.95 && (
-            <p className="mt-2 text-xs text-slate-400">
+            <p className="mt-2 text-xs text-slate-500">
               {t("xray.coverage", { pct: formatPct(report.sectorCoverage) })}
             </p>
           )}
@@ -903,7 +898,7 @@ function XrayResult({
             </span>
           </p>
           {report.peCoverage < 0.95 && (
-            <p className="mt-1 text-xs text-slate-400">{t("xray.coverage", { pct: formatPct(report.peCoverage) })}</p>
+            <p className="mt-1 text-xs text-slate-500">{t("xray.coverage", { pct: formatPct(report.peCoverage) })}</p>
           )}
         </Section>
       )}
@@ -911,7 +906,7 @@ function XrayResult({
       {/* Risk flags */}
       <Section title={t("xray.flagsTitle")}>
         {report.flags.length === 0 ? (
-          <p className="text-emerald-600">{t("xray.noFlags")}</p>
+          <p className="text-emerald-700">{t("xray.noFlags")}</p>
         ) : (
           <ul className="space-y-2.5">
             {report.flags.map((f) => {
@@ -947,21 +942,23 @@ function XrayResult({
         )}
       </Section>
 
-      {/* Convert CTA */}
-      <div className="rounded-2xl bg-brand-50 p-6 ring-1 ring-brand-200">
-        <h3 className="text-lg font-semibold text-slate-900">{t("xray.convertTitle")}</h3>
-        <p className="mt-1 text-sm text-slate-600">{t("xray.convertBody")}</p>
-        <div className="mt-4 flex flex-wrap gap-3">
-          <button onClick={onContinue} className="btn-primary text-sm px-4 py-2">
+      </div>
+      </div>
+
+      <div className="cta">
+        <h2>{t("xray.convertTitle")}</h2>
+        <p>{t("xray.convertBody")}</p>
+        <div className="mt-5 flex flex-wrap gap-3">
+          <button onClick={onContinue} className="btn-primary px-5 py-2.5">
             {t("xray.continue")}
           </button>
-          <LocaleLink to="/auth/sign-in?next=/dashboard" className="btn-ghost text-sm px-4 py-2">
+          <LocaleLink to="/auth/sign-in?next=/dashboard" className="btn-ghost px-5 py-2.5">
             {t("xray.signUp")}
           </LocaleLink>
         </div>
       </div>
 
-      <p className="text-xs text-slate-400">{t("xray.disclaimer")}</p>
+      <p className="text-xs text-slate-500">{t("xray.disclaimer")}</p>
     </div>
   );
 }
@@ -1014,7 +1011,7 @@ function FundsSection({ report, companyCount }: { report: XrayReport; companyCou
               ) : src ? (
                 <>
                   <p className="mt-0.5 text-slate-600">{top}</p>
-                  <p className="mt-0.5 text-xs text-slate-400">
+                  <p className="mt-0.5 text-xs text-slate-500">
                     {t(src.exact ? "xray.funds.sourceExact" : "xray.funds.sourceEstimate", {
                       fund: src.fundName,
                       date: new Date(`${src.asOf}T00:00:00Z`).toLocaleDateString(lang, {
@@ -1040,11 +1037,11 @@ const SECTOR_PALETTE = ["#e0762a", "#3b6ea5", "#2fa37a", "#6b5bd0", "#d0a03a", "
 
 function Tile({ label, value, tone }: { label: string; value: string; tone?: "pos" | "neg" }) {
   return (
-    <div className="rounded-xl border border-slate-200 px-4 py-3">
-      <p className="text-xs text-slate-500">{label}</p>
+    <div>
+      <p className="text-sm text-slate-600">{label}</p>
       <p
-        className={`mt-1 text-lg font-semibold tabular-nums ${
-          tone === "pos" ? "text-emerald-600" : tone === "neg" ? "text-rose-600" : "text-slate-800"
+        className={`mt-0.5 text-xl font-semibold tabular-nums ${
+          tone === "pos" ? "text-emerald-700" : tone === "neg" ? "text-rose-600" : "text-slate-800"
         }`}
       >
         {value}
@@ -1055,16 +1052,22 @@ function Tile({ label, value, tone }: { label: string; value: string; tone?: "po
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-xl border border-slate-200 p-5">
-      <h3 className="mb-3 text-sm font-semibold text-slate-500">{title}</h3>
+    <div className="mt-7 border-t border-[#e0d2b8] pt-6">
+      <h3 className="mb-3 text-lg font-semibold text-slate-900">{title}</h3>
       {children}
     </div>
   );
 }
 
 function StackBar({ slices }: { slices: Array<{ key: string; weight: number; color: string }> }) {
+  const root = useRef<HTMLDivElement>(null);
+  const arrived = useArrived(root);
   return (
-    <div className="flex h-3 w-full overflow-hidden rounded-full">
+    <div
+      ref={root}
+      className="flex h-5 w-full overflow-hidden rounded transition-[clip-path] duration-1000 ease-out motion-reduce:transition-none"
+      style={{ clipPath: arrived ? "inset(0 0 0 0)" : "inset(0 100% 0 0)" }}
+    >
       {slices.map((s) => (
         <div key={s.key} style={{ width: `${s.weight * 100}%`, background: s.color }} title={`${s.key} ${Math.round(s.weight * 100)}%`} />
       ))}
@@ -1079,8 +1082,10 @@ function Legend({
   items: Array<{ label: string; weight: number; color: string }>;
   bars?: boolean;
 }) {
+  const root = useRef<HTMLDivElement>(null);
+  const arrived = useArrived(root);
   return (
-    <div className={`mt-3 ${bars ? "space-y-2" : "flex flex-wrap gap-x-5 gap-y-1.5"}`}>
+    <div ref={root} className={`mt-3 ${bars ? "space-y-2" : "flex flex-wrap gap-x-5 gap-y-1.5"}`}>
       {items.map((it) => (
         <div key={it.label} className={bars ? "" : "flex items-center gap-2"}>
           <div className="flex items-center justify-between gap-2 text-sm">
@@ -1092,7 +1097,10 @@ function Legend({
           </div>
           {bars && (
             <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
-              <div className="h-full rounded-full" style={{ width: `${it.weight * 100}%`, background: it.color }} />
+              <div
+                className="h-full rounded-full transition-[width] duration-700 ease-out motion-reduce:transition-none"
+                style={{ width: arrived ? `${it.weight * 100}%` : 0, background: it.color }}
+              />
             </div>
           )}
         </div>

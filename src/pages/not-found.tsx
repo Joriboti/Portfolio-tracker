@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { PageBand } from "@/components/PageBand";
 import { LocaleLink } from "@/components/LocaleLink";
 import { useLocale } from "@/components/LocaleLink";
 import { useSeo } from "@/lib/seo";
@@ -25,23 +26,26 @@ export function NotFoundPage() {
   });
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-20 text-center">
-      <p className="font-display text-6xl text-brand-600">404</p>
-      <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900">
-        {t("notFound.heading")}
-      </h1>
-      <p className="mx-auto mt-3 max-w-prose text-slate-600">{t("notFound.body")}</p>
-      <div className="mt-8 flex flex-wrap justify-center gap-3">
-        <LocaleLink to="/" className="btn-primary text-sm px-5 py-2">
+    <PageBand
+      title={
+        <>
+          <span className="mb-2 block text-7xl text-brand-500 sm:text-9xl">404</span>
+          {t("notFound.heading")}
+        </>
+      }
+      lead={<p>{t("notFound.body")}</p>}
+    >
+      <div className="mt-8 flex flex-wrap gap-3">
+        <LocaleLink to="/" className="btn-primary px-5 py-2.5">
           {t("notFound.home")}
         </LocaleLink>
-        <LocaleLink to="/explore" className="btn-ghost text-sm px-5 py-2">
+        <LocaleLink to="/explore" className="btn-dark px-5 py-2.5">
           {t("nav.explore")}
         </LocaleLink>
-        <LocaleLink to="/research" className="btn-ghost text-sm px-5 py-2">
+        <LocaleLink to="/research" className="btn-dark px-5 py-2.5">
           {t("nav.research")}
         </LocaleLink>
       </div>
-    </div>
+    </PageBand>
   );
 }

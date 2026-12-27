@@ -29,6 +29,8 @@ import { QuarterlyBars, type BarSeries } from "@/components/QuarterlyBars";
 import { ForecastChart } from "@/components/ForecastChart";
 import { alignReported, epsForecast, revenueForecast } from "@/lib/estimates";
 import { CompanyInsights } from "@/components/CompanyInsights";
+import { PeriodToggle } from "@/components/PeriodToggle";
+import { Reveal } from "@/components/Reveal";
 import { ChartModal } from "@/components/ChartModal";
 import { InlineLoading } from "@/components/Logo";
 
@@ -50,7 +52,7 @@ const PALETTE = {
   debt: "#ef4444",
   dividends: "#14b8a6",
   buybacks: "#c084fc",
-  shares: "#64748b",
+  shares: "#655c4e",
   sbc: "#f472b6",
   rnd: "#818cf8",
   sga: "#a5b4fc",
@@ -123,9 +125,9 @@ export function CompanyOverview({ company }: { company: LiveCompany }) {
     f.totalCash != null && f.totalDebt != null ? f.totalCash - f.totalDebt : null;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-10">
       {/* ───────── Stat panels ───────── */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-x-8 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
         <StatPanel title={t("company.panels.valuation")}>
           <Row label={t("company.rows.marketCap")} value={f.marketCap != null ? money(f.marketCap) : "—"} />
           <Row label={t("company.rows.pe")} value={peRow} />
@@ -351,28 +353,13 @@ function ChartsGrid({
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-end gap-1.5">
-        {(["q", "a"] as const).map((p) => (
-          <button
-            key={p}
-            type="button"
-            onClick={() => setPeriod(p)}
-            className={`rounded-full border px-3 py-1 text-xs ${
-              period === p
-                ? "border-brand-300 bg-brand-50 font-medium text-brand-700"
-                : "border-slate-200 text-slate-500 hover:bg-slate-50"
-            }`}
-          >
-            {t(p === "q" ? "company.toggle.quarterly" : "company.toggle.annual")}
-          </button>
-        ))}
-      </div>
+      <div className="flex justify-end"><PeriodToggle value={period} onChange={setPeriod} label={t("motion.range")} /></div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {charts.map((c) => (
           <QuarterlyBars key={c.title} {...c} onExpand={() => setExpanded(c)} />
         ))}
       </div>
-      <p className="text-[11px] text-slate-400">{t("company.depthNote")}</p>
+      <p className="text-xs text-slate-500">{t("company.depthNote")}</p>
 
       {expanded && (
         <ChartModal onClose={() => setExpanded(null)}>
@@ -452,34 +439,19 @@ function ForecastSection({
     <section className="space-y-3">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h3 className="text-sm font-semibold text-slate-800">
+          <h3 className="text-xl font-semibold tracking-tight text-slate-900">
             {t("company.forecast.title")}
           </h3>
-          <p className="text-xs text-slate-500">{t("company.forecast.subtitle")}</p>
+          <p className="mt-0.5 text-sm text-slate-600">{t("company.forecast.subtitle")}</p>
         </div>
-        <div className="flex items-center gap-1.5">
-          {(["q", "a"] as const).map((p) => (
-            <button
-              key={p}
-              type="button"
-              onClick={() => setPeriod(p)}
-              className={`rounded-full border px-3 py-1 text-xs ${
-                period === p
-                  ? "border-brand-300 bg-brand-50 font-medium text-brand-700"
-                  : "border-slate-200 text-slate-500 hover:bg-slate-50"
-              }`}
-            >
-              {t(p === "q" ? "company.toggle.quarterly" : "company.toggle.annual")}
-            </button>
-          ))}
-        </div>
+        <PeriodToggle value={period} onChange={setPeriod} label={t("motion.range")} />
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {chart("revenue", () => setExpanded("revenue"))}
         {chart("eps", () => setExpanded("eps"))}
       </div>
-      <p className="text-[11px] text-slate-400">
+      <p className="text-xs text-slate-500">
         {t("company.forecast.note")}
         {period === "a" && ` ${t("company.forecast.projectionNote")}`}
       </p>
@@ -612,7 +584,7 @@ function PeCard({
     refLines.push({ label: t("company.pe.ownMedian"), value: own, color });
   }
   if (avg != null) {
-    refLines.push({ label: t("company.pe.ownMean"), value: avg, color: "#64748b" });
+    refLines.push({ label: t("company.pe.ownMean"), value: avg, color: "#655c4e" });
   }
 
   return (
@@ -627,7 +599,7 @@ function PeCard({
       {/* The note sits outside the card, so in the modal it would be grey text
           on a dark overlay. Enlarged, the chart is the thing being read and the
           note is still on the page behind it. */}
-      {onExpand && <p className="text-[11px] text-slate-400">{note}</p>}
+      {onExpand && <p className="text-xs text-slate-500">{note}</p>}
     </div>
   );
 }
@@ -658,7 +630,7 @@ function PriceChart({
   const up = change >= 0;
 
   return (
-    <div className="card">
+    <div className="card sm:p-5">
       <div className="flex items-baseline justify-between gap-2">
         <h3 className="text-sm font-medium text-slate-700">{title}</h3>
         <span
@@ -670,9 +642,11 @@ function PriceChart({
         </span>
       </div>
       <svg viewBox={`0 0 ${W} ${H}`} className="mt-1 w-full" role="img" aria-label={title}>
-        <path d={area} fill={up ? "#16a34a" : "#e11d48"} opacity={0.12} />
-        <path d={path} fill="none" stroke={up ? "#16a34a" : "#e11d48"} strokeWidth={1.6} />
-        <text x={PAD} y={9} fontSize={8.5} fill="#94a3b8">
+        <Reveal>
+          <path d={area} fill={up ? "#0e8a58" : "#e11d48"} opacity={0.12} />
+          <path d={path} fill="none" stroke={up ? "#0e8a58" : "#e11d48"} strokeWidth={1.6} />
+        </Reveal>
+        <text x={PAD} y={9} fontSize={8.5} fill="#847a6a">
           {formatCompact(max, ccy)}
         </text>
       </svg>
@@ -684,8 +658,8 @@ function PriceChart({
 
 function StatPanel({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="card">
-      <h3 className="text-sm font-semibold text-slate-800">{title}</h3>
+    <section className="border-t-2 border-slate-900 pt-3">
+      <h3 className="text-lg font-semibold text-slate-900">{title}</h3>
       <dl className="mt-2 space-y-1.5">{children}</dl>
     </section>
   );
@@ -703,15 +677,15 @@ function Row({
   tone?: "pos" | "neg";
 }) {
   return (
-    <div className="flex items-baseline justify-between gap-3 border-b border-slate-100 pb-1 last:border-0">
-      <dt className="text-xs text-slate-500">
+    <div className="flex items-baseline justify-between gap-3 border-b border-[#ece0cb] pb-1.5 last:border-0">
+      <dt className="text-sm text-slate-600">
         {label}
-        {hint && <span className="ml-1 text-[10px] text-slate-400">({hint})</span>}
+        {hint && <span className="ml-1 text-xs text-slate-500">({hint})</span>}
       </dt>
       <dd
         className={`text-sm font-semibold tabular-nums ${
           tone === "pos"
-            ? "text-emerald-600"
+            ? "text-emerald-700"
             : tone === "neg"
               ? "text-rose-600"
               : "text-slate-900"

@@ -9,8 +9,12 @@ import { NativeAwarePrice } from "@/components/NativePrice";
 import { convert, formatMoney, formatPct, type Currency } from "@/lib/currency";
 import { useDisplayCurrency } from "@/lib/preferences";
 import { getSotpQuotes, getLiveCompany, splitAdjusted, type SotpLiveQuote, type LiveCompany } from "@/lib/api";
+import { AllocationBar } from "@/components/AllocationBar";
+import { Count, Tick } from "@/components/Count";
+import { PageBand, PageBody } from "@/components/PageBand";
+import { holdingColor } from "@/lib/palette";
 import { ScenarioValuation } from "@/components/ScenarioValuation";
-import { Stat, StatStrip } from "@/components/StatStrip";
+import { Stat, StatCell, StatStrip } from "@/components/StatStrip";
 import { SplitNotices } from "@/components/SplitNotices";
 import { CompanyLogo } from "@/components/CompanyLogo";
 import { AddHoldingForm } from "@/components/AddHoldingForm";
@@ -40,6 +44,7 @@ export function TrialDashboard() {
   const { currency } = useDisplayCurrency();
   const [trial, setTrial] = useState(getTrial);
   const stored = trial.transactions;
+  const [focus, setFocus] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   // The trial keeps what the user wrote; today's shares are worked out here.
   const [split, setSplit] = useState<Awaited<ReturnType<typeof splitAdjusted>> | null>(null);
@@ -151,32 +156,69 @@ export function TrialDashboard() {
   const totalMv = rows.reduce((s, r) => s + (r.mvDisp ?? r.costDisp), 0);
   const totalPl = totalMv - totalCost;
   const fmt = (v: number | null) => formatMoney(v, currency);
+  const byValue = [...rows].sort((a, b) => (b.mvDisp ?? b.costDisp) - (a.mvDisp ?? a.costDisp));
+  const holdings = byValue
+    .map((r) => ({ ticker: r.p.ticker, value: r.mvDisp ?? r.costDisp }))
+    .map((h, i) => ({ ...h, weight: totalMv > 0 ? h.value / totalMv : 0, color: holdingColor(i) }));
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <div>
-          <h1 className="text-2xl font-semibold text-slate-900">{t("trial.title")}</h1>
-          <p className="mt-1 text-sm text-slate-500">
-            {t(trialIsStored() ? "trial.stored" : "trial.notStored")}
-          </p>
-        </div>
-        {stored.length > 0 && (
-          <div className="flex items-center gap-4">
-            <button onClick={() => clearTrial()} className="text-xs text-slate-500 hover:text-rose-600">
-              {t("trial.reset")}
-            </button>
-            <button
-              onClick={() => setAdding((v) => !v)}
-              aria-expanded={adding}
-              className="btn-primary px-3 py-1.5 text-xs"
-            >
-              {t(adding ? "trial.closeForm" : "trial.emptyCta")}
-            </button>
+    <>
+      <PageBand
+        title={t("trial.title")}
+        lead={<p>{t(stored.length === 0 ? "trial.empty" : trialIsStored() ? "trial.stored" : "trial.notStored", { max: TRIAL_MAX_POSITIONS })}</p>}
+        aside={
+          stored.length > 0 && (
+            <div className="flex flex-wrap gap-3 lg:justify-end">
+              <button onClick={() => setAdding((v) => !v)} aria-expanded={adding} className="btn-primary px-5 py-2.5">
+                {t(adding ? "trial.closeForm" : "trial.emptyCta")}
+              </button>
+              <button onClick={() => clearTrial()} className="btn-dark px-5 py-2.5">
+                {t("trial.reset")}
+              </button>
+            </div>
+          )
+        }
+      >
+        {stored.length === 0 ? (
+          <div className="mt-8 flex flex-wrap gap-3">
+            <LocaleLink to="/upload" className="btn-primary px-6 py-3 text-base">
+              {t("trial.emptyCta")}
+            </LocaleLink>
+            <LocaleLink to="/explore" className="btn-dark px-6 py-3 text-base">
+              {t("home.ctaTry")}
+            </LocaleLink>
           </div>
+        ) : (
+          <StatStrip className="mt-10" label={t("dashboard.totalValue")} value={<Count value={totalMv} format={fmt} />}>
+            <Stat label={t("dashboard.totalCost")} value={<Count value={totalCost} format={fmt} />} />
+            <Stat
+              label={t("dashboard.totalPL")}
+              value={<Count value={totalPl} format={fmt} />}
+              tone={totalPl >= 0 ? "pos" : "neg"}
+            />
+            {realized !== 0 && (
+              <Stat
+                label={t("dashboard.realizedPL")}
+                value={<Count value={realized} format={fmt} />}
+                tone={realized > 0 ? "pos" : "neg"}
+              />
+            )}
+            {dividends > 0 && (
+              <Stat label={t("dashboard.dividends")} value={<Count value={dividends} format={fmt} />} />
+            )}
+            <StatCell label={t("trial.used", { count: positions.length, max: TRIAL_MAX_POSITIONS })}>
+              <span aria-hidden="true" className="mt-3 block h-2 max-w-40 overflow-hidden rounded-full bg-white/15">
+                <span
+                  className="block h-full rounded-full bg-brand-500 transition-[width] duration-500"
+                  style={{ width: `${Math.min(100, (positions.length / TRIAL_MAX_POSITIONS) * 100)}%` }}
+                />
+              </span>
+            </StatCell>
+          </StatStrip>
         )}
-      </header>
-
+      </PageBand>
+      {stored.length > 0 && (
+      <PageBody className="space-y-8">
       {canUndoTrial() && (
         <div role="status" className="flex flex-wrap items-center gap-3 rounded-lg border border-brand-200 bg-brand-50/70 px-4 py-2.5 text-sm text-slate-700">
           <span>{t("trial.changed")}</span>
@@ -192,117 +234,95 @@ export function TrialDashboard() {
         </p>
       )}
 
-      {adding && stored.length > 0 && <AddHoldingForm userId="" onAdded={() => setAdding(false)} />}
-
-      {stored.length === 0 ? (
-        <div className="card border-dashed text-center">
-          <p className="text-slate-600">{t("trial.empty", { max: TRIAL_MAX_POSITIONS })}</p>
-          <div className="mt-4 flex justify-center gap-3">
-            <LocaleLink to="/upload" className="btn-primary">
-              {t("trial.emptyCta")}
-            </LocaleLink>
-            <LocaleLink to="/explore" className="btn-ghost">
-              {t("home.ctaTry")}
-            </LocaleLink>
-          </div>
+      {adding && (
+        <div className="unfold">
+          <AddHoldingForm userId="" onAdded={() => setAdding(false)} />
         </div>
-      ) : (
-        <>
+      )}
+
           <SplitNotices adjusted={split?.adjusted ?? []} unclear={split?.unclear ?? []} />
 
-          {/* Summary */}
-          <StatStrip label={t("dashboard.totalValue")} value={fmt(totalMv)}>
-            <Stat label={t("dashboard.totalCost")} value={fmt(totalCost)} />
-            <Stat
-              label={t("dashboard.totalPL")}
-              value={fmt(totalPl)}
-              tone={totalPl >= 0 ? "pos" : "neg"}
-            />
-            {realized !== 0 && (
-              <Stat
-                label={t("dashboard.realizedPL")}
-                value={fmt(realized)}
-                tone={realized > 0 ? "pos" : realized < 0 ? "neg" : undefined}
-              />
-            )}
-            {dividends > 0 && <Stat label={t("dashboard.dividends")} value={fmt(dividends)} />}
-          </StatStrip>
-
           {/* Positions */}
-          <div className="card overflow-x-auto">
-            <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-              <h2 className="text-lg font-medium text-slate-900">{t("dashboard.positions")}</h2>
-              <span className="ml-auto text-xs tabular-nums text-slate-500">
-                {t("trial.used", { count: positions.length, max: TRIAL_MAX_POSITIONS })}
-              </span>
-              <span aria-hidden="true" className="h-1.5 w-28 overflow-hidden rounded-full bg-[#ece0cb]">
-                <span
-                  className="block h-full rounded-full bg-brand-600 transition-[width] duration-500"
-                  style={{ width: `${Math.min(100, (positions.length / TRIAL_MAX_POSITIONS) * 100)}%` }}
-                />
-              </span>
-            </div>
-            <table className="table-base min-w-[720px]">
+          <section className="card">
+            <h2 className="section-title mb-5">{t("dashboard.positions")}</h2>
+            <AllocationBar holdings={holdings} currency={currency} focus={focus} onFocus={setFocus} onOpen={setExpanded} />
+            <div className="-mx-5 overflow-x-auto px-5 sm:-mx-7 sm:px-7">
+            <table className="table-base tabular-nums">
               <thead>
                 <tr>
                   <th>{t("dashboard.headers.ticker")}</th>
-                  <th className="text-right">{t("dashboard.headers.shares")}</th>
-                  <th className="text-right">{t("dashboard.headers.currentPrice")}</th>
+                  <th className="text-right max-sm:hidden">{t("dashboard.headers.shares")}</th>
+                  <th className="text-right max-sm:hidden">{t("dashboard.headers.currentPrice")}</th>
                   <th className="text-right">{t("dashboard.headers.marketValue")}</th>
-                  <th className="text-right">{t("dashboard.headers.weight")}</th>
-                  <th className="text-right">{t("dashboard.headers.pl")}</th>
+                  <th className="text-right max-sm:hidden">{t("dashboard.headers.weight")}</th>
+                  <th className="text-right max-sm:hidden">{t("dashboard.headers.pl")}</th>
                   <th className="text-right">{t("dashboard.headers.plPct")}</th>
                   <th />
                 </tr>
               </thead>
               <tbody>
-                {rows.map((r) => {
+                {byValue.map((r) => {
                   const isOpen = expanded === r.p.ticker;
                   return (
                     <Fragment key={r.p.ticker}>
-                      <tr className="border-t border-slate-100">
+                      <tr
+                        className={`transition-colors ${focus === r.p.ticker ? "bg-[#faf3e6]" : ""}`}
+                        onPointerEnter={() => setFocus(r.p.ticker)}
+                        onPointerLeave={() => setFocus(null)}
+                      >
                         <td>
                           <span className="flex items-center gap-2">
-                            <CompanyLogo ticker={r.p.ticker} size={22} />
+                            <span
+                              aria-hidden="true"
+                              className="h-6 w-1 rounded-full"
+                              style={{ background: holdings.find((h) => h.ticker === r.p.ticker)?.color }}
+                            />
+                            <CompanyLogo ticker={r.p.ticker} size={24} />
                             <span className="font-medium text-slate-800">{r.p.ticker}</span>
                           </span>
                         </td>
-                        <td className="text-right tabular-nums">
+                        <td className="text-right max-sm:hidden">
                           {Number(r.p.shares.toFixed(4)).toLocaleString()}
                         </td>
-                        <td className="text-right tabular-nums">
+                        <td className="text-right max-sm:hidden">
                           <NativeAwarePrice row={r.money} display={currency} />
                         </td>
-                        <td className="text-right tabular-nums">{fmt(r.mvDisp)}</td>
-                        <td className="text-right tabular-nums text-slate-500">
+                        <td className="text-right font-medium">
+                          <Tick value={r.mvDisp} context={currency}>
+                            {fmt(r.mvDisp)}
+                          </Tick>
+                        </td>
+                        <td className="text-right text-slate-600 max-sm:hidden">
                           {totalMv > 0 ? formatPct((r.mvDisp ?? r.costDisp) / totalMv) : "—"}
                         </td>
                         <td
-                          className={`text-right tabular-nums ${
-                            r.pl == null ? "" : r.pl >= 0 ? "text-emerald-600" : "text-rose-600"
+                          className={`text-right max-sm:hidden ${
+                            r.pl == null ? "" : r.pl >= 0 ? "text-emerald-700" : "text-rose-600"
                           }`}
                         >
                           {fmt(r.pl)}
                         </td>
                         <td
-                          className={`text-right tabular-nums ${
-                            r.plPct == null ? "" : r.plPct >= 0 ? "text-emerald-600" : "text-rose-600"
+                          className={`text-right ${
+                            r.plPct == null ? "" : r.plPct >= 0 ? "text-emerald-700" : "text-rose-600"
                           }`}
                         >
                           {formatPct(r.plPct)}
                         </td>
                         <td className="whitespace-nowrap text-right">
                           <button
-                            className="text-xs font-medium text-brand-700 hover:underline"
+                            className="py-1.5 text-sm font-medium text-brand-700 hover:underline"
+                            aria-expanded={isOpen}
                             onClick={() => setExpanded(isOpen ? null : r.p.ticker)}
                           >
-                            {isOpen ? t("valuation.title") + " ▲" : t("valuation.title") + " ▾"}
+                            <span className="max-sm:sr-only">{t("valuation.title")}</span>
+                            <span aria-hidden="true"> {isOpen ? "▲" : "▾"}</span>
                           </button>
                           <button
                             onClick={() => removeTrialHolding(r.p.ticker)}
                             aria-label={t("trial.remove", { ticker: r.p.ticker })}
                             title={t("trial.remove", { ticker: r.p.ticker })}
-                            className="ml-3 rounded px-1.5 text-slate-400 hover:text-rose-600"
+                            className="ml-1 rounded px-2 py-1.5 text-slate-500 hover:text-rose-600 sm:ml-3"
                           >
                             ✕
                           </button>
@@ -326,34 +346,32 @@ export function TrialDashboard() {
                 })}
               </tbody>
             </table>
-          </div>
+            </div>
+          </section>
 
           {/* What this portfolio can already be used for, without an account. */}
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-8 sm:grid-cols-2">
             {(["xray", "taxes"] as const).map((k) => (
               <LocaleLink
                 key={k}
                 to={k === "xray" ? "/radiografia" : "/taxes"}
-                className="card block transition-colors hover:border-brand-500"
+                className="group block border-t-2 border-slate-900 pt-4"
               >
-                <span className="font-medium text-slate-900">{t(`trial.next.${k}`)} →</span>
+                <span className="arrow-link font-display text-xl font-semibold text-slate-900 group-hover:text-brand-700">{t(`trial.next.${k}`)}</span>
                 <span className="mt-1 block text-sm text-slate-600">{t(`trial.next.${k}Desc`)}</span>
               </LocaleLink>
             ))}
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 rounded-xl border border-brand-200 bg-brand-50/70 px-4 py-3">
-            <p className="min-w-0 flex-1 basis-72 text-sm text-slate-700">{t("trial.banner")}</p>
-            <LocaleLink
-              to="/auth/sign-in?next=/dashboard"
-              className="btn-primary shrink-0 px-3 py-1.5 text-xs"
-            >
+          <div className="cta flex flex-wrap items-center gap-x-10 gap-y-6">
+            <p className="!mt-0 min-w-0 flex-1 basis-80 text-lg leading-relaxed text-white">{t("trial.banner")}</p>
+            <LocaleLink to="/auth/sign-in?next=/dashboard" className="btn-primary shrink-0 px-6 py-3 text-base">
               {t("trial.signUp")}
             </LocaleLink>
           </div>
-        </>
+      </PageBody>
       )}
-    </div>
+    </>
   );
 }
 

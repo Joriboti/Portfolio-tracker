@@ -1,10 +1,11 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import {
   getAnalytics,
   refreshHistoricalPrices,
   type AnalyticsMetrics,
 } from "@/lib/api";
+import { useArrived } from "@/hooks/useMotion";
 import { formatPct } from "@/lib/currency";
 
 type State =
@@ -46,24 +47,46 @@ function Metric({
   value,
   tooltip,
   tone,
+  scale,
 }: {
   label: string;
   value: string;
   tooltip: string;
+  /** The ends of the line under the figure, and what it is measured against. */
+  scale: { at: number; min: number; max: number; mark?: number };
   tone?: "positive" | "negative" | "neutral";
 }) {
   const color =
     tone === "positive"
-      ? "text-emerald-600"
+      ? "text-emerald-700"
       : tone === "negative"
         ? "text-rose-600"
         : "text-slate-900";
   return (
-    <div className="bg-slate-50 rounded-lg p-3">
-      <div className="text-xs text-slate-500">
+    <div className="border-t-2 border-slate-900 pt-3">
+      <div className="text-sm text-slate-600">
         <Tooltip text={tooltip}>{label}</Tooltip>
       </div>
-      <div className={`mt-1 text-xl font-semibold ${color}`}>{value}</div>
+      <div className={`mt-1 font-display text-3xl font-semibold tabular-nums tracking-tight ${color}`}>{value}</div>
+      <Scale {...scale} />
+    </div>
+  );
+}
+
+// Where the figure falls between two ends, with the mark it is judged against.
+function Scale({ at, min, max, mark }: { at: number; min: number; max: number; mark?: number }) {
+  const root = useRef<HTMLDivElement>(null);
+  const arrived = useArrived(root);
+  const pos = (v: number) => Math.min(100, Math.max(0, ((v - min) / (max - min)) * 100));
+  return (
+    <div ref={root} aria-hidden="true" className="relative mt-4 h-1 rounded-full bg-[#e6dac4]">
+      {mark != null && (
+        <span className="absolute -top-1 h-3 w-px bg-slate-500" style={{ left: `${pos(mark)}%` }} />
+      )}
+      <span
+        className="absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-600 ring-2 ring-[#fffdf8] transition-[left] duration-1000 ease-out motion-reduce:transition-none"
+        style={{ left: `${arrived && Number.isFinite(at) ? pos(at) : pos(mark ?? min)}%` }}
+      />
     </div>
   );
 }
@@ -135,8 +158,8 @@ export function AnalyticsCard({ userId }: { userId: string }) {
 
   return (
     <section className="card overflow-hidden">
-      <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
-        <h2 className="text-lg font-medium text-slate-900">
+      <div className="mb-6 flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="section-title">
           {t("analytics.title")}
         </h2>
         <div className="flex items-center gap-2 text-xs text-slate-500">
@@ -188,15 +211,17 @@ export function AnalyticsCard({ userId }: { userId: string }) {
 
       {state.kind === "ready" && (
         <>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 lg:grid-cols-6">
             <Metric
               label={t("analytics.beta")}
+              scale={{ at: state.metrics.beta, min: 0, max: 2, mark: 1 }}
               value={num(state.metrics.beta, 2)}
               tooltip={t("analytics.tipBeta")}
               tone={state.metrics.beta > 1 ? "negative" : "neutral"}
             />
             <Metric
               label={t("analytics.alpha")}
+              scale={{ at: state.metrics.alpha, min: -0.2, max: 0.2, mark: 0 }}
               value={formatPct(state.metrics.alpha)}
               tooltip={t("analytics.tipAlpha")}
               tone={
@@ -209,6 +234,7 @@ export function AnalyticsCard({ userId }: { userId: string }) {
             />
             <Metric
               label={t("analytics.sharpe")}
+              scale={{ at: state.metrics.sharpe, min: -1, max: 3, mark: 1 }}
               value={num(state.metrics.sharpe, 2)}
               tooltip={t("analytics.tipSharpe")}
               tone={
@@ -221,23 +247,26 @@ export function AnalyticsCard({ userId }: { userId: string }) {
             />
             <Metric
               label={t("analytics.volatility")}
+              scale={{ at: state.metrics.volatility, min: 0, max: 0.5 }}
               value={formatPct(state.metrics.volatility)}
               tooltip={t("analytics.tipVolatility")}
             />
             <Metric
               label={t("analytics.maxDD")}
+              scale={{ at: -state.metrics.maxDrawdown, min: 0, max: 0.6 }}
               value={formatPct(state.metrics.maxDrawdown)}
               tooltip={t("analytics.tipMaxDD")}
               tone="negative"
             />
             <Metric
               label={t("analytics.rSquared")}
+              scale={{ at: state.metrics.rSquared, min: 0, max: 1 }}
               value={num(state.metrics.rSquared * 100, 1) + "%"}
               tooltip={t("analytics.tipRSquared")}
             />
           </div>
 
-          <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-600">
+          <div className="mt-8 flex flex-wrap gap-x-10 gap-y-2 text-sm text-slate-600">
             <div>
               {t("analytics.portfolioReturn")}:{" "}
               <strong>{formatPct(state.metrics.portfolioAnnualReturn)}</strong>
@@ -248,7 +277,7 @@ export function AnalyticsCard({ userId }: { userId: string }) {
             </div>
           </div>
 
-          <div className="mt-4 flex flex-wrap items-end gap-3 border-t border-slate-100 pt-3">
+          <div className="mt-5 flex flex-wrap items-end gap-4 border-t border-[#e0d2b8] pt-4">
             <label className="text-xs text-slate-600">
               <span className="block mb-1">{t("analytics.riskFreeLabel")}</span>
               <div className="flex items-center gap-2">
@@ -284,7 +313,7 @@ export function AnalyticsCard({ userId }: { userId: string }) {
             )}
           </div>
 
-          <p className="mt-3 text-[11px] text-slate-400 italic">
+          <p className="mt-3 text-xs text-slate-500">
             {t("analytics.disclaimer", {
               weeks: state.metrics.weeks,
               pct: ((state.includedWeight ?? 0) * 100).toFixed(0),

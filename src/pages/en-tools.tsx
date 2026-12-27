@@ -629,10 +629,10 @@ export function PortfolioTrackerPage() {
             ))}
           </ul>
           <div className="mt-5 flex flex-wrap gap-3">
-            <LocaleLink to="/upload" className="btn-primary text-sm px-4 py-2">
+            <LocaleLink to="/upload" className="btn-primary px-5 py-2.5">
               Start without an account
             </LocaleLink>
-            <LocaleLink to="/explore" className="btn-ghost text-sm px-4 py-2">
+            <LocaleLink to="/explore" className="btn-ghost px-5 py-2.5">
               Explore a demo
             </LocaleLink>
           </div>

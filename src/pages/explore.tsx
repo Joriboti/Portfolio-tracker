@@ -18,6 +18,8 @@ import { useUser } from "@/hooks/useUser";
 import { useDisplayCurrency } from "@/lib/preferences";
 import { useSeo } from "@/lib/seo";
 import { decodeShare, buildShareUrl, type ShareState } from "@/lib/share";
+import { Choice } from "@/components/Choice";
+import { PageBand, PageBody } from "@/components/PageBand";
 import { CompanyLogo } from "@/components/CompanyLogo";
 import { CompanyOverview } from "@/components/CompanyOverview";
 import {
@@ -226,26 +228,17 @@ function ExploreInner({ routeTicker }: { routeTicker: string | null }) {
   const qc = (company?.quoteCurrency ?? company?.currency ?? currency) as Currency;
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10 space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold text-slate-900">
-          {routeTicker
-            ? t("explore.tickerHeading", { name: displayName, ticker: routeTicker })
-            : t("explore.title")}
-        </h1>
-        <p className="mt-1 max-w-2xl text-sm text-slate-600">
-          {routeTicker
-            ? t("explore.tickerSubtitle", { name: displayName })
-            : t("explore.subtitle")}
-        </p>
-      </div>
-
-      {/* Ticker search */}
-      <div ref={boxRef} className="relative">
+    <>
+      <PageBand
+        title={
+          routeTicker ? t("explore.tickerHeading", { name: displayName, ticker: routeTicker }) : t("explore.title")
+        }
+        lead={<p>{routeTicker ? t("explore.tickerSubtitle", { name: displayName }) : t("explore.subtitle")}</p>}
+        aside={<div ref={boxRef} className="relative">
         <div className="flex items-center gap-2">
-          {selected && <CompanyLogo ticker={selected.symbol} size={28} />}
+          {selected && <CompanyLogo ticker={selected.symbol} size={40} />}
           <input
-            className="w-full max-w-md rounded-md border border-slate-200 px-3 py-2 text-sm"
+            className="field-dark h-12 w-full text-base"
             placeholder={t("explore.searchPlaceholder")}
             value={query}
             onChange={(e) => {
@@ -256,7 +249,7 @@ function ExploreInner({ routeTicker }: { routeTicker: string | null }) {
           />
         </div>
         {open && results.length > 0 && (
-          <ul className="absolute z-20 mt-1 max-h-64 w-full max-w-md overflow-auto rounded-lg border border-slate-200 bg-white shadow-lg">
+          <ul className="absolute z-20 mt-2 max-h-72 w-full overflow-auto rounded-xl border border-slate-200 bg-white shadow-lg">
             {results.map((r) => (
               <li key={`${r.symbol}-${r.exchange}`}>
                 <button
@@ -277,8 +270,9 @@ function ExploreInner({ routeTicker }: { routeTicker: string | null }) {
             ))}
           </ul>
         )}
-      </div>
-
+      </div>}
+      />
+      <PageBody className="space-y-10">
       {loading && <p className="text-sm text-slate-500">{t("explore.loading")}</p>}
       {error && <p className="text-sm text-rose-600">{error}</p>}
 
@@ -289,7 +283,7 @@ function ExploreInner({ routeTicker }: { routeTicker: string | null }) {
       )}
 
       {company && (
-        <section className="card space-y-5">
+        <section className="unfold space-y-6">
           {/* Company header */}
           <div className="flex flex-wrap items-center gap-4">
             <CompanyLogo
@@ -298,10 +292,10 @@ function ExploreInner({ routeTicker }: { routeTicker: string | null }) {
               size={48}
             />
             <div className="min-w-0">
-              <p className="text-lg font-semibold text-slate-900">
+              <p className="font-display text-2xl font-semibold tracking-tight text-slate-900">
                 {selected?.name ?? staticName ?? company.ticker}
               </p>
-              <p className="text-xs text-slate-500">
+              <p className="text-sm text-slate-600">
                 {company.ticker}
                 {company.fundamentals.sector ? ` · ${company.fundamentals.sector}` : ""}
               </p>
@@ -310,7 +304,7 @@ function ExploreInner({ routeTicker }: { routeTicker: string | null }) {
               <p className="text-xs text-slate-500">
                 {t("explore.price")}
               </p>
-              <p className="text-lg font-semibold text-slate-900">
+              <p className="font-display text-3xl font-semibold tabular-nums tracking-tight text-slate-900">
                 {company.price != null ? formatMoney(company.price, qc) : "—"}
               </p>
             </div>
@@ -318,7 +312,7 @@ function ExploreInner({ routeTicker }: { routeTicker: string | null }) {
               <button
                 type="button"
                 onClick={() => void handleShare()}
-                className="btn-ghost px-3 py-1.5 text-xs"
+                className="btn-ghost"
                 title={t("explore.shareHint")}
               >
                 {copied ? `✓ ${t("explore.shareCopied")}` : `🔗 ${t("explore.share")}`}
@@ -332,7 +326,7 @@ function ExploreInner({ routeTicker }: { routeTicker: string | null }) {
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-ghost px-3 py-1.5 text-xs"
+                className="btn-ghost"
               >
                 𝕏 {t("research.shareX")}
               </a>
@@ -350,21 +344,16 @@ function ExploreInner({ routeTicker }: { routeTicker: string | null }) {
 
           <div className="border-t border-slate-200 pt-4">
             {/* Resum | Valoració tabs */}
-            <div className="mb-4 flex items-center gap-1.5">
-              {(["overview", "valuation"] as const).map((v) => (
-                <button
-                  key={v}
-                  type="button"
-                  onClick={() => setView(v)}
-                  className={`rounded-full border px-4 py-1.5 text-sm ${
-                    view === v
-                      ? "border-brand-300 bg-brand-50 font-medium text-brand-700"
-                      : "border-slate-200 text-slate-500 hover:bg-slate-50"
-                  }`}
-                >
-                  {t(v === "overview" ? "explore.tabOverview" : "explore.tabValuation")}
-                </button>
-              ))}
+            <div className="mb-8 max-w-sm">
+              <Choice
+                label={t("explore.title")}
+                value={view}
+                onChange={setView}
+                options={[
+                  { value: "overview", text: t("explore.tabOverview") },
+                  { value: "valuation", text: t("explore.tabValuation") },
+                ]}
+              />
             </div>
 
             {view === "overview" ? (
@@ -399,7 +388,8 @@ function ExploreInner({ routeTicker }: { routeTicker: string | null }) {
       {routeTicker && <ComparisonLinks ticker={routeTicker} />}
       {!routeTicker && <ComparePromo />}
       <PopularCompanies exclude={routeTicker} />
-    </div>
+      </PageBody>
+    </>
   );
 }
 
@@ -409,17 +399,17 @@ function ExploreInner({ routeTicker }: { routeTicker: string | null }) {
 function ComparePromo() {
   const { t } = useTranslation();
   return (
-    <section className="border-t border-slate-200 pt-6">
-      <h2 className="text-sm font-semibold text-slate-700">{t("compare.hubTitle")}</h2>
-      <p className="mt-1 text-sm text-slate-600">{t("compare.hubLead")}</p>
+    <section className="border-t border-[#e0d2b8] pt-8">
+      <h2 className="section-title">{t("compare.hubTitle")}</h2>
+      <p className="mt-2 max-w-2xl text-slate-600">{t("compare.hubLead")}</p>
       <div className="mt-3">
         <ComparePicker />
       </div>
       <LocaleLink
         to="/explore/compare"
-        className="mt-3 inline-block text-sm font-medium text-brand-700 hover:underline"
+        className="arrow-link mt-4 inline-block text-sm text-brand-700"
       >
-        {t("compare.hubAll")} →
+        {t("compare.hubAll")}
       </LocaleLink>
     </section>
   );
@@ -434,16 +424,16 @@ function ComparisonLinks({ ticker }: { ticker: string }) {
   const pairs = pairsFor(ticker);
   if (pairs.length === 0) return null;
   return (
-    <section className="border-t border-slate-200 pt-6">
-      <h2 className="text-sm font-semibold text-slate-700">
+    <section className="border-t border-[#e0d2b8] pt-8">
+      <h2 className="section-title">
         {t("compare.othersTitle")}
       </h2>
-      <div className="mt-3 flex flex-wrap gap-2">
+      <div className="mt-4 flex flex-wrap gap-2">
         {pairs.map((p) => (
           <LocaleLink
             key={pairSlug(p)}
             to={`/explore/compare/${pairSlug(p)}`}
-            className="rounded-full border border-slate-200 px-3 py-1 text-xs text-slate-600 transition-colors hover:border-brand-300 hover:bg-brand-50"
+            className="chip"
           >
             {companyName(p.a)} vs {companyName(p.b)}
           </LocaleLink>
@@ -477,14 +467,14 @@ function PopularCompanies({ exclude }: { exclude: string | null }) {
           RELATED_COUNT,
         );
   return (
-    <section className="border-t border-slate-200 pt-6">
-      <h2 className="text-sm font-semibold text-slate-700">{t("explore.popularTitle")}</h2>
-      <div className="mt-3 flex flex-wrap gap-2">
+    <section className="border-t border-[#e0d2b8] pt-8">
+      <h2 className="section-title">{t("explore.popularTitle")}</h2>
+      <div className="mt-4 flex flex-wrap gap-2">
         {list.map((c) => (
           <LocaleLink
             key={c.symbol}
             to={`/explore/${c.symbol.toLowerCase()}`}
-            className="rounded-full border border-slate-200 px-3 py-1 text-xs text-slate-600 transition-colors hover:border-brand-300 hover:bg-brand-50"
+            className="chip"
           >
             {c.name}
           </LocaleLink>

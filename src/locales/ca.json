@@ -109,10 +109,10 @@
       "open": "Continua al simulador d'ETFs"
     },
     "live": {
-      "title": "Treu una posició i mira com es mou la resta",
-      "body": "El total, els pesos i el rendiment es recalculen a partir de les teves operacions. Toca un ticker per veure com quedaria la cartera sense ell.",
-      "open": "Fes-ho amb la teva cartera",
-      "company": "Mira les xifres de {{ticker}} i valora-la"
+      "company": "Mira les xifres de {{ticker}} i valora-la",
+      "hint": "Toca una posició per veure la teva cartera sense ella.",
+      "paid": "El que hi has posat",
+      "chart": "Valor de la cartera d'exemple en dos anys, comparat amb el que s'hi ha posat"
     },
     "fifo": {
       "title": "Quines accions acabes de vendre?",
@@ -144,8 +144,10 @@
     "search": {
       "label": "Cerca una empresa",
       "go": "Valora-la",
-      "missing": "No l'hem trobat. Prova amb el símbol del ticker."
-    }
+      "missing": "No l'hem trobat. Prova amb el símbol del ticker.",
+      "or": "O comença per una empresa"
+    },
+    "ctaOpen": "Obre la teva cartera"
   },
   "disclaimer": {
     "title": "Llegeix-ho abans de pujar",
@@ -1509,5 +1511,21 @@
       "GBP": "Lliura esterlina (GBP)",
       "CHF": "Franc suís (CHF)"
     }
+  },
+  "motion": {
+    "range": "Període",
+    "ranges": {
+      "6m": "6 mesos",
+      "1y": "1 any",
+      "3y": "3 anys",
+      "all": "Tot"
+    },
+    "holdings_one": "{{count}} posició",
+    "holdings_other": "{{count}} posicions",
+    "holdingOpen": "Obre {{ticker}}, {{pct}} de la cartera",
+    "gainMade": "De què està fet el guany",
+    "yearHint": "Clica un any per veure qui va pagar",
+    "allYears": "Últims 12 mesos",
+    "inYear": "Per posició el {{year}}"
   }
 }

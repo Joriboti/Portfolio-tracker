@@ -262,7 +262,7 @@ export function PortfolioVerifier({
     <section className="card">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-lg font-medium text-slate-900">{t("verify.sectionTitle")}</h2>
+          <h2 className="section-title">{t("verify.sectionTitle")}</h2>
           <p className="mt-1 max-w-2xl text-sm text-slate-500">{t("verify.sectionBody")}</p>
         </div>
       </div>

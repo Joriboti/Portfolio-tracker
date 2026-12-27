@@ -109,10 +109,10 @@
       "open": "Continue in the ETF simulator"
     },
     "live": {
-      "title": "Take a position out and watch the rest move",
-      "body": "Your total, weights and return are recalculated from your own trades. Tap a ticker to see what your portfolio looks like without it.",
-      "open": "Do it with your portfolio",
-      "company": "See {{ticker}}'s figures and value it"
+      "company": "See {{ticker}}'s figures and value it",
+      "hint": "Tap a position to see your portfolio without it.",
+      "paid": "What you paid in",
+      "chart": "Value of the example portfolio over two years, against what was paid in"
     },
     "fifo": {
       "title": "Which shares did you just sell?",
@@ -144,8 +144,10 @@
     "search": {
       "label": "Search a company",
       "go": "Value it",
-      "missing": "We couldn't find it. Try the ticker symbol."
-    }
+      "missing": "We couldn't find it. Try the ticker symbol.",
+      "or": "Or start from a company"
+    },
+    "ctaOpen": "Open your portfolio"
   },
   "disclaimer": {
     "title": "Read this before uploading",
@@ -1509,5 +1511,21 @@
       "GBP": "British pound (GBP)",
       "CHF": "Swiss franc (CHF)"
     }
+  },
+  "motion": {
+    "range": "Period",
+    "ranges": {
+      "6m": "6 mo",
+      "1y": "1 yr",
+      "3y": "3 yrs",
+      "all": "All"
+    },
+    "holdings_one": "{{count}} position",
+    "holdings_other": "{{count}} positions",
+    "holdingOpen": "Open {{ticker}}, {{pct}} of the portfolio",
+    "gainMade": "What the gain is made of",
+    "yearHint": "Click a year to see who paid",
+    "allYears": "Last 12 months",
+    "inYear": "By position in {{year}}"
   }
 }
