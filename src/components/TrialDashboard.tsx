@@ -15,6 +15,9 @@ import { PageBand, PageBody } from "@/components/PageBand";
 import { holdingColor } from "@/lib/palette";
 import { ScenarioValuation } from "@/components/ScenarioValuation";
 import { Stat, StatCell, StatStrip } from "@/components/StatStrip";
+import { PortfolioReading } from "@/components/PortfolioReading";
+import { SignalBadges } from "@/components/SignalBadges";
+import { useHoldingSignals } from "@/hooks/useHoldingSignals";
 import { SplitNotices } from "@/components/SplitNotices";
 import { CompanyLogo } from "@/components/CompanyLogo";
 import { AddHoldingForm } from "@/components/AddHoldingForm";
@@ -152,6 +155,12 @@ export function TrialDashboard() {
     });
   }, [positions, quotes, fxRates, currency]);
 
+  const signals = useHoldingSignals(tickerKey);
+  const readingHoldings = useMemo(
+    () => rows.map((r) => ({ ticker: r.p.ticker.toUpperCase(), value: r.mvDisp, cost: r.costDisp })),
+    [rows],
+  );
+
   const totalCost = rows.reduce((s, r) => s + r.costDisp, 0);
   const totalMv = rows.reduce((s, r) => s + (r.mvDisp ?? r.costDisp), 0);
   const totalPl = totalMv - totalCost;
@@ -278,7 +287,10 @@ export function TrialDashboard() {
                               style={{ background: holdings.find((h) => h.ticker === r.p.ticker)?.color }}
                             />
                             <CompanyLogo ticker={r.p.ticker} size={24} />
-                            <span className="font-medium text-slate-800">{r.p.ticker}</span>
+                            <span className="font-medium text-slate-800">
+                              {r.p.ticker}
+                              <SignalBadges signals={signals.byTicker[r.p.ticker.toUpperCase()]} />
+                            </span>
                           </span>
                         </td>
                         <td className="text-right max-sm:hidden">
@@ -348,6 +360,8 @@ export function TrialDashboard() {
             </table>
             </div>
           </section>
+
+          <PortfolioReading holdings={readingHoldings} signals={signals} currency={currency} />
 
           {/* What this portfolio can already be used for, without an account. */}
           <div className="grid gap-8 sm:grid-cols-2">

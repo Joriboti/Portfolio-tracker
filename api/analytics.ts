@@ -1,6 +1,7 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { authenticate } from "./_auth.js";
 import { inTodaysShares } from "./_splits-core.js";
+import { portfolioRisk, type PortfolioRisk } from "../src/lib/risk.js";
 
 // Reads the user's open positions + the latest-quote weight derivation +
 // the shared `historical_prices` rows for those tickers and the benchmark,
@@ -103,6 +104,7 @@ type AnalyticsMetricsLocal = {
 
 type AnalyticsResultLocal = {
   metrics: AnalyticsMetricsLocal | null;
+  risk?: PortfolioRisk | null;
   excludedTickers: string[];
   includedTickers: string[];
   reweightedWeightSum: number;
@@ -359,6 +361,7 @@ function computeAnalytics(input: {
       portfolioAnnualReturn: portAnnualReturn,
       marketAnnualReturn,
     },
+    risk: portfolioRisk(axis, returnsByTicker, reweighted),
     excludedTickers: excluded,
     includedTickers: included,
     reweightedWeightSum: includedWeight,
@@ -603,6 +606,7 @@ export default async function handler(
         ok: true,
         ready: result.metrics != null,
         metrics: result.metrics,
+        risk: result.risk ?? null,
         excludedTickers: result.excludedTickers,
         includedTickers: result.includedTickers,
         includedWeight: result.reweightedWeightSum,

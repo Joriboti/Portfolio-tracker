@@ -45,6 +45,10 @@ import { PieChartModal } from "@/components/PieChartModal";
 import { AnalyticsCard } from "@/components/AnalyticsCard";
 import { PerformanceCard } from "@/components/PerformanceCard";
 import { DividendsCard } from "@/components/DividendsCard";
+import { PortfolioReading } from "@/components/PortfolioReading";
+import { SignalBadges } from "@/components/SignalBadges";
+import { useHoldingSignals } from "@/hooks/useHoldingSignals";
+import type { HoldingSignals } from "@/lib/signals";
 import { HistoryChart } from "@/components/HistoryChart";
 import { ScenarioValuation } from "@/components/ScenarioValuation";
 import { CompanyOverview } from "@/components/CompanyOverview";
@@ -320,6 +324,23 @@ function DashboardInner() {
   // re-read after a refresh yields a new array of the same tickers and must
   // not trigger another price fetch.
   const openTickerKey = useMemo(() => [...openTickers].sort().join(","), [openTickers]);
+  const signals = useHoldingSignals(openTickerKey);
+  const readingHoldings = useMemo(
+    () =>
+      openPositions.map((p) => {
+        const row = buildPositionRow({
+          ticker: p.ticker,
+          shares: p.shares,
+          avgCost: p.avgCost,
+          totalCost: p.totalCost,
+          quote: quotes[p.ticker] ?? null,
+          displayCurrency: currency,
+          fxRates,
+        });
+        return { ticker: p.ticker, value: row.marketValue, cost: row.cost ?? 0 };
+      }),
+    [openPositions, quotes, currency, fxRates],
+  );
   useEffect(() => {
     if (openTickerKey === "") return;
     const tickers = openTickerKey.split(",");
@@ -710,6 +731,7 @@ function DashboardInner() {
             positions={openPositions}
             quotes={quotes}
             unavailable={unavailable}
+            signals={signals.byTicker}
             dimmed={refresh.active}
             currency={currency}
             fxRates={fxRates}
@@ -720,6 +742,10 @@ function DashboardInner() {
             onRename={user ? setRenaming : undefined}
           />
         </section>
+      )}
+
+      {openPositions.length > 0 && (
+        <PortfolioReading holdings={readingHoldings} signals={signals} currency={currency} />
       )}
 
       {renaming && (
@@ -972,6 +998,7 @@ function PositionsTable({
   positions,
   quotes,
   unavailable,
+  signals,
   dimmed,
   currency,
   fxRates,
@@ -984,6 +1011,7 @@ function PositionsTable({
   positions: Position[];
   quotes: Record<string, PriceQuote>;
   unavailable: Record<string, PriceUnavailableReason>;
+  signals: Record<string, HoldingSignals | null>;
   /** A refresh is in flight: keep every figure, just lower it a notch. */
   dimmed: boolean;
   currency: Currency;
@@ -1150,7 +1178,10 @@ function PositionsTable({
                       style={{ background: colors.get(p.ticker) ?? "#d3c9b7" }}
                     />
                     <CompanyLogo ticker={p.ticker} website={fund?.website} size={24} />
-                    <span>{p.ticker}</span>
+                    <span>
+                      {p.ticker}
+                      <SignalBadges signals={signals[p.ticker]} />
+                    </span>
                   </div>
                 </td>
                 <td className="text-right max-sm:hidden">{p.shares.toFixed(4)}</td>

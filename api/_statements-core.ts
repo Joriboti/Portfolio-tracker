@@ -1,6 +1,7 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { fetchSplits, HOME_SPLITS } from "./_splits.js";
 import { fetchCodedSeries, type CodedMetrics } from "./_yahoo-codes.js";
+import { normaliseSubUnit } from "./_fcf-core.js";
 
 // Quarterly/annual financial statements for the company dashboard ("Resum" tab
 // on /explore/:ticker). NOT a route (underscore prefix) — dispatched from
@@ -36,6 +37,7 @@ type YahooStatementsClient = {
     opts: { period1: Date; period2: Date; interval: string; events?: string },
     m?: ModuleOpts,
   ) => Promise<{
+    meta?: { currency?: string | null };
     quotes?: Array<{ date?: Date | string; close?: number | null }>;
     events?: { splits?: Array<{ date?: Date | string; numerator?: number; denominator?: number }> };
   }>;
@@ -247,7 +249,11 @@ async function fetchPanel(yahoo: YahooStatementsClient, ticker: string) {
     // measure against means no estimates: a forward line ending at the last
     // reported year is honest, one off by a factor of thirty is not.
     const forwardPe = num(sd.forwardPE) ?? num(ks.forwardPE);
-    const price = num(pr.regularMarketPrice);
+    // London quotes in pence while companies report in pounds, dollars or euros.
+    const rawPrice = num(pr.regularMarketPrice);
+    const rawQuoteCcy = typeof pr.currency === "string" ? pr.currency : null;
+    const major = normaliseSubUnit(rawPrice ?? 0, rawQuoteCcy);
+    const price = rawPrice != null ? (major?.price ?? rawPrice) : null;
     const estScale =
       forwardPe != null && forwardPe > 0 && price != null && nextYearEps != null && nextYearEps > 0
         ? price / forwardPe / nextYearEps
@@ -379,7 +385,7 @@ async function fetchPanel(yahoo: YahooStatementsClient, ticker: string) {
       // The currency `prices` below are quoted in. Anything that divides a
       // price by a per-share figure needs both: TSM's P/E was being drawn as
       // 425 USD over 431 TWD — a plausible-looking 1.0× that meant nothing.
-      quoteCurrency: typeof pr.currency === "string" ? pr.currency : null,
+      quoteCurrency: major?.currency ?? rawQuoteCcy,
     };
   } catch {
     return null;
@@ -401,9 +407,12 @@ async function fetchPrices(yahoo: YahooStatementsClient, ticker: string) {
       { period1, period2, interval: "1wk" },
       { validateResult: false },
     );
+    // One pence → pounds divisor for the whole series, as in the panel's price.
+    const unit = normaliseSubUnit(1, r.meta?.currency ?? null)?.price ?? 1;
     return (r.quotes ?? [])
       .map((q) => ({ date: isoDate(q.date), close: num(q.close) }))
-      .filter((p): p is { date: string; close: number } => !!p.date && p.close != null);
+      .filter((p): p is { date: string; close: number } => !!p.date && p.close != null)
+      .map((p) => ({ date: p.date, close: p.close * unit }));
   } catch {
     return [];
   }
@@ -451,7 +460,17 @@ export async function handleStatements(req: VercelRequest, res: VercelResponse) 
     res.status(200).end(JSON.stringify({ ok: true, ticker: null }));
     return;
   }
+  const payload = await loadStatements(ticker, req.query.backfill === "edgar");
+  // Public, identical for every user → cache at the CDN; SWR keeps it snappy.
+  res.setHeader(
+    "Cache-Control",
+    "public, s-maxage=21600, stale-while-revalidate=86400",
+  );
+  res.status(200).end(JSON.stringify({ ok: true, ...payload }));
+}
 
+/** Everything the company page draws from, also read by the holding signals. */
+export async function loadStatements(ticker: string, backfill = false) {
   const yahoo = await makeYahoo();
 
   // DB is optional: without DATABASE_URL we serve live-only (no accumulation).
@@ -611,7 +630,7 @@ export async function handleStatements(req: VercelRequest, res: VercelResponse) 
   // the two sources must agree on the reporting currency, and EDGAR's
   // per-ordinary-share EPS is restated per quoted share (Shell's ADS is two
   // ordinary shares, TSM's is five).
-  if (sql && req.query.backfill === "edgar") {
+  if (sql && backfill) {
     try {
       const {
         corrections,
@@ -796,23 +815,5 @@ export async function handleStatements(req: VercelRequest, res: VercelResponse) 
     .filter((r) => r.period_type === "a")
     .map((r) => ({ periodEnd: r.period_end, metrics: r.data }));
 
-  // Public, identical for every user → cache at the CDN; SWR keeps it snappy.
-  res.setHeader(
-    "Cache-Control",
-    "public, s-maxage=21600, stale-while-revalidate=86400",
-  );
-  res
-    .status(200)
-    .end(
-      JSON.stringify({
-        ok: true,
-        ticker,
-        backfilled,
-        panel,
-        prices,
-        fx,
-        quarters,
-        annual,
-      }),
-    );
+  return { ticker, backfilled, panel, prices, fx, quarters, annual };
 }

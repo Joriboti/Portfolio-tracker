@@ -7,6 +7,8 @@ import {
 } from "@/lib/api";
 import { useArrived } from "@/hooks/useMotion";
 import { formatPct } from "@/lib/currency";
+import { useFigures } from "@/hooks/useFigures";
+import type { PortfolioRisk } from "@/lib/risk";
 
 type State =
   | { kind: "loading" }
@@ -21,6 +23,7 @@ type State =
       includedWeight: number;
       benchmark: string;
       riskFreeRate: number;
+      risk: PortfolioRisk | null;
     };
 
 const DEFAULT_RF = 0.03;
@@ -126,6 +129,7 @@ export function AnalyticsCard({ userId }: { userId: string }) {
           includedWeight: res.includedWeight ?? 0,
           benchmark: res.benchmark ?? "^GSPC",
           riskFreeRate: res.riskFreeRate ?? rf,
+          risk: res.risk ?? null,
         });
       } catch (e) {
         setState({ kind: "error", message: (e as Error).message });
@@ -266,6 +270,8 @@ export function AnalyticsCard({ userId }: { userId: string }) {
             />
           </div>
 
+          <RiskInWords metrics={state.metrics} risk={state.risk} />
+
           <div className="mt-8 flex flex-wrap gap-x-10 gap-y-2 text-sm text-slate-600">
             <div>
               {t("analytics.portfolioReturn")}:{" "}
@@ -322,5 +328,61 @@ export function AnalyticsCard({ userId }: { userId: string }) {
         </>
       )}
     </section>
+  );
+}
+
+const RISK_ROWS = 5;
+
+/** The figures above in a couple of sentences, and which holdings are behind them. */
+function RiskInWords({ metrics, risk }: { metrics: AnalyticsMetrics; risk: PortfolioRisk | null }) {
+  const { t, i18n } = useTranslation();
+  const { share, points } = useFigures();
+  const day = (iso: string) =>
+    new Date(`${iso}T12:00:00Z`).toLocaleDateString(i18n.language, { dateStyle: "medium" });
+  const drop = risk?.drawdown;
+  const shares = risk?.shares ?? [];
+  return (
+    <div className="mt-8 grid gap-8 lg:grid-cols-2">
+      <div className="space-y-2 text-slate-700">
+        <p>
+          {t("analytics.plainBeta", {
+            move: points(metrics.beta * -0.1),
+            r2: share(metrics.rSquared),
+          })}
+        </p>
+        {drop && (
+          <p>
+            {t("analytics.plainDrop", { depth: formatPct(drop.depth), from: day(drop.from), to: day(drop.to) })}{" "}
+            {drop.recovered
+              ? t("analytics.plainRecovered", { when: day(drop.recovered) })
+              : t("analytics.plainNotRecovered")}
+          </p>
+        )}
+      </div>
+      {shares.length > 1 && (
+        <div>
+          <h3 className="font-semibold text-slate-900">{t("analytics.riskTitle")}</h3>
+          <table className="table-base mt-1 tabular-nums">
+            <thead>
+              <tr>
+                <th>{t("dashboard.headers.ticker")}</th>
+                <th className="text-right">{t("analytics.riskShare")}</th>
+                <th className="text-right">{t("analytics.riskWeight")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {shares.slice(0, RISK_ROWS).map((s) => (
+                <tr key={s.ticker}>
+                  <td className="font-medium">{s.ticker}</td>
+                  <td className="text-right font-medium text-slate-900">{share(s.share)}</td>
+                  <td className="text-right text-slate-600">{share(s.weight)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="mt-2 text-sm text-slate-600">{t("analytics.riskNote")}</p>
+        </div>
+      )}
+    </div>
   );
 }
