@@ -53,6 +53,11 @@ const GUARDED: Call[] = [
   { file: "performance.ts", method: "GET" },
   { file: "analytics.ts", method: "GET" },
   { file: "portfolio-import.ts", method: "POST", body: {} },
+  { file: "portfolio-import.ts", method: "GET" }, // the daily broker sync
+  { file: "portfolio-import.ts", method: "GET", query: { broker: "list" } },
+  { file: "portfolio-import.ts", method: "POST", query: { broker: "connect" }, body: { broker: "ibkr" } },
+  { file: "portfolio-import.ts", method: "POST", query: { broker: "sync" }, body: { id: "1" } },
+  { file: "portfolio-import.ts", method: "POST", query: { broker: "disconnect" }, body: { id: "1", rows: "delete" } },
   { file: "scenarios.ts", method: "GET", query: { ticker: "AAPL" } },
   { file: "scenarios.ts", method: "PUT", query: { ticker: "AAPL" }, body: {} },
   { file: "snapshots.ts", method: "GET" },

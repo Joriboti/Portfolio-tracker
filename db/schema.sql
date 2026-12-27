@@ -246,3 +246,46 @@ CREATE TABLE IF NOT EXISTS split_closes (
   close       NUMERIC(20, 8) NOT NULL,
   PRIMARY KEY (ticker, day)
 );
+
+-- Fees, withheld tax and broker connections. Created on first use by
+-- api/_ledger-schema.ts; here for reference. NULL means "the source doesn't
+-- say", never zero, and fees are already inside buy_value and sell_value.
+ALTER TABLE transactions
+  ADD COLUMN IF NOT EXISTS source_currency TEXT NOT NULL DEFAULT 'EUR',
+  ADD COLUMN IF NOT EXISTS buy_fees NUMERIC(20, 8),
+  ADD COLUMN IF NOT EXISTS sell_fees NUMERIC(20, 8),
+  ADD COLUMN IF NOT EXISTS broker_connection_id BIGINT, -- NULL = file or by hand
+  ADD COLUMN IF NOT EXISTS external_id TEXT,
+  ADD COLUMN IF NOT EXISTS instrument_id TEXT;
+ALTER TABLE dividends
+  ADD COLUMN IF NOT EXISTS gross_amount NUMERIC(20, 8),
+  ADD COLUMN IF NOT EXISTS withholding_tax NUMERIC(20, 8),
+  ADD COLUMN IF NOT EXISTS broker_connection_id BIGINT,
+  ADD COLUMN IF NOT EXISTS external_id TEXT,
+  ADD COLUMN IF NOT EXISTS instrument_id TEXT;
+ALTER TABLE interests
+  ADD COLUMN IF NOT EXISTS broker_connection_id BIGINT,
+  ADD COLUMN IF NOT EXISTS external_id TEXT;
+CREATE UNIQUE INDEX IF NOT EXISTS idx_transactions_broker ON transactions (broker_connection_id, external_id);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_dividends_broker ON dividends (broker_connection_id, external_id);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_interests_broker ON interests (broker_connection_id, external_id);
+
+-- credentials: AES-256-GCM (api/_broker-crypto.ts). account_ref: an HMAC of the
+-- account number, which is never stored; label keeps its last four characters.
+CREATE TABLE IF NOT EXISTS broker_connections (
+  id            BIGSERIAL PRIMARY KEY,
+  user_id       TEXT NOT NULL,
+  broker        TEXT NOT NULL,
+  account_ref   TEXT NOT NULL,
+  label         TEXT,
+  credentials   TEXT NOT NULL,
+  last_sync_at  TIMESTAMPTZ,
+  attempted_at  TIMESTAMPTZ,
+  last_error    TEXT,
+  history_from  DATE,
+  history_done  BOOLEAN NOT NULL DEFAULT FALSE,
+  empty_years   INTEGER NOT NULL DEFAULT 0,
+  notices       JSONB NOT NULL DEFAULT '[]',
+  created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE (user_id, broker, account_ref)
+);

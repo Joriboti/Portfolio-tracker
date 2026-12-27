@@ -31,7 +31,7 @@ function unescapeXml(s: string): string {
     .replace(/&amp;/g, "&");
 }
 
-function attr(tag: string, name: string): string | null {
+export function attr(tag: string, name: string): string | null {
   const m = tag.match(new RegExp(`\\b${name}\\s*=\\s*"([^"]*)"`, "i"));
   return m ? unescapeXml(m[1]) : null;
 }
@@ -41,7 +41,7 @@ function tagText(xml: string, name: string): string | null {
   return m ? unescapeXml(m[1]).trim() : null;
 }
 
-const num = (v: string | null): number | null => {
+export const num = (v: string | null): number | null => {
   if (v == null || v.trim() === "") return null;
   const n = Number(v);
   return Number.isFinite(n) ? n : null;
@@ -139,11 +139,14 @@ export function parseStatement(xml: string): StatementResult {
     return { ok: false, code: null, message: "Not a Flex statement", retryable: false };
   }
 
+  // With "Summary" and "Lot" both ticked, every holding comes twice.
+  const summarised = /<OpenPosition\b[^>]*levelOfDetail="SUMMARY"/i.test(xml);
   const positions: IbkrPosition[] = [];
   const re = /<OpenPosition\b([^>]*)\/?>/gi;
   let m: RegExpExecArray | null;
   while ((m = re.exec(xml)) !== null) {
     const tag = m[1];
+    if (summarised && /^lot$/i.test(attr(tag, "levelOfDetail") ?? "")) continue;
     const symbol = attr(tag, "symbol");
     const quantity = num(attr(tag, "position"));
     // A row without a symbol or a quantity is not something we can put on a
@@ -238,8 +241,12 @@ const EXCHANGE_SUFFIX: Record<string, string> = {
  * bare IBKR symbol rather than guessing a suffix that would resolve to a
  * different company somewhere else.
  */
-export function toYahooTicker(p: IbkrPosition): string {
-  const symbol = p.symbol.trim().toUpperCase().replace(/\s+/g, "-");
+export function toYahooTicker(
+  p: Pick<IbkrPosition, "symbol" | "currency" | "assetCategory" | "listingExchange">,
+): string {
+  // London pads short symbols with a dot ("BP.") and Hong Kong drops the zeros.
+  let symbol = p.symbol.trim().toUpperCase().replace(/\.$/, "").replace(/\s+/g, "-");
+  if (/^(SEHK|HKEX)$/i.test(p.listingExchange?.trim() ?? "") && /^\d+$/.test(symbol)) symbol = symbol.padStart(4, "0");
   if (p.assetCategory === "CRYPTO") return `${symbol}-${p.currency.toUpperCase()}`;
   const exchange = p.listingExchange?.trim().toUpperCase();
   if (!exchange) return symbol;

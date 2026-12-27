@@ -17,6 +17,8 @@ import {
 import { runPriceRefresh } from "@/lib/price-refresh";
 import { usePhases, type ImportPhase } from "@/lib/phases";
 import { ImportProgress } from "@/components/ImportProgress";
+import { BrokerConnections } from "@/components/BrokerConnections";
+import { BrokerFiles } from "@/components/BrokerFiles";
 import { AddHoldingForm } from "@/components/AddHoldingForm";
 import { HowToPrepareExcel } from "@/components/HowToPrepareExcel";
 import { FifoCalculator } from "@/components/FifoCalculator";
@@ -223,6 +225,8 @@ function UploadInner() {
       {/* Subsection 1 — search a ticker and add positions one by one. */}
       <AddHoldingForm userId={user?.id ?? ""} onAdded={() => navigate("/dashboard")} />
 
+      <BrokerConnections userId={user?.id ?? null} />
+
       {/* Subsection 2 — build/import from an Excel: upload + how-to + FIFO. */}
       <section className="mt-12 space-y-5">
         <div>
@@ -276,6 +280,7 @@ function UploadInner() {
               <span className="mt-2 text-sm text-slate-600">{t("upload.supports")}</span>
             </button>
             <SheetLinkImport onFile={handleFile} />
+            <BrokerFiles />
           </>
         )}
 

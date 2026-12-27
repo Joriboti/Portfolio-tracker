@@ -196,6 +196,48 @@ export function importPortfolio(
   });
 }
 
+// ── Broker connections ───────────────────────────────────────────────────────
+
+export type BrokerConnection = {
+  id: string;
+  broker: "ibkr";
+  /** The last characters of the account number. */
+  label: string | null;
+  lastError: string | null;
+  notices: Array<{ code: string; list?: string }>;
+  historyDone: boolean;
+  historyFrom: string | null;
+  lastSyncAt: string | null;
+  trades: number;
+  dividends: number;
+};
+type BrokerResult = { connections: BrokerConnection[]; more?: boolean; id?: string; error?: string | null };
+
+const brokerPost = (userId: string, action: string, body: unknown) =>
+  jsonFetch<BrokerResult>(`/api/portfolio-import?broker=${action}`, {
+    method: "POST",
+    body: JSON.stringify(body),
+    userId,
+  });
+
+/** Whether the server can keep credentials encrypted, and sync every day. */
+export function brokersAvailable(): Promise<{ available: boolean; daily: boolean }> {
+  return jsonFetch("/api/portfolio-import?broker=available");
+}
+export async function listBrokers(userId: string): Promise<BrokerConnection[]> {
+  return (await jsonFetch<BrokerResult>("/api/portfolio-import?broker=list", { userId })).connections;
+}
+export function connectIbkr(userId: string, token: string, queryId: string): Promise<BrokerResult> {
+  return brokerPost(userId, "connect", { broker: "ibkr", token, queryId });
+}
+/** One step of a sync. Call again while `more` is true. */
+export function syncBroker(userId: string, id: string): Promise<BrokerResult> {
+  return brokerPost(userId, "sync", { id });
+}
+export function disconnectBroker(userId: string, id: string, rows: "keep" | "delete"): Promise<BrokerResult> {
+  return brokerPost(userId, "disconnect", { id, rows });
+}
+
 export type TickerSearchResult = {
   symbol: string;
   name: string;

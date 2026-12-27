@@ -75,33 +75,56 @@ function safeMessage(err: FlexError, token: string): string {
   return describeFlexError(err).split(token).join("<token>");
 }
 
+export type FlexStatement = { ok: true; xml: string } | { ok: false; error: string; code: number | null };
+
+/**
+ * The two-step handshake: ask for the report, then collect it. `period` replaces
+ * the dates saved in the query: the last `days`, or a range of up to a year.
+ */
+export async function fetchFlexStatement(
+  token: string,
+  queryId: string,
+  period?: { days: number } | { from: string; to: string },
+): Promise<FlexStatement> {
+  const t = encodeURIComponent(token);
+  const compact = (iso: string) => iso.replace(/-/g, "");
+  const dates = !period
+    ? ""
+    : "days" in period
+      ? `&p=${period.days}`
+      : `&fd=${compact(period.from)}&td=${compact(period.to)}`;
+  const failed = (e: FlexError): FlexStatement => ({ ok: false, error: safeMessage(e, token), code: e.code });
+
+  const sent = parseSendRequest(
+    await fetchText(`${SEND_REQUEST_URL}?t=${t}&q=${encodeURIComponent(queryId)}&v=3${dates}`),
+  );
+  if (!sent.ok) return failed(sent);
+
+  const url = `${sent.url}?t=${t}&q=${encodeURIComponent(sent.referenceCode)}&v=3`;
+  for (let attempt = 1; ; attempt++) {
+    const xml = await fetchText(url);
+    const statement = parseStatement(xml);
+    if (statement.ok) return { ok: true, xml };
+    if (!statement.retryable || attempt >= MAX_ATTEMPTS) return failed(statement);
+    await sleep(RETRY_DELAY_MS);
+  }
+}
+
 /**
  * Fetch and normalise a user's open positions.
  *
  * The token is used for these calls and then goes out of scope: it is never
- * persisted, never logged and never returned. A leaked read-only Flex token
- * still exposes someone's holdings, and the user can regenerate one in seconds,
- * so there is nothing to gain by keeping it.
+ * logged and never returned. Only a connection the user sets up keeps one, and
+ * encrypted (_broker-crypto.ts).
  */
 export async function fetchIbkrPositions(
   token: string,
   queryId: string,
 ): Promise<IbkrFetchResult> {
-  const t = encodeURIComponent(token);
-  const q = encodeURIComponent(queryId);
-
-  const sent = parseSendRequest(await fetchText(`${SEND_REQUEST_URL}?t=${t}&q=${q}&v=3`));
-  if (!sent.ok) return { ok: false, error: safeMessage(sent, token), code: sent.code };
-
-  const statementUrl = `${sent.url}?t=${t}&q=${encodeURIComponent(sent.referenceCode)}&v=3`;
-  let statement = parseStatement(await fetchText(statementUrl));
-  for (let attempt = 1; attempt < MAX_ATTEMPTS && !statement.ok && statement.retryable; attempt++) {
-    await sleep(RETRY_DELAY_MS);
-    statement = parseStatement(await fetchText(statementUrl));
-  }
-  if (!statement.ok) {
-    return { ok: false, error: safeMessage(statement, token), code: statement.code };
-  }
+  const fetched = await fetchFlexStatement(token, queryId);
+  if (!fetched.ok) return fetched;
+  const statement = parseStatement(fetched.xml);
+  if (!statement.ok) return { ok: false, error: safeMessage(statement, token), code: statement.code };
 
   return {
     ok: true,
