@@ -85,7 +85,10 @@ export function FutureFan() {
     rest.slice(n * POINTS, (n + 1) * POINTS).map((v, i) => `${(i / (POINTS - 1)) * 100},${100 - (v / scale) * 100}`);
   const [low, mid, high, invested] = [0, 1, 2, 3].map(curve);
 
-  const [median, from, to, paidIn] = useTween([mc.p50[year], mc.p10[year], mc.p90[year], mc.invested[year]], 300);
+  const figures = [mc.p50[year], mc.p10[year], mc.p90[year], mc.invested[year]];
+  const gliding = useTween(figures, 300);
+  // While scrubbing, the figures must be the ones of the year under the pointer.
+  const [median, from, to, paidIn] = hoverYear == null ? gliding : figures;
   const at = (series: number[]) => `${(series[year] / top) * 100}%`;
 
   function scrub(e: PointerEvent<HTMLDivElement>) {
