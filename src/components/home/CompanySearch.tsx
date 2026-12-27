@@ -43,7 +43,7 @@ export function CompanySearch() {
           </option>
         ))}
       </datalist>
-      <div className="flex rounded-full border border-white/25 p-1 transition-colors focus-within:border-brand-400">
+      <div className="flex rounded-full border border-[#d9c6a5] bg-[#fffdf8] p-1 transition-colors focus-within:border-brand-400">
         <input
           list="home-companies"
           value={query}
@@ -55,13 +55,13 @@ export function CompanySearch() {
           placeholder={t("home.search.label")}
           autoComplete="off"
           spellCheck={false}
-          className="min-w-0 flex-1 bg-transparent pl-4 pr-2 text-base text-[#f3ead9] placeholder:text-[#a99e8c] focus:outline-none [&::-webkit-calendar-picker-indicator]:!hidden"
+          className="min-w-0 flex-1 bg-transparent pl-4 pr-2 text-base text-slate-900 placeholder:text-slate-500 focus:outline-none [&::-webkit-calendar-picker-indicator]:!hidden"
         />
-        <button type="submit" disabled={busy} className="btn shrink-0 bg-[#f3ead9] text-slate-900 hover:bg-white focus-visible:ring-brand-500 focus-visible:ring-offset-[#1d1510]">
+        <button type="submit" disabled={busy} className="btn shrink-0 bg-slate-900 text-[#f3ead9] hover:bg-black focus-visible:ring-brand-500">
           {t("home.search.go")}
         </button>
       </div>
-      <p role="status" className="px-4 text-sm text-[#f5ac6e]">
+      <p role="status" className="px-4 text-sm text-rose-700">
         {missing && <span className="mt-2 block">{t("home.search.missing")}</span>}
       </p>
     </form>

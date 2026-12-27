@@ -11,6 +11,10 @@ export function hasAcceptedDisclaimer(): boolean {
   return window.localStorage.getItem(STORAGE_KEY) === "1";
 }
 
+export function acceptDisclaimer() {
+  window.localStorage.setItem(STORAGE_KEY, "1");
+}
+
 export function DisclaimerPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -21,7 +25,7 @@ export function DisclaimerPage() {
   });
 
   function accept() {
-    window.localStorage.setItem(STORAGE_KEY, "1");
+    acceptDisclaimer();
     navigate("/upload");
   }
 

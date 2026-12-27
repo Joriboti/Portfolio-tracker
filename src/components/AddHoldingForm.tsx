@@ -155,19 +155,19 @@ export function AddHoldingForm({
 
   return (
     <section className="card">
-      <h2 className="font-medium text-slate-900">{t("addHolding.title")}</h2>
+      <h2 className="section-title">{t("addHolding.title")}</h2>
       <p className="mt-1 text-sm text-slate-600">{t("addHolding.subtitle")}</p>
 
-      <div className="mt-4 flex flex-wrap items-end gap-3">
+      <div className="mt-6 grid grid-cols-2 items-end gap-x-4 gap-y-5 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,0.7fr)_minmax(0,1.3fr)_minmax(0,1fr)_auto]">
         {/* Ticker search */}
-        <div ref={boxRef} className="relative">
-          <label className="mb-1 block text-xs text-slate-500">
+        <div ref={boxRef} className="relative col-span-2 lg:col-span-1">
+          <label className="mb-1.5 block text-sm text-slate-600">
             {t("addHolding.ticker")}
           </label>
           <div className="flex items-center gap-2">
             {selected && <CompanyLogo ticker={selected.symbol} size={28} />}
             <input
-              className="w-64 rounded-md border border-slate-200 px-3 py-2 text-sm"
+              className="field h-12 min-w-0 flex-1"
               placeholder={t("addHolding.searchPlaceholder")}
               value={query}
               onChange={(e) => {
@@ -178,19 +178,19 @@ export function AddHoldingForm({
             />
           </div>
           {open && results.length > 0 && (
-            <ul className="absolute z-20 mt-1 max-h-64 w-80 overflow-auto rounded-lg border border-slate-200 bg-white shadow-lg">
+            <ul className="absolute z-20 mt-1 max-h-64 w-full min-w-72 overflow-auto rounded-lg border border-[#e0d2b8] bg-[#fffdf8] shadow-lg">
               {results.map((r) => (
                 <li key={`${r.symbol}-${r.exchange}`}>
                   <button
                     type="button"
-                    className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-slate-50"
+                    className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-[#faf3e6]"
                     onClick={() => pick(r)}
                   >
                     <CompanyLogo ticker={r.symbol} size={22} />
                     <span className="font-medium text-slate-800">{r.symbol}</span>
                     <span className="truncate text-xs text-slate-500">{r.name}</span>
                     {r.exchange && (
-                      <span className="ml-auto shrink-0 text-[10px] text-slate-400">
+                      <span className="ml-auto shrink-0 text-xs text-slate-500">
                         {r.exchange}
                       </span>
                     )}
@@ -202,23 +202,23 @@ export function AddHoldingForm({
         </div>
 
         {/* Shares */}
-        <label className="flex flex-col gap-1">
-          <span className="text-xs text-slate-500">
+        <label className="flex min-w-0 flex-col gap-1.5">
+          <span className="text-sm text-slate-600">
             {t("addHolding.shares")}
           </span>
           <input
             type="number"
             step="any"
             min="0"
-            className="w-28 rounded-md border border-slate-200 px-3 py-2 text-sm text-right"
+            className="field h-12 w-full text-right"
             value={shares}
             onChange={(e) => setShares(e.target.value)}
           />
         </label>
 
         {/* Avg price, in the currency picked next to it */}
-        <div className="flex flex-col gap-1">
-          <label htmlFor="add-holding-price" className="text-xs text-slate-500">
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <label htmlFor="add-holding-price" className="text-sm text-slate-600">
             {t("addHolding.avgPrice")}
           </label>
           <div className="flex gap-1">
@@ -227,13 +227,13 @@ export function AddHoldingForm({
               type="number"
               step="any"
               min="0"
-              className="w-32 rounded-md border border-slate-200 px-3 py-2 text-sm text-right"
+              className="field h-12 w-full min-w-0 text-right"
               value={avgPrice}
               onChange={(e) => setAvgPrice(e.target.value)}
             />
             <select
               aria-label={t("addHolding.currency")}
-              className="rounded-md border border-slate-200 bg-white px-2 py-2 text-sm"
+              className="field h-12 shrink-0 px-2"
               value={currency}
               onChange={(e) => setPickedCurrency(e.target.value as Currency)}
             >
@@ -247,19 +247,19 @@ export function AddHoldingForm({
         </div>
 
         {/* Buy date */}
-        <label className="flex flex-col gap-1">
-          <span className="text-xs text-slate-500">
+        <label className="flex min-w-0 flex-col gap-1.5">
+          <span className="text-sm text-slate-600">
             {t("addHolding.buyDate")}
           </span>
           <input
             type="date"
-            className="rounded-md border border-slate-200 px-3 py-2 text-sm"
+            className="field h-12 w-full"
             value={buyDate}
             onChange={(e) => setBuyDate(e.target.value)}
           />
         </label>
 
-        <button onClick={submit} disabled={busy} className="btn-primary">
+        <button onClick={submit} disabled={busy} className="btn-primary h-12 px-6 max-lg:col-span-2">
           {busy ? t("common.loading") : t("addHolding.add")}
         </button>
       </div>
@@ -270,8 +270,8 @@ export function AddHoldingForm({
         </p>
       )}
 
-      {error && <p className="mt-3 text-sm text-rose-600">{error}</p>}
-      {done && <p className="mt-3 text-sm text-emerald-600">{done}</p>}
+      {error && <p role="alert" className="mt-4 text-sm text-rose-700">{error}</p>}
+      {done && <p role="status" className="mt-4 text-sm text-emerald-700">{done}</p>}
     </section>
   );
 }

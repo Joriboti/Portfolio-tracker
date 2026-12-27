@@ -1,12 +1,13 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { CompanySearch } from "@/components/home/CompanySearch";
+import { DashboardDemo } from "@/components/home/DashboardDemo";
 import { FifoLots } from "@/components/home/FifoLots";
 import { FutureFan } from "@/components/home/FutureFan";
-import { LivePortfolio } from "@/components/home/LivePortfolio";
 import { ToolCompass } from "@/components/home/ToolCompass";
 import { XrayDemo } from "@/components/home/XrayDemo";
 import { LocaleLink, useLocale } from "@/components/LocaleLink";
+import { hasTrial } from "@/lib/trial";
 import { withLocale } from "@/lib/locale";
 import { articleCardCopy, resolveArticleLocale } from "@/lib/research-locales";
 
@@ -32,48 +33,29 @@ export function HomePage() {
     title: t("seo.homeTitle"),
     description: t("seo.homeDesc"),
   });
+  // Someone who already built one here, without an account, goes back to it.
+  // Read after mounting: the prerendered page knows nothing of this browser.
+  const [mine, setMine] = useState(false);
+  useEffect(() => setMine(hasTrial()), []);
   return (
     <div className="overflow-x-clip bg-[#f7f1e7]">
+      {/* The portfolio dashboard is the product, so it opens the page. */}
       <section className="bg-[#1d1510]">
-        <div className="mx-auto grid max-w-6xl gap-x-16 gap-y-6 px-4 pb-12 pt-10 sm:pt-14 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-end lg:pb-12">
-          <h1 className="text-balance font-display text-[2.6rem] font-semibold leading-[1.02] tracking-tight text-[#f3ead9] sm:text-6xl lg:text-[4rem]">
-            {t("home.heroTitle")}
-          </h1>
-          <div>
-            <p className="max-w-xl leading-relaxed text-[#c9bda9]">{t("home.heroSubtitle")}</p>
-            <div className="mt-5 flex flex-wrap items-start gap-3">
-              <LocaleLink to="/disclaimer" className="btn-primary px-5 py-3 text-base">
-                {t("home.ctaStart")}
+        <div className="mx-auto max-w-6xl px-4 pb-14 pt-10 sm:pb-20 sm:pt-14">
+          <div className="grid gap-x-16 gap-y-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-end">
+            <h1 className="text-balance font-display text-[2.6rem] font-semibold leading-[1.02] tracking-tight text-[#f3ead9] sm:text-6xl lg:text-[4rem]">
+              {t("home.heroTitle")}
+            </h1>
+            <div>
+              <p className="max-w-xl leading-relaxed text-[#c9bda9]">{t("home.heroSubtitle")}</p>
+              <LocaleLink to={mine ? "/dashboard" : "/upload"} className="btn-primary mt-5 px-6 py-3 text-base">
+                {t(mine ? "home.ctaOpen" : "home.ctaStart")}
               </LocaleLink>
-              <div className="min-w-0 basis-64 grow">
-                <CompanySearch />
-              </div>
             </div>
           </div>
-        </div>
-        <FutureFan />
-      </section>
-
-      <Band>
-        <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] lg:gap-16">
-          <Heading title={t("home.live.title")} body={t("home.live.body")}>
-            <LocaleLink to="/disclaimer" className="btn-primary px-5 py-2.5">
-              {t("home.live.open")}
-            </LocaleLink>
-          </Heading>
-          <LivePortfolio />
-        </div>
-      </Band>
-
-      <section className="bg-[#b0450f]">
-        <div className="mx-auto max-w-6xl px-4 py-16 sm:py-20">
-          <div className="scroll-rise mb-10 grid gap-x-16 gap-y-4 lg:grid-cols-[minmax(0,1fr)_21rem] lg:items-end">
-            <h2 className="max-w-3xl text-balance font-display text-3xl font-semibold leading-tight tracking-tight text-white sm:text-5xl">
-              {t("home.fifo.title")}
-            </h2>
-            <p className="max-w-xl leading-relaxed text-[#fde8d3]">{t("home.fifo.body")}</p>
+          <div className="mt-9 sm:mt-11">
+            <DashboardDemo />
           </div>
-          <FifoLots />
         </div>
       </section>
 
@@ -93,10 +75,30 @@ export function HomePage() {
         </div>
       </Band>
 
+      <section className="bg-[#b0450f]">
+        <div className="mx-auto max-w-6xl px-4 py-16 sm:py-20">
+          <div className="scroll-rise mb-10 grid gap-x-16 gap-y-4 lg:grid-cols-[minmax(0,1fr)_21rem] lg:items-end">
+            <h2 className="max-w-3xl text-balance font-display text-3xl font-semibold leading-tight tracking-tight text-white sm:text-5xl">
+              {t("home.fifo.title")}
+            </h2>
+            <p className="max-w-xl leading-relaxed text-[#fde8d3]">{t("home.fifo.body")}</p>
+          </div>
+          <FifoLots />
+        </div>
+      </section>
+
+      <section className="bg-[#1d1510] pt-16 sm:pt-20">
+        <FutureFan />
+      </section>
+
       <section className="bg-[#efe5d3]">
         <div className="mx-auto max-w-6xl px-4 py-16 sm:py-20">
           <ToolCompass tools={TOOLS}>
-            <Heading title={t("home.tools.title")} body={t("home.tools.intro")} />
+            <div>
+              <Heading title={t("home.tools.title")} body={t("home.tools.intro")} />
+              <p className="mb-2 mt-8 text-sm text-slate-600">{t("home.search.or")}</p>
+              <CompanySearch />
+            </div>
           </ToolCompass>
         </div>
       </section>
@@ -125,7 +127,7 @@ export function HomePage() {
             <h2 className="max-w-2xl text-balance font-display text-4xl font-semibold leading-[1.05] tracking-tight text-[#f3ead9] sm:text-5xl">
               {t("home.close")}
             </h2>
-            <LocaleLink to="/disclaimer" className="btn-primary shrink-0 px-7 py-3.5 text-base">
+            <LocaleLink to="/upload" className="btn-primary shrink-0 px-7 py-3.5 text-base">
               {t("home.ctaStart")}
             </LocaleLink>
           </div>

@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { LocaleLink } from "@/components/LocaleLink";
+import { PageBand, PageBody } from "@/components/PageBand";
 import { useTranslation } from "react-i18next";
 import {
   aggregatePositions,
@@ -8,7 +8,7 @@ import {
   withCurrency,
   type ParsedWorkbook,
 } from "@/lib/excel-parser";
-import { hasAcceptedDisclaimer } from "./disclaimer";
+import { acceptDisclaimer, hasAcceptedDisclaimer } from "./disclaimer";
 import {
   importPortfolio,
   refreshPrices,
@@ -47,21 +47,38 @@ function UploadInner() {
   // Tickers the resolving phase could not match — kept across a retry that
   // resumes at "fetching", so we don't ask Yahoo to quote them anyway.
   const unresolvedRef = useRef<Set<string>>(new Set());
+  const [accepted, setAccepted] = useState(hasAcceptedDisclaimer);
+  const [over, setOver] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   // Without an account: what won't fit, and whether something is replaced.
   const dropped = useMemo(() => (parsed && !user ? capTrial(parsed).dropped : []), [parsed, user]);
   const replaces = parsed != null && !user && hasTrial();
 
-  if (!hasAcceptedDisclaimer()) {
+  if (!accepted) {
     return (
-      <div className="mx-auto max-w-2xl px-4 py-10">
-        <div className="card border-amber-200 bg-amber-50">
-          <p className="text-amber-900">{t("disclaimer.important")}</p>
-          <LocaleLink to="/disclaimer" className="btn-primary mt-4 inline-flex">
-            {t("disclaimer.title")} →
-          </LocaleLink>
-        </div>
-      </div>
+      <>
+        <PageBand title={t("upload.title")} lead={!user && <p>{t("trial.uploadHint", { max: TRIAL_MAX_POSITIONS })}</p>} overlap />
+        <PageBody overlap>
+          <section className="card unfold">
+            <h2 className="section-title">{t("disclaimer.title")}</h2>
+            <div className="mt-4 max-w-2xl space-y-3 leading-relaxed text-slate-700">
+              <p>{t("disclaimer.p1")}</p>
+              <p>{t("disclaimer.p2")}</p>
+              <p>{t("disclaimer.p3")}</p>
+            </div>
+            <button
+              onClick={() => {
+                acceptDisclaimer();
+                setAccepted(true);
+                window.scrollTo(0, 0);
+              }}
+              className="btn-primary mt-6 px-6 py-3 text-base"
+            >
+              {t("disclaimer.ack")}
+            </button>
+          </section>
+        </PageBody>
+      </>
     );
   }
 
@@ -193,42 +210,17 @@ function UploadInner() {
   const parseFailed = status.phase === "error" && status.error?.phase === "parsing";
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10 space-y-6">
-      <h1 className="text-2xl font-semibold text-slate-900">
-        {t("upload.title")}
-      </h1>
-
+    <>
+      <PageBand title={t("upload.title")} lead={!user && <p>{t("trial.uploadHint", { max: TRIAL_MAX_POSITIONS })}</p>} overlap />
+      <PageBody overlap>
       {/* Subsection 1 — search a ticker and add positions one by one. */}
-      <section className="space-y-3">
-        <h2 className="text-lg font-semibold text-slate-900">
-          {t("upload.sectionManual")}
-        </h2>
-        <AddHoldingForm
-          userId={user?.id ?? ""}
-          onAdded={() => navigate("/dashboard")}
-        />
-        {!user && (
-          <p className="text-xs text-slate-500">
-            {t("trial.uploadHint", { max: TRIAL_MAX_POSITIONS })}
-          </p>
-        )}
-      </section>
-
-      <div className="flex items-center gap-3 text-xs text-slate-400">
-        <span className="h-px flex-1 bg-slate-200" />
-        {t("upload.orExcel")}
-        <span className="h-px flex-1 bg-slate-200" />
-      </div>
+      <AddHoldingForm userId={user?.id ?? ""} onAdded={() => navigate("/dashboard")} />
 
       {/* Subsection 2 — build/import from an Excel: upload + how-to + FIFO. */}
-      <section className="space-y-4">
+      <section className="mt-12 space-y-5">
         <div>
-          <h2 className="text-lg font-semibold text-slate-900">
-            {t("upload.sectionExcel")}
-          </h2>
-          <p className="mt-1 text-sm text-slate-600">
-            {t("upload.sectionExcelHint")}
-          </p>
+          <h2 className="section-title">{t("upload.sectionExcel")}</h2>
+          <p className="mt-2 max-w-2xl text-slate-600">{t("upload.sectionExcelHint")}</p>
         </div>
 
         {/* The file input outlives the drop zone so a parse-error retry can reopen it. */}
@@ -246,21 +238,36 @@ function UploadInner() {
 
         {!parsed && idle && (
           <>
-            <div
+            <button
+              type="button"
               onClick={() => inputRef.current?.click()}
-              onDragOver={(e) => e.preventDefault()}
+              onDragOver={(e) => {
+                e.preventDefault();
+                setOver(true);
+              }}
+              onDragLeave={() => setOver(false)}
               onDrop={(e) => {
                 e.preventDefault();
+                setOver(false);
                 const f = e.dataTransfer.files?.[0];
                 if (f) void handleFile(f);
               }}
-              className="card border-dashed border-2 border-slate-300 cursor-pointer hover:border-brand-500 hover:bg-brand-50/40 transition-colors"
+              className={`group flex w-full flex-col items-center rounded-xl border-2 border-dashed px-5 py-12 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${
+                over ? "border-brand-500 bg-brand-50" : "border-[#cdb893] bg-[#fffdf8] hover:border-brand-500 hover:bg-brand-50/50"
+              }`}
             >
-              <p className="text-center text-slate-700">{t("upload.drop")}</p>
-              <p className="text-center text-xs text-slate-500 mt-2">
-                {t("upload.supports")}
-              </p>
-            </div>
+              <svg
+                viewBox="0 0 48 48"
+                aria-hidden="true"
+                className={`h-12 w-12 text-brand-600 transition-transform duration-300 ease-out motion-reduce:transform-none ${
+                  over ? "-translate-y-2" : "group-hover:-translate-y-1"
+                }`}
+              >
+                <path d="M24 32V10m-9 9 9-9 9 9M8 30v8h32v-8" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              <span className="mt-4 font-display text-xl font-semibold text-slate-900">{t("upload.drop")}</span>
+              <span className="mt-2 text-sm text-slate-600">{t("upload.supports")}</span>
+            </button>
             <SheetLinkImport onFile={handleFile} />
           </>
         )}
@@ -287,7 +294,7 @@ function UploadInner() {
 
         {parsed && idle && (
           <section className="card">
-            <h2 className="font-medium text-slate-900">{t("upload.previewTitle")}</h2>
+            <h2 className="section-title">{t("upload.previewTitle")}</h2>
             <p className="text-sm text-slate-600 mt-1">
               {t("upload.summary", {
                 count: parsed.transactions.length,
@@ -421,7 +428,7 @@ function UploadInner() {
 
         {/* How to prepare the Excel — folded here from its old standalone page. */}
         <details className="card group">
-          <summary className="flex cursor-pointer items-center justify-between font-medium text-slate-900 marker:content-none">
+          <summary className="flex cursor-pointer items-center justify-between font-display text-lg font-semibold text-slate-900 marker:content-none">
             {t("upload.howToToggle")}
             <span className="text-slate-400 transition-transform group-open:rotate-180">
               ▾
@@ -434,11 +441,12 @@ function UploadInner() {
 
         {/* FIFO realized-result calculator to help fill the "Resultat" column. */}
         <div>
-          <h3 className="mb-2 font-medium text-slate-900">{t("fifo.title")}</h3>
+          <h3 className="section-title mb-4 mt-12">{t("fifo.title")}</h3>
           <FifoCalculator />
         </div>
       </section>
-    </div>
+      </PageBody>
+    </>
   );
 }
 
