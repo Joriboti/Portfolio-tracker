@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { matchFifo } from "@/lib/fifo-calc";
+import { matchFifo, readOps, type FifoLot } from "@/lib/fifo-calc";
 
 type OpType = "buy" | "sell";
 
@@ -26,9 +26,15 @@ function makeOp(type: OpType, shares = "", price = ""): Op {
  */
 export function FifoCalculator() {
   const { t } = useTranslation();
-  const [ops, setOps] = useState<Op[]>(() => [makeOp("buy"), makeOp("sell")]);
+  const [ops, setOps] = useState<Op[]>(() => {
+    // The home page's demo hands over the trades you were playing with.
+    const given = readOps(new URLSearchParams(window.location.search).get("ops"));
+    return given.length > 0
+      ? given.map((o) => makeOp(o.type, o.shares, o.price))
+      : [makeOp("buy"), makeOp("sell")];
+  });
 
-  const { rows, remainingShares, remainingCost, totalRealized } = useMemo(() => matchFifo(ops), [ops]);
+  const { rows, lots, remainingShares, remainingCost, totalRealized } = useMemo(() => matchFifo(ops), [ops]);
 
   function update(id: number, patch: Partial<Op>) {
     setOps((prev) => prev.map((o) => (o.id === id ? { ...o, ...patch } : o)));
@@ -160,6 +166,8 @@ export function FifoCalculator() {
         </button>
       </div>
 
+      {lots.length > 0 && <LotStrip lots={lots} fmt={fmt} />}
+
       <dl className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
         <Stat label={t("fifo.remaining")} value={fmt(remainingShares)} />
         <Stat label={t("fifo.remainingCost")} value={fmt(remainingCost)} />
@@ -170,6 +178,35 @@ export function FifoCalculator() {
         />
       </dl>
     </section>
+  );
+}
+
+/** Your purchases drawn to size, oldest first, emptying as sales use them up. */
+function LotStrip({ lots, fmt }: { lots: FifoLot[]; fmt: (n: number) => string }) {
+  const { t } = useTranslation();
+  return (
+    <div className="mt-5">
+      <p className="text-sm text-slate-600">{t("fifo.lots")}</p>
+      <ol className="mt-2 flex gap-1">
+        {lots.map((lot, i) => (
+          <li key={i} className="min-w-0" style={{ flex: `${lot.bought} 1 0%` }}>
+            <div className="relative h-9 overflow-hidden rounded bg-brand-500">
+              <div
+                className="absolute inset-y-0 left-0 bg-slate-800 transition-[width] duration-500 ease-out motion-reduce:transition-none"
+                style={{ width: `${(1 - lot.left / lot.bought) * 100}%` }}
+              />
+            </div>
+            <p className="mt-1 truncate text-xs tabular-nums text-slate-600">
+              {t("fifo.lotLeft", {
+                left: lot.left.toLocaleString(undefined, { maximumFractionDigits: 4 }),
+                bought: lot.bought.toLocaleString(undefined, { maximumFractionDigits: 4 }),
+                price: fmt(lot.price),
+              })}
+            </p>
+          </li>
+        ))}
+      </ol>
+    </div>
   );
 }
 

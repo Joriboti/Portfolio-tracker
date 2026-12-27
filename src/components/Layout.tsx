@@ -81,8 +81,8 @@ export function Layout() {
   const { user } = useUser();
   const navigate = useNavigate();
   const location = useLocation();
-  // The landing is a dark editorial page; header/footer follow it there so
-  // the charcoal runs edge to edge. Every other route keeps the light chrome.
+  // The landing opens and closes dark; header/footer follow it there so the
+  // charcoal runs edge to edge. Every other route keeps the light chrome.
   // Match the home of every locale (/, /en, /es), not just the Catalan root.
   const dark = stripLocale(location.pathname) === "/";
 
@@ -125,7 +125,7 @@ export function Layout() {
       <header
         className={`sticky top-0 z-40 border-b backdrop-blur ${
           dark
-            ? "border-white/10 bg-[#2a1c12]/95"
+            ? "border-white/10 bg-[#1d1510]"
             : "border-[#ece0cb] bg-[#f7f1e7]/95"
         }`}
       >
@@ -201,12 +201,12 @@ export function Layout() {
 
       <NavDrawer open={menuOpen} onClose={() => setMenuOpen(false)} loggedIn={!!user} />
 
-      <main className={`flex-1 ${dark ? "bg-[#1c130c]" : ""}`}>
+      <main className={`flex-1 ${dark ? "bg-[#f7f1e7]" : ""}`}>
         <Outlet />
       </main>
       <footer
         className={
-          dark ? "border-t border-white/10 bg-[#1a120b]" : "border-t border-[#ece0cb] bg-[#f7f1e7]"
+          dark ? "border-t border-white/10 bg-[#1d1510]" : "border-t border-[#ece0cb] bg-[#f7f1e7]"
         }
       >
         <div

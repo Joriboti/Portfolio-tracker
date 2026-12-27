@@ -30,10 +30,10 @@
     }
   },
   "home": {
-    "heroTitle": "Your portfolio, always up to date",
-    "heroSubtitle": "Upload your spreadsheet and turn it into a dashboard with live prices, P&L, and dividends. Plus a free FIFO calculator, DCF and Reverse DCF valuation, and the Graham Number — no sign-up needed. Works in US dollars (USD) or euros (EUR).",
-    "ctaStart": "Prepare your portfolio",
-    "ctaTry": "Try a valuation model",
+    "heroTitle": "See what your portfolio is really doing",
+    "heroSubtitle": "Bring your Excel or Google Sheets file and see your total, returns and dividends, with prices updated every day. In dollars or euros. Try the tools below without an account.",
+    "ctaStart": "Add your portfolio",
+    "ctaTry": "Value a company",
     "ctaHowTo": "How to prepare my Excel",
     "feat1Title": "Frictionless",
     "feat1Desc": "Works with Excel and Google Sheets exported as XLSX.",
@@ -41,49 +41,43 @@
     "feat2Desc": "Automatic update once a day after US market close.",
     "feat3Title": "US dollars or euros",
     "feat3Desc": "Use TrimmTrack in US dollars (USD) or euros (EUR) — built for investors in the United States and Europe alike. FX conversion is automatic.",
-    "previewCaption": "Example dashboard view (illustrative data)",
+    "previewCaption": "Made-up example. The figures are not investment results.",
     "tools": {
-      "title": "Six tools, one goal",
-      "intro": "Six tools, one goal: understanding your investments. Deep research, powerful visuals.",
+      "title": "Start with the question you have",
+      "intro": "Six tools, one for each kind of question. Pick one to get started.",
       "dashboard": {
         "title": "My portfolio",
-        "desc": "Live positions, P&L, weights and performance vs the S&P 500.",
-        "tag": "Real time"
+        "desc": "Live positions, P&L, weights and performance vs the S&P 500."
       },
       "build": {
         "title": "Build portfolio",
-        "desc": "Upload your broker's Excel or add positions by searching a ticker.",
-        "tag": "2 minutes"
+        "desc": "Upload your broker's Excel or add positions by searching a ticker."
       },
       "explore": {
         "title": "Explore companies",
-        "desc": "Value any stock with DCF, Graham, Monte Carlo, scenarios and NAV.",
-        "tag": "6 models"
+        "desc": "Value any stock with DCF, Graham, Monte Carlo, scenarios and NAV."
       },
       "forecast": {
         "title": "ETF simulator",
-        "desc": "Project your portfolio decades ahead with uncertainty bands.",
-        "tag": "Monte Carlo"
+        "desc": "Project your portfolio decades ahead with uncertainty bands."
       },
       "research": {
         "title": "Research",
-        "desc": "Investment theses with the models applied: Netflix, EXOR and more.",
-        "tag": "Research"
+        "desc": "Investment theses with the models applied: Netflix, EXOR and more."
       },
       "taxes": {
         "title": "Taxes",
-        "desc": "Prepare your return from your trades: boxes, FIFO and warnings.",
-        "tag": "Prepare your return"
+        "desc": "Prepare your return from your trades: boxes, FIFO and warnings."
       }
     },
     "steps": {
-      "title": "How it works, in 3 steps",
-      "s1t": "Build your portfolio",
-      "s1d": "Upload your broker's Excel or add positions by hand. If your sheet is messy, we give you a prompt to tidy it up with an AI.",
-      "s2t": "We do the work",
-      "s2d": "We fetch live prices, FX and history automatically, and keep it up to date every day after market close.",
-      "s3t": "Analyze it in depth",
-      "s3d": "See P&L, dividends, performance, evolution and six valuation models — always current."
+      "title": "From a spreadsheet to answers",
+      "s1t": "Bring your trades",
+      "s1d": "Upload your broker's Excel, link a Google Sheet or add positions by hand. If the file is messy, we give you a prompt to tidy it up with an AI.",
+      "s2t": "We fill in the rest",
+      "s2d": "Prices, exchange rates and history are fetched for you and refreshed every day after the market closes.",
+      "s3t": "Look closer",
+      "s3d": "Follow gains, dividends and performance, and value each company with six models."
     },
     "trust": {
       "t1t": "Private and yours",
@@ -94,20 +88,63 @@
       "t3d": "Not financial advice: we help you see clearly and you make the decisions."
     },
     "preview": {
-      "title": "My portfolio",
-      "badge": "demo",
       "totalValue": "Total value",
       "cost": "Cost",
       "unrealized": "Unrealised P&L",
-      "irr": "Annual IRR",
-      "ticker": "Ticker",
-      "value": "Value",
-      "weight": "Weight",
-      "pl": "P&L"
+      "return": "Return"
     },
     "research": {
       "title": "Recent analyses",
       "seeAll": "See all analyses"
+    },
+    "fan": {
+      "title": "{{amount}} today could become",
+      "range_one": "After 1 year, as the middle outcome. In 8 of 10 scenarios it lands between {{low}} and {{high}}. You would have put in {{invested}}.",
+      "range_other": "After {{count}} years, as the middle outcome. In 8 of 10 scenarios it lands between {{low}} and {{high}}. You would have put in {{invested}}.",
+      "monthly": "Added every month",
+      "years": "Years invested",
+      "risk": "Level of risk",
+      "chart": "Range of simulated portfolio values over the years",
+      "limits": "1,500 simulated scenarios with 0.2% yearly fees, before inflation and taxes. A simulation, not a promise.",
+      "open": "Continue in the ETF simulator"
+    },
+    "live": {
+      "title": "Take a position out and watch the rest move",
+      "body": "Your total, weights and return are recalculated from your own trades. Tap a ticker to see what your portfolio looks like without it.",
+      "open": "Do it with your portfolio",
+      "company": "See {{ticker}}'s figures and value it"
+    },
+    "fifo": {
+      "title": "Which shares did you just sell?",
+      "body": "Tax rules in many countries say the oldest ones go first. Choose how many to sell and see which purchases they come from.",
+      "lot": "Purchase {{n}}: {{shares}} at {{price}}",
+      "kept_one": "{{count}} still yours",
+      "kept_other": "{{count}} still yours",
+      "sold_one": "{{count}} sold",
+      "sold_other": "{{count}} sold",
+      "gain": "Taxable gain, before fees",
+      "shares": "Shares sold",
+      "price": "Sale price",
+      "open": "Continue with these trades"
+    },
+    "xray": {
+      "title": "Ten stocks can behave like three",
+      "body": "The X-ray measures how spread out your money really is: by company, region and sector. It looks inside your ETFs too.",
+      "pick": "Example portfolio",
+      "three": "3 tech stocks",
+      "heavy": "10 stocks, one at 55%",
+      "spread": "10 equal stocks",
+      "acts": "You hold {{held}} companies, but your money is only as spread out as if you held {{effective}} of equal size.",
+      "limits": "Made-up portfolios, scored with the same formula as the tool. The grade measures spread, not whether they are good investments.",
+      "open": "X-ray your portfolio",
+      "actsEqual": "You hold {{held}} companies, and your money is as spread out as it can be among them.",
+      "example": "See a finished one, with today's prices"
+    },
+    "close": "Bring your spreadsheet. See your whole portfolio.",
+    "search": {
+      "label": "Search a company",
+      "go": "Value it",
+      "missing": "We couldn't find it. Try the ticker symbol."
     }
   },
   "disclaimer": {
@@ -832,7 +869,9 @@
     "remainingCost": "Remaining avg cost",
     "totalRealized": "Total realized result",
     "fee": "Fee",
-    "example": "Fill in an example"
+    "example": "Fill in an example",
+    "lots": "Your purchases, oldest first. The dark part is what you have sold.",
+    "lotLeft": "{{left}} of {{bought}} left, at {{price}}"
   },
   "howTo": {
     "title": "How to prepare my Excel",

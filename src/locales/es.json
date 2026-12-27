@@ -30,10 +30,10 @@
     }
   },
   "home": {
-    "heroTitle": "Tu cartera, siempre actualizada",
-    "heroSubtitle": "Sube tu hoja de cálculo y transfórmala en un panel con precios en tiempo real, P&L y dividendos. Con calculadora FIFO para plusvalías, valoración DCF y número de Graham — gratis y sin registro. Funciona en dólares (USD) o en euros (EUR).",
-    "ctaStart": "Prepara tu cartera",
-    "ctaTry": "Prueba un modelo de valoración",
+    "heroTitle": "Mira qué hace de verdad tu cartera",
+    "heroSubtitle": "Trae tu Excel o Google Sheets y verás el total, la rentabilidad y los dividendos, con precios actualizados cada día. En euros o en dólares. Prueba las herramientas de aquí abajo sin cuenta.",
+    "ctaStart": "Añade tu cartera",
+    "ctaTry": "Valora una empresa",
     "ctaHowTo": "Cómo preparar mi Excel",
     "feat1Title": "Sin fricción",
     "feat1Desc": "Compatible con Excel y Google Sheets exportados como XLSX.",
@@ -41,49 +41,43 @@
     "feat2Desc": "Actualización automática una vez al día tras el cierre del mercado de EE. UU.",
     "feat3Title": "Dólares o euros",
     "feat3Desc": "Usa TrimmTrack en dólares (USD) o en euros (EUR), pensado tanto para inversores de Estados Unidos como de Europa. La conversión de divisas es automática.",
-    "previewCaption": "Vista de ejemplo del panel (datos ilustrativos)",
+    "previewCaption": "Ejemplo inventado. Las cifras no son resultados de inversión.",
     "tools": {
-      "title": "Seis herramientas, un objetivo",
-      "intro": "Seis herramientas, un objetivo: entender tus inversiones. Investigación profunda, visuales potentes.",
+      "title": "Empieza por la pregunta que tienes",
+      "intro": "Seis herramientas, una para cada tipo de pregunta. Elige una para empezar.",
       "dashboard": {
         "title": "Mi cartera",
-        "desc": "Posiciones en vivo, P&L, pesos y evolución frente al S&P 500.",
-        "tag": "En tiempo real"
+        "desc": "Posiciones en vivo, P&L, pesos y evolución frente al S&P 500."
       },
       "build": {
         "title": "Construir cartera",
-        "desc": "Sube el Excel de tu broker o añade posiciones buscando por ticker.",
-        "tag": "2 minutos"
+        "desc": "Sube el Excel de tu broker o añade posiciones buscando por ticker."
       },
       "explore": {
         "title": "Explorar empresas",
-        "desc": "Valora cualquier acción con DCF, Graham, Monte Carlo, escenarios y NAV.",
-        "tag": "6 modelos"
+        "desc": "Valora cualquier acción con DCF, Graham, Monte Carlo, escenarios y NAV."
       },
       "forecast": {
         "title": "Simulador de ETFs",
-        "desc": "Proyecta tu cartera a décadas vista con bandas de incertidumbre.",
-        "tag": "Monte Carlo"
+        "desc": "Proyecta tu cartera a décadas vista con bandas de incertidumbre."
       },
       "research": {
         "title": "Análisis",
-        "desc": "Tesis de inversión con los modelos aplicados: Netflix, EXOR y más.",
-        "tag": "Research"
+        "desc": "Tesis de inversión con los modelos aplicados: Netflix, EXOR y más."
       },
       "taxes": {
         "title": "Impuestos",
-        "desc": "Prepara la Renta con tus operaciones: casillas, FIFO y avisos.",
-        "tag": "Prepara la Renta"
+        "desc": "Prepara la Renta con tus operaciones: casillas, FIFO y avisos."
       }
     },
     "steps": {
-      "title": "Cómo funciona, en 3 pasos",
-      "s1t": "Construye la cartera",
-      "s1d": "Sube el Excel de tu bróker o añade posiciones a mano. Si tu hoja está desordenada, te damos un prompt para ordenarla con una IA.",
-      "s2t": "Nosotros hacemos el trabajo",
-      "s2d": "Descargamos precios en vivo, divisas e histórico automáticamente, y lo mantenemos actualizado cada día tras el cierre.",
-      "s3t": "Analízala a fondo",
-      "s3d": "Ves P&L, dividendos, rendimiento, evolución y seis modelos de valoración — siempre al día."
+      "title": "De una hoja de cálculo a las respuestas",
+      "s1t": "Trae tus operaciones",
+      "s1d": "Sube el Excel de tu bróker, enlaza un Google Sheets o añade posiciones a mano. Si la hoja está desordenada, te damos un prompt para ordenarla con una IA.",
+      "s2t": "Nosotros ponemos el resto",
+      "s2d": "Buscamos los precios, los cambios de divisa y el histórico, y lo actualizamos cada día tras el cierre del mercado.",
+      "s3t": "Míralo de cerca",
+      "s3d": "Sigue ganancias, dividendos y rentabilidad, y valora cada empresa con seis modelos."
     },
     "trust": {
       "t1t": "Privado y tuyo",
@@ -94,20 +88,63 @@
       "t3d": "No es asesoramiento financiero: te ayudamos a verlo claro y las decisiones las tomas tú."
     },
     "preview": {
-      "title": "Mi cartera",
-      "badge": "demo",
       "totalValue": "Valor total",
       "cost": "Coste",
       "unrealized": "P&L no realizado",
-      "irr": "TIR anual",
-      "ticker": "Ticker",
-      "value": "Valor",
-      "weight": "Peso",
-      "pl": "P&L"
+      "return": "Rentabilidad"
     },
     "research": {
       "title": "Análisis recientes",
       "seeAll": "Ver todos los análisis"
+    },
+    "fan": {
+      "title": "{{amount}} de hoy podrían convertirse en",
+      "range_one": "Dentro de 1 año, como resultado central. En 8 de cada 10 escenarios queda entre {{low}} y {{high}}. Habrías puesto {{invested}}.",
+      "range_other": "Dentro de {{count}} años, como resultado central. En 8 de cada 10 escenarios queda entre {{low}} y {{high}}. Habrías puesto {{invested}}.",
+      "monthly": "Aportación cada mes",
+      "years": "Años invertidos",
+      "risk": "Nivel de riesgo",
+      "chart": "Rango de valores simulados de la cartera a lo largo de los años",
+      "limits": "1.500 escenarios simulados con un 0,2 % de comisiones anuales, sin contar inflación ni impuestos. Es una simulación, no una promesa.",
+      "open": "Continúa en el simulador de ETFs"
+    },
+    "live": {
+      "title": "Quita una posición y mira cómo se mueve el resto",
+      "body": "El total, los pesos y la rentabilidad se recalculan a partir de tus operaciones. Toca un ticker para ver cómo quedaría la cartera sin él.",
+      "open": "Hazlo con tu cartera",
+      "company": "Mira las cifras de {{ticker}} y valórala"
+    },
+    "fifo": {
+      "title": "¿Qué acciones acabas de vender?",
+      "body": "En España y en muchos otros países, primero salen las más antiguas. Elige cuántas vendes y mira de qué compra vienen.",
+      "lot": "Compra {{n}}: {{shares}} a {{price}}",
+      "kept_one": "{{count}} todavía tuya",
+      "kept_other": "{{count}} todavía tuyas",
+      "sold_one": "{{count}} vendida",
+      "sold_other": "{{count}} vendidas",
+      "gain": "Ganancia que tributa, sin comisiones",
+      "shares": "Acciones vendidas",
+      "price": "Precio de venta",
+      "open": "Continúa con estas operaciones"
+    },
+    "xray": {
+      "title": "Diez acciones pueden comportarse como tres",
+      "body": "La radiografía mide lo repartido que está tu dinero de verdad: por empresa, región y sector. También mira dentro de tus ETFs.",
+      "pick": "Cartera de ejemplo",
+      "three": "3 tecnológicas",
+      "heavy": "10 acciones, una al 55 %",
+      "spread": "10 acciones iguales",
+      "acts": "Tienes {{held}} empresas, pero tu dinero está tan repartido como si tuvieras {{effective}} del mismo peso.",
+      "limits": "Carteras inventadas, puntuadas con la misma fórmula que la herramienta. La nota mide el reparto, no si son buenas inversiones.",
+      "open": "Radiografía tu cartera",
+      "actsEqual": "Tienes {{held}} empresas y tu dinero está tan repartido como se puede entre ellas.",
+      "example": "Mira una terminada, con precios de hoy"
+    },
+    "close": "Trae tu Excel. Mira toda tu cartera.",
+    "search": {
+      "label": "Busca una empresa",
+      "go": "Valórala",
+      "missing": "No la hemos encontrado. Prueba con el símbolo del ticker."
     }
   },
   "disclaimer": {
@@ -832,7 +869,9 @@
     "remainingCost": "Coste medio restante",
     "totalRealized": "Resultado realizado total",
     "fee": "Comisión",
-    "example": "Rellena con un ejemplo"
+    "example": "Rellena con un ejemplo",
+    "lots": "Tus compras, de la más antigua a la más nueva. La parte oscura es lo que has vendido.",
+    "lotLeft": "Quedan {{left}} de {{bought}}, a {{price}}"
   },
   "howTo": {
     "title": "Cómo preparar mi Excel",

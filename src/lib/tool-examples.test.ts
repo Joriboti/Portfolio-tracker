@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { ETF_EXAMPLES, ETF_HIGH_FEE, ETF_INVESTED, XRAY_EXAMPLES } from "./tool-examples";
 import { projectMonteCarlo } from "./forecast";
 import { concentrationOf, scoreDiversification } from "./xray-core";
-import { matchFifo } from "./fifo-calc";
+import { matchFifo, readOps, writeOps } from "./fifo-calc";
 
 describe("figures quoted in the tool guides", () => {
   it.each([...ETF_EXAMPLES, ETF_HIGH_FEE])("ETF simulator at $ret% / $vol% / $ter%", (e) => {
@@ -49,6 +49,10 @@ describe("matchFifo", () => {
     expect(r.totalRealized).toBe(1250);
     expect(r.remainingShares).toBe(5);
     expect(r.remainingCost).toBe(150);
+    expect(r.lots).toEqual([
+      { bought: 10, left: 0, price: 100 },
+      { bought: 10, left: 5, price: 150 },
+    ]);
   });
 
   it("adds buy fees to the cost and takes sale fees off the proceeds", () => {
@@ -62,5 +66,21 @@ describe("matchFifo", () => {
     const r = matchFifo([buy("5", "10"), buy("", "12"), sell("8", "11")]);
     expect(r.rows.map((x) => x.oversold)).toEqual([false, false, true]);
     expect(r.remainingShares).toBe(0);
+  });
+});
+
+describe("trades carried in the URL", () => {
+  it("survive the round trip", () => {
+    const value = writeOps([
+      { type: "buy", shares: 10, price: 100 },
+      { type: "buy", shares: 10, price: 150 },
+      { type: "sell", shares: 15, price: 200 },
+    ]);
+    expect(value).toBe("b10x100,b10x150,s15x200");
+    expect(matchFifo(readOps(value)).totalRealized).toBe(1250);
+  });
+
+  it("are ignored when malformed", () => {
+    for (const bad of [null, "", "x10x1", "b10x100,oops", "b-1x5", "b1e9x5"]) expect(readOps(bad)).toEqual([]);
   });
 });

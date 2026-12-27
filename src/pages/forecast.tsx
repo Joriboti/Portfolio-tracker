@@ -10,6 +10,7 @@ import { useLocale } from "@/components/LocaleLink";
 import { RelatedTools } from "@/components/tools/RelatedTools";
 import { GuideFaqs, faqSchema } from "@/components/tools/ToolGuide";
 import { FORECAST_FAQS_EN, ForecastGuideEn } from "@/components/tools/en-guides";
+import { Slider } from "@/components/Slider";
 import { useUser } from "@/hooks/useUser";
 import { getPortfolio, getPrices } from "@/lib/api";
 import { aggregatePositions } from "@/lib/excel-parser";
@@ -36,6 +37,22 @@ const PRESETS: Record<string, { return: number; volatility: number }> = {
   aggressive: { return: 8.5, volatility: 16 },
 };
 
+/** What the home page's demo hands over: ?monthly=200&years=20&risk=balanced. */
+function fromUrl() {
+  const q = new URLSearchParams(window.location.search);
+  const number = (key: string, min: number, max: number, fallback: number) => {
+    const raw = q.get(key);
+    const v = Number(raw);
+    return raw && Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : fallback;
+  };
+  const risk = q.get("risk") ?? "";
+  return {
+    monthly: number("monthly", 0, 1_000_000, 200),
+    years: Math.round(number("years", 1, 60, 20)),
+    risk: Object.hasOwn(PRESETS, risk) ? PRESETS[risk] : PRESETS.balanced,
+  };
+}
+
 export function ForecastPage() {
   const { t } = useTranslation();
   const locale = useLocale();
@@ -57,6 +74,7 @@ export function ForecastPage() {
     setDisplayCurrency(c);
   };
 
+  const [given] = useState(fromUrl);
   const [startValue, setStartValue] = useState(10_000);
   // Logged-in prefill: the user's real portfolio value (live prices + FX),
   // offered as a one-click starting point. Best-effort — any failure just
@@ -98,11 +116,11 @@ export function ForecastPage() {
       cancelled = true;
     };
   }, [user, currency]);
-  const [years, setYears] = useState(20);
-  const [amount, setAmount] = useState(200);
+  const [years, setYears] = useState(given.years);
+  const [amount, setAmount] = useState(given.monthly);
   const [frequency, setFrequency] = useState<ContributionFrequency>("monthly");
-  const [annualReturn, setAnnualReturn] = useState(6.5); // %
-  const [volatility, setVolatility] = useState(11); // %
+  const [annualReturn, setAnnualReturn] = useState(given.risk.return); // %
+  const [volatility, setVolatility] = useState(given.risk.volatility); // %
   const [ter, setTer] = useState(0.2); // %
   const [taxDrag, setTaxDrag] = useState(0); // %
 
@@ -230,6 +248,11 @@ export function ForecastPage() {
               <option value="one_off">{t("forecast.freq.oneOff")}</option>
             </select>
           </label>
+        </div>
+
+        <div className="grid gap-x-8 gap-y-2 sm:grid-cols-2">
+          <Slider label={t("forecast.contribution", { currency })} display={formatAxis(amount, currency)} value={amount} min={0} max={Math.max(2000, amount)} step={25} onChange={setAmount} />
+          <Slider label={t("forecast.years")} display={String(years)} value={years} min={1} max={60} onChange={setYears} />
         </div>
 
         <div className="flex flex-wrap items-end gap-4">
