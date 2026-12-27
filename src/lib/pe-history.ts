@@ -8,7 +8,7 @@
 // history would draw a curve that is just the price in disguise, and would
 // quietly claim the market knew figures it could not have seen.
 
-import type { CompanyStatements, PricePoint, StatementRow } from "@/lib/statements";
+import type { CompanyStatements, PricePoint, StatementRow } from "./statements.js";
 
 export type Point = { date: string; value: number };
 

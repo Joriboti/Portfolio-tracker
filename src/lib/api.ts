@@ -417,6 +417,8 @@ export type AnalyticsResponse = {
   benchmark?: string;
   riskFreeRate?: number;
   reason?: string;
+  /** Absent from a server one deploy behind. */
+  risk?: import("./risk").PortfolioRisk | null;
 };
 
 export function getAnalytics(
@@ -635,6 +637,17 @@ export async function getStatements(
     quarters: data.quarters ?? [],
     annual: data.annual ?? [],
   };
+}
+
+/** One holding against its own averages. Null when the ticker has no market symbol. */
+export async function getHoldingSignals(
+  ticker: string,
+): Promise<import("./signals").HoldingSignals | null> {
+  const params = new URLSearchParams({ signals: ticker.trim().toUpperCase() });
+  const data = await jsonFetch<{ signals: import("./signals").HoldingSignals | null }>(
+    `/api/fundamentals-get?${params.toString()}`,
+  );
+  return data.signals ?? null;
 }
 
 export type FundamentalsRefreshResult = {

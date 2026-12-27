@@ -391,6 +391,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return;
     }
 
+    // One holding against its own averages (dashboard notices).
+    if (req.query.signals != null) {
+      const { handleSignals } = await import("./_signals-core.js");
+      await handleSignals(req, res, (await makeYahoo()) as unknown as Parameters<typeof handleSignals>[2]);
+      return;
+    }
+
     // Live Yahoo quotes mode (SoTP / NAV) — no DB needed.
     if (req.query.live != null) {
       await handleLiveQuotes(req, res);
