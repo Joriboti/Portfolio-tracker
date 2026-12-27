@@ -20,7 +20,6 @@ import {
   getFundamentals,
   refreshFundamentals,
   refreshHistoricalPrices,
-  appendHoldings,
   renameTicker,
   type PriceQuote,
   type PriceUnavailableReason,
@@ -40,7 +39,8 @@ import {
 import { useUser } from "@/hooks/useUser";
 import { TrialDashboard } from "@/components/TrialDashboard";
 import { SplitNotices } from "@/components/SplitNotices";
-import { hasTrial, getTrialTxns, clearTrial } from "@/lib/trial";
+import { TrialCarryOverNotice } from "@/components/TrialCarryOverNotice";
+import { useTrialCarryOver } from "@/hooks/useTrialCarryOver";
 import { PieChartModal } from "@/components/PieChartModal";
 import { AnalyticsCard } from "@/components/AnalyticsCard";
 import { PerformanceCard } from "@/components/PerformanceCard";
@@ -805,30 +805,28 @@ function DashboardInner() {
 
 export function DashboardPage() {
   const { user, isPending } = useUser();
-  const [carrying, setCarrying] = useState(false);
-
-  // Carry an anonymous trial portfolio into the account on first sign-in, then
-  // refresh prices so the real dashboard is populated immediately.
-  useEffect(() => {
-    if (!user || !hasTrial()) return;
-    setCarrying(true);
-    const txns = getTrialTxns();
-    appendHoldings(user.id, txns)
-      .then(() => refreshPrices(user.id).catch(() => {}))
-      .catch(() => {})
-      .finally(() => {
-        clearTrial();
-        setCarrying(false);
-      });
-  }, [user]);
+  const carry = useTrialCarryOver(user?.id ?? null);
 
   // The wait a refresh actually lands on: the session has to be fetched again
-  // before we know whether this is the real dashboard or the trial one. It
-  // showed a bare line of text while a route change one click away showed the
-  // compass, so the same wait looked like two different things.
-  if (isPending || carrying) return <PageLoading />;
-  // No account → the public trial dashboard. Signed in → the real thing.
-  return user ? <DashboardInner /> : <TrialDashboard />;
+  // before we know whether this is the real dashboard or the one without an
+  // account. It showed a bare line of text while a route change one click away
+  // showed the compass, so the same wait looked like two different things.
+  if (isPending || carry.status === "working") return <PageLoading />;
+  // No account → the portfolio kept in this browser. Signed in → the account's.
+  if (!user) return <TrialDashboard />;
+  return (
+    <>
+      {carry.status !== "none" && (
+        <TrialCarryOverNotice
+          failed={carry.status === "failed"}
+          onAdd={() => void carry.add()}
+          onDiscard={carry.discard}
+          onRetry={() => void carry.retry()}
+        />
+      )}
+      <DashboardInner />
+    </>
+  );
 }
 
 // Summary card for the portfolio's weighted harmonic mean PER, with the

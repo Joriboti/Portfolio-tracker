@@ -116,8 +116,8 @@ export function AddHoldingForm({
       currency,
       buyDate,
     });
-    // Anonymous trial (no userId): store locally, no API. Capped at
-    // TRIAL_MAX_POSITIONS distinct tickers — the cap prompts sign-up.
+    // No account (no userId): stored in this browser, no API. Capped at
+    // TRIAL_MAX_POSITIONS open positions — the cap prompts sign-up.
     if (!userId) {
       if (!addTrialHolding(txn)) {
         setError(t("trial.capPositions", { max: TRIAL_MAX_POSITIONS }));

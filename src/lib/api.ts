@@ -219,8 +219,8 @@ export function addHolding(
   });
 }
 
-// Append several transactions at once (append mode) — used to carry an
-// anonymous trial portfolio into a freshly created account on sign-up.
+// Append several transactions at once (append mode) — used to add the portfolio
+// made without an account to one that already has its own.
 export function appendHoldings(
   userId: string,
   txns: Transaction[],
@@ -364,6 +364,9 @@ export function refreshDividends(
   return jsonFetch(`/api/dividends-update${qs}`, { method: "GET", userId });
 }
 
+// The endpoint reads the first 40 tickers of a request and ignores the rest.
+const SPLITS_PER_REQUEST = 40;
+
 /**
  * Rows that never went through an account (trial, X-ray file), in today's
  * shares. Only the tickers leave the browser. If the lookup fails the rows come
@@ -376,8 +379,16 @@ export async function splitAdjusted(txns: Transaction[]): Promise<SplitResult<Tr
   ].sort();
   if (tickers.length === 0) return same;
   try {
-    const params = new URLSearchParams({ splits: tickers.join(",") });
-    const history = await jsonFetch<SplitHistory>(`/api/fundamentals-get?${params.toString()}`);
+    const history: SplitHistory = { splits: {}, closes: {}, fx: {} };
+    for (let i = 0; i < tickers.length; i += SPLITS_PER_REQUEST) {
+      const params = new URLSearchParams({
+        splits: tickers.slice(i, i + SPLITS_PER_REQUEST).join(","),
+      });
+      const part = await jsonFetch<SplitHistory>(`/api/fundamentals-get?${params.toString()}`);
+      Object.assign(history.splits, part.splits);
+      Object.assign(history.closes, part.closes);
+      Object.assign(history.fx, part.fx);
+    }
     return adjustForSplits(txns, refsFromHistory(history), normalizeTicker);
   } catch {
     return same;
