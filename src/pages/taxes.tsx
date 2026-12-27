@@ -11,7 +11,7 @@ import {
   type Transaction,
 } from "@/lib/excel-parser";
 import { getPortfolio } from "@/lib/api";
-import { getTrialTxns, hasTrial } from "@/lib/trial";
+import { getTrial, hasTrial } from "@/lib/trial";
 import { hasForeignCurrency } from "@/lib/txn-currency";
 import { SPREADSHEET_ACCEPT } from "@/lib/sheet-link";
 import { SheetLinkImport } from "@/components/SheetLinkImport";
@@ -213,9 +213,14 @@ export function TaxesPage() {
   }
 
   function loadTrial() {
-    const txns = getTrialTxns();
-    if (refuseForeign(txns)) return;
-    applyData({ transactions: txns, dividends: [], interests: [] });
+    const { transactions, dividends, interests, dropped } = getTrial();
+    if (refuseForeign(transactions)) return;
+    // A return with positions missing would be wrong without looking it.
+    if (dropped.length > 0) {
+      setSourceError(t("taxes.source.trial.incomplete", { list: dropped.join(", ") }));
+      return;
+    }
+    applyData({ transactions, dividends, interests });
   }
 
   const stepIndex = STEPS.indexOf(step);

@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { LocaleLink } from "@/components/LocaleLink";
 import { useTranslation } from "react-i18next";
@@ -24,7 +24,7 @@ import { FifoCalculator } from "@/components/FifoCalculator";
 import { useUser } from "@/hooks/useUser";
 import { useDisplayCurrency } from "@/lib/preferences";
 import { SUPPORTED_CURRENCIES, formatMoney } from "@/lib/currency";
-import { setTrialFromExcel, TRIAL_MAX_ROWS } from "@/lib/trial";
+import { capTrial, hasTrial, setTrialFromFile, TRIAL_MAX_POSITIONS } from "@/lib/trial";
 import { SPREADSHEET_ACCEPT } from "@/lib/sheet-link";
 import { SheetLinkImport } from "@/components/SheetLinkImport";
 
@@ -48,6 +48,9 @@ function UploadInner() {
   // resumes at "fetching", so we don't ask Yahoo to quote them anyway.
   const unresolvedRef = useRef<Set<string>>(new Set());
   const inputRef = useRef<HTMLInputElement>(null);
+  // Without an account: what won't fit, and whether something is replaced.
+  const dropped = useMemo(() => (parsed && !user ? capTrial(parsed).dropped : []), [parsed, user]);
+  const replaces = parsed != null && !user && hasTrial();
 
   if (!hasAcceptedDisclaimer()) {
     return (
@@ -91,11 +94,11 @@ function UploadInner() {
     const run = seq.start();
     const stale = () => seq.current.run !== run;
 
-    // Anonymous trial: keep the first N rows client-side and go straight to the
-    // (public) dashboard — no account, no DB write.
+    // No account: it stays in this browser, up to TRIAL_MAX_POSITIONS open
+    // positions, and goes straight to the dashboard — no DB write.
     if (!user) {
       await seq.enter("computing");
-      setTrialFromExcel(parsed.transactions);
+      setTrialFromFile(parsed);
       await seq.enter("done");
       await seq.settle();
       if (!stale()) navigate("/dashboard");
@@ -206,7 +209,7 @@ function UploadInner() {
         />
         {!user && (
           <p className="text-xs text-slate-500">
-            {t("trial.uploadHint", { rows: 30, positions: 10 })}
+            {t("trial.uploadHint", { max: TRIAL_MAX_POSITIONS })}
           </p>
         )}
       </section>
@@ -326,14 +329,21 @@ function UploadInner() {
             ) : (
               <p className="mt-3 text-xs text-slate-600">{t("upload.currency.mixed")}</p>
             )}
-            {(parsed.notices.length > 0 || (!user && parsed.transactions.length > TRIAL_MAX_ROWS)) && (
+            {(parsed.notices.length > 0 || dropped.length > 0 || replaces) && (
               <ul className="mt-3 list-inside list-disc text-xs text-amber-800">
                 {parsed.notices.map((n, i) => (
                   <li key={i}>{t(`upload.notices.${n.code}`, { n: n.count, list: n.list })}</li>
                 ))}
-                {!user && parsed.transactions.length > TRIAL_MAX_ROWS && (
-                  <li>{t("upload.notices.trialCap", { rows: TRIAL_MAX_ROWS })}</li>
+                {dropped.length > 0 && (
+                  <li>
+                    {t("upload.notices.trialCap", {
+                      max: TRIAL_MAX_POSITIONS,
+                      count: dropped.length,
+                      list: dropped.join(", "),
+                    })}
+                  </li>
                 )}
+                {replaces && <li>{t("upload.notices.trialReplaces")}</li>}
               </ul>
             )}
             {parsed.warnings.length > 0 && (

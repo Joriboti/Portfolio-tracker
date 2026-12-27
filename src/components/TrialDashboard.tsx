@@ -13,12 +13,17 @@ import { ScenarioValuation } from "@/components/ScenarioValuation";
 import { Stat, StatStrip } from "@/components/StatStrip";
 import { SplitNotices } from "@/components/SplitNotices";
 import { CompanyLogo } from "@/components/CompanyLogo";
+import { AddHoldingForm } from "@/components/AddHoldingForm";
+import { dividendIncome, totalIncome } from "@/lib/dividend-income";
 import {
-  getTrialTxns,
+  canUndoTrial,
   clearTrial,
+  getTrial,
+  removeTrialHolding,
+  trialIsStored,
+  undoTrial,
   TRIAL_EVENT,
   TRIAL_MAX_POSITIONS,
-  TRIAL_MAX_ROWS,
 } from "@/lib/trial";
 
 // Yahoo FX symbols fetched alongside the tickers so we can express every row in
@@ -26,13 +31,16 @@ import {
 // quote currency). Reuses the same `?live=` batch endpoint as SoTP.
 const FX_TICKERS = ["EURUSD=X", "GBPUSD=X", "CHFUSD=X"];
 
-// The public, no-account "taste" of the dashboard: positions with live prices,
-// P&L and weights, plus the 6 valuation models per holding. Analytics /
-// performance / evolution stay behind sign-up (they need server-side history).
+// The dashboard without an account: up to TRIAL_MAX_POSITIONS positions kept in
+// this browser, with live prices, P&L and weights, plus the 6 valuation models
+// per holding. Analytics / performance / evolution need an account (they work
+// on server-side history).
 export function TrialDashboard() {
   const { t } = useTranslation();
   const { currency } = useDisplayCurrency();
-  const [stored, setStored] = useState(getTrialTxns);
+  const [trial, setTrial] = useState(getTrial);
+  const stored = trial.transactions;
+  const [adding, setAdding] = useState(false);
   // The trial keeps what the user wrote; today's shares are worked out here.
   const [split, setSplit] = useState<Awaited<ReturnType<typeof splitAdjusted>> | null>(null);
   const txns = split?.rows ?? stored;
@@ -40,11 +48,15 @@ export function TrialDashboard() {
   const [fxRates, setFxRates] = useState<Record<string, number>>({});
   const [expanded, setExpanded] = useState<string | null>(null);
 
-  // React to trial edits made elsewhere in this tab (Add form, clear).
+  // React to edits made in this tab (add, remove, undo) and in other ones.
   useEffect(() => {
-    const h = () => setStored(getTrialTxns());
+    const h = () => setTrial(getTrial());
     window.addEventListener(TRIAL_EVENT, h);
-    return () => window.removeEventListener(TRIAL_EVENT, h);
+    window.addEventListener("storage", h);
+    return () => {
+      window.removeEventListener(TRIAL_EVENT, h);
+      window.removeEventListener("storage", h);
+    };
   }, []);
 
   useEffect(() => {
@@ -59,6 +71,28 @@ export function TrialDashboard() {
   const positions = useMemo(
     () => aggregatePositions(transactionsIn(txns, "EUR", fxRates)).filter((p) => p.isOpen),
     [txns, fxRates],
+  );
+  const realized = useMemo(
+    () =>
+      aggregatePositions(transactionsIn(txns, currency, fxRates)).reduce(
+        (s, p) => s + p.realizedPL,
+        0,
+      ),
+    [txns, currency, fxRates],
+  );
+  // Only the dividends written in the file, as in the account's dashboard.
+  const dividends = useMemo(
+    () =>
+      totalIncome(
+        dividendIncome({
+          auto: [],
+          recorded: trial.dividends,
+          hasRecorded: true,
+          currency,
+          fxRates,
+        }).rows,
+      ),
+    [trial.dividends, currency, fxRates],
   );
 
   const tickerKey = useMemo(
@@ -120,34 +154,49 @@ export function TrialDashboard() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 space-y-6">
-      {/* Trial banner */}
-      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-brand-200 bg-brand-50/70 px-4 py-3">
-        <span className="text-sm text-slate-700">{t("trial.banner")}</span>
-        <LocaleLink
-          to="/auth/sign-in?next=/dashboard"
-          className="btn-primary ml-auto shrink-0 px-3 py-1.5 text-xs"
-        >
-          {t("trial.signUp")}
-        </LocaleLink>
-      </div>
-
-      <div className="flex items-end justify-between">
-        <h1 className="text-2xl font-semibold text-slate-900">{t("trial.title")}</h1>
-        {positions.length > 0 && (
-          <button
-            onClick={() => clearTrial()}
-            className="text-xs text-slate-400 hover:text-rose-500"
-          >
-            {t("trial.reset")}
-          </button>
-        )}
-      </div>
-
-      {positions.length === 0 ? (
-        <div className="card border-dashed text-center">
-          <p className="text-slate-600">
-            {t("trial.empty", { rows: TRIAL_MAX_ROWS, positions: TRIAL_MAX_POSITIONS })}
+      <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+        <div>
+          <h1 className="text-2xl font-semibold text-slate-900">{t("trial.title")}</h1>
+          <p className="mt-1 text-sm text-slate-500">
+            {t(trialIsStored() ? "trial.stored" : "trial.notStored")}
           </p>
+        </div>
+        {stored.length > 0 && (
+          <div className="flex items-center gap-4">
+            <button onClick={() => clearTrial()} className="text-xs text-slate-500 hover:text-rose-600">
+              {t("trial.reset")}
+            </button>
+            <button
+              onClick={() => setAdding((v) => !v)}
+              aria-expanded={adding}
+              className="btn-primary px-3 py-1.5 text-xs"
+            >
+              {t(adding ? "trial.closeForm" : "trial.emptyCta")}
+            </button>
+          </div>
+        )}
+      </header>
+
+      {canUndoTrial() && (
+        <div role="status" className="flex flex-wrap items-center gap-3 rounded-lg border border-brand-200 bg-brand-50/70 px-4 py-2.5 text-sm text-slate-700">
+          <span>{t("trial.changed")}</span>
+          <button onClick={undoTrial} className="font-medium text-brand-700 underline underline-offset-2">
+            {t("dashboard.deconstruct.undo")}
+          </button>
+        </div>
+      )}
+
+      {trial.dropped.length > 0 && (
+        <p className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-800">
+          {t("trial.dropped", { count: trial.dropped.length, list: trial.dropped.join(", ") })}
+        </p>
+      )}
+
+      {adding && stored.length > 0 && <AddHoldingForm userId="" onAdded={() => setAdding(false)} />}
+
+      {stored.length === 0 ? (
+        <div className="card border-dashed text-center">
+          <p className="text-slate-600">{t("trial.empty", { max: TRIAL_MAX_POSITIONS })}</p>
           <div className="mt-4 flex justify-center gap-3">
             <LocaleLink to="/upload" className="btn-primary">
               {t("trial.emptyCta")}
@@ -169,10 +218,30 @@ export function TrialDashboard() {
               value={fmt(totalPl)}
               tone={totalPl >= 0 ? "pos" : "neg"}
             />
+            {realized !== 0 && (
+              <Stat
+                label={t("dashboard.realizedPL")}
+                value={fmt(realized)}
+                tone={realized > 0 ? "pos" : realized < 0 ? "neg" : undefined}
+              />
+            )}
+            {dividends > 0 && <Stat label={t("dashboard.dividends")} value={fmt(dividends)} />}
           </StatStrip>
 
           {/* Positions */}
           <div className="card overflow-x-auto">
+            <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+              <h2 className="text-lg font-medium text-slate-900">{t("dashboard.positions")}</h2>
+              <span className="ml-auto text-xs tabular-nums text-slate-500">
+                {t("trial.used", { count: positions.length, max: TRIAL_MAX_POSITIONS })}
+              </span>
+              <span aria-hidden="true" className="h-1.5 w-28 overflow-hidden rounded-full bg-[#ece0cb]">
+                <span
+                  className="block h-full rounded-full bg-brand-600 transition-[width] duration-500"
+                  style={{ width: `${Math.min(100, (positions.length / TRIAL_MAX_POSITIONS) * 100)}%` }}
+                />
+              </span>
+            </div>
             <table className="table-base min-w-[720px]">
               <thead>
                 <tr>
@@ -222,12 +291,20 @@ export function TrialDashboard() {
                         >
                           {formatPct(r.plPct)}
                         </td>
-                        <td className="text-right">
+                        <td className="whitespace-nowrap text-right">
                           <button
                             className="text-xs font-medium text-brand-700 hover:underline"
                             onClick={() => setExpanded(isOpen ? null : r.p.ticker)}
                           >
                             {isOpen ? t("valuation.title") + " ▲" : t("valuation.title") + " ▾"}
+                          </button>
+                          <button
+                            onClick={() => removeTrialHolding(r.p.ticker)}
+                            aria-label={t("trial.remove", { ticker: r.p.ticker })}
+                            title={t("trial.remove", { ticker: r.p.ticker })}
+                            className="ml-3 rounded px-1.5 text-slate-400 hover:text-rose-600"
+                          >
+                            ✕
                           </button>
                         </td>
                       </tr>
@@ -249,6 +326,30 @@ export function TrialDashboard() {
                 })}
               </tbody>
             </table>
+          </div>
+
+          {/* What this portfolio can already be used for, without an account. */}
+          <div className="grid gap-4 sm:grid-cols-2">
+            {(["xray", "taxes"] as const).map((k) => (
+              <LocaleLink
+                key={k}
+                to={k === "xray" ? "/radiografia" : "/taxes"}
+                className="card block transition-colors hover:border-brand-500"
+              >
+                <span className="font-medium text-slate-900">{t(`trial.next.${k}`)} →</span>
+                <span className="mt-1 block text-sm text-slate-600">{t(`trial.next.${k}Desc`)}</span>
+              </LocaleLink>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 rounded-xl border border-brand-200 bg-brand-50/70 px-4 py-3">
+            <p className="min-w-0 flex-1 basis-72 text-sm text-slate-700">{t("trial.banner")}</p>
+            <LocaleLink
+              to="/auth/sign-in?next=/dashboard"
+              className="btn-primary shrink-0 px-3 py-1.5 text-xs"
+            >
+              {t("trial.signUp")}
+            </LocaleLink>
           </div>
         </>
       )}

@@ -31,7 +31,7 @@
   },
   "home": {
     "heroTitle": "See what your portfolio is really doing",
-    "heroSubtitle": "Bring your Excel or Google Sheets file and see your total, returns and dividends, with prices updated every day. In dollars or euros. Try the tools below without an account.",
+    "heroSubtitle": "Bring your Excel or Google Sheets file and see your total, returns and dividends, with prices updated every day. In dollars or euros. No account needed for up to 15 positions.",
     "ctaStart": "Add your portfolio",
     "ctaTry": "Value a company",
     "ctaHowTo": "How to prepare my Excel",
@@ -344,8 +344,8 @@
     "shareX": "Share on X"
   },
   "seo": {
-    "homeTitle": "TrimmTrack — Portfolio tracker, DCF calculators & ETF forecasting",
-    "homeDesc": "Upload your Excel and visualise your portfolio live: P&L, dividends and weights. Free valuation calculators (DCF, Reverse DCF, Graham, Monte Carlo, NAV), ETF portfolio simulation and forecasting, plus equity research on Netflix, EXOR and more. No sign-up.",
+    "homeTitle": "TrimmTrack — Portfolio tracker, no sign-up & DCF calculators",
+    "homeDesc": "Track your portfolio without signing in: up to 15 positions with live prices, gains and weights, by hand or from Excel. Plus free DCF, Graham and Monte Carlo valuation, ETF simulator and FIFO calculator.",
     "exploreTitle": "Stock valuation calculator (DCF, Graham, Monte Carlo) | TrimmTrack",
     "exploreDesc": "Value any stock for free with 6 models: scenarios, DCF, Reverse DCF, Graham number, Monte Carlo and sum-of-the-parts (NAV). Live Yahoo Finance data, no sign-up.",
     "exploreTickerTitle": "{{ticker}} analysis & valuation: financials, DCF & scenarios | TrimmTrack",
@@ -529,7 +529,9 @@
       "missingPurchases": "The file has sales of {{list}} without their purchases, so their gain and remaining shares may be wrong. Export your full history.",
       "unsupportedCurrency": "Rows in {{list}} were left out. We support EUR, USD, GBP and CHF.",
       "ambiguousDates": "Dates were read as month/day/year. Check them in the preview.",
-      "trialCap": "Without an account only the first {{rows}} rows are imported, so totals may be incomplete."
+      "trialCap_one": "Without an account you can hold {{max}} positions. The smallest one by cost will be left out, and the totals won't include it: {{list}}.",
+      "trialCap_other": "Without an account you can hold {{max}} positions. The {{count}} smallest by cost will be left out, and the totals won't include them: {{list}}.",
+      "trialReplaces": "This will replace the portfolio you have in this browser."
     }
   },
   "dashboard": {
@@ -899,14 +901,37 @@
     "signedOut": "You have signed out"
   },
   "trial": {
-    "banner": "You're in trial mode — nothing is saved. Sign up to save your portfolio and unlock analytics, performance and evolution.",
-    "signUp": "Sign up free →",
-    "title": "Trial portfolio",
-    "reset": "Clear trial",
-    "empty": "Try the dashboard with no account: add a position or upload an Excel (up to {{rows}} rows, {{positions}} positions).",
+    "title": "Your portfolio",
+    "stored": "Saved only in this browser, no account needed. On a shared computer, delete it when you finish.",
+    "notStored": "Your browser won't let us save it: it will be gone when you close this page.",
+    "banner": "With a free account you can hold more than 15 positions, open them on any device, and see performance, risk and how the total changes over time. What you have here goes with you.",
+    "signUp": "Create a free account →",
+    "reset": "Delete from this browser",
+    "closeForm": "Close",
+    "empty": "Build your portfolio without an account: add positions one by one or upload your file. Up to {{max}} positions.",
     "emptyCta": "Add positions",
-    "capPositions": "You've reached the {{max}}-position trial limit. Sign up to add more.",
-    "uploadHint": "Without an account you can try up to {{positions}} manual positions or a {{rows}}-row Excel. Sign up to remove the limits."
+    "used": "{{count}} of {{max}} positions",
+    "remove": "Remove {{ticker}}",
+    "changed": "Portfolio updated.",
+    "dropped_one": "1 position didn't fit without an account: {{list}}. The totals don't include it.",
+    "dropped_other": "{{count}} positions didn't fit without an account: {{list}}. The totals don't include them.",
+    "capPositions": "You already have {{max}} positions, the most you can hold without an account. Create a free one to add more.",
+    "uploadHint": "No account needed for up to {{max}} positions. They are saved in this browser.",
+    "next": {
+      "xray": "X-ray this portfolio",
+      "xrayDesc": "Diversification grade, exposure by region and hidden risks.",
+      "taxes": "Prepare the Spanish tax return",
+      "taxesDesc": "FIFO gains and dividends, for investors who file in Spain."
+    },
+    "carry": {
+      "ask_one": "This browser has a portfolio with 1 position, made without signing in. Do you want to add its buys and sells to your account?",
+      "ask_other": "This browser has a portfolio with {{count}} positions, made without signing in. Do you want to add its buys and sells to your account?",
+      "failed_one": "We couldn't save the position you added before signing in. It is still in this browser.",
+      "failed_other": "We couldn't save the {{count}} positions you added before signing in. They are still in this browser.",
+      "add": "Add to my account",
+      "discard": "Delete it",
+      "retry": "Try again"
+    }
   },
   "common": {
     "loading": "Loading...",
@@ -960,9 +985,10 @@
         "empty": "We found no trades or dividends in this file."
       },
       "trial": {
-        "title": "Trial data",
-        "desc": "Continue with the trial portfolio you built in this session.",
-        "use": "Use the trial"
+        "title": "The portfolio in this browser",
+        "desc": "Continue with the portfolio you built without an account.",
+        "use": "Use this portfolio",
+        "incomplete": "These positions didn't fit without an account, so the report would be incomplete: {{list}}. Upload your Excel here instead."
       },
       "foreignCurrency": "These trades are in dollars or another currency. The Spanish return needs each one in euros at the rate of its day, which we don't do yet. Use a file with the amounts in euros."
     },
@@ -1213,7 +1239,7 @@
     "saved": {
       "loading": "Loading your dashboard portfolio…",
       "fromAccount": "We'll use the Excel already loaded in your dashboard. No need to upload it again.",
-      "fromTrial": "We'll use the positions you already have in the trial dashboard.",
+      "fromTrial": "We'll use the portfolio you have in this browser.",
       "more_one": "and 1 more position · {{all}} in total",
       "more_other": "and {{count}} more positions · {{all}} in total",
       "total_one": "1 open position",

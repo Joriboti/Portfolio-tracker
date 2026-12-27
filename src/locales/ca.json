@@ -31,7 +31,7 @@
   },
   "home": {
     "heroTitle": "Mira què fa de debò la teva cartera",
-    "heroSubtitle": "Porta el teu Excel o Google Sheets i veuràs el total, el rendiment i els dividends, amb preus actualitzats cada dia. En euros o en dòlars. Prova les eines d'aquí sota sense compte.",
+    "heroSubtitle": "Porta el teu Excel o Google Sheets i veuràs el total, el rendiment i els dividends, amb preus actualitzats cada dia. En euros o en dòlars. Sense compte fins a 15 posicions.",
     "ctaStart": "Afegeix la teva cartera",
     "ctaTry": "Valora una empresa",
     "ctaHowTo": "Com preparar el meu Excel",
@@ -344,8 +344,8 @@
     "shareX": "Comparteix a X"
   },
   "seo": {
-    "homeTitle": "TrimmTrack — Seguidor de cartera, calculadores DCF i projecció d'ETFs",
-    "homeDesc": "Puja el teu Excel i visualitza la cartera en viu: P&L, dividends i pesos. Calculadores gratuïtes de valoració (DCF, Reverse DCF, Graham, Monte Carlo, NAV), simulació i predicció de carteres d'ETFs, i anàlisis d'empreses com Netflix o EXOR. Sense registre.",
+    "homeTitle": "TrimmTrack — Seguidor de cartera sense registre i calculadores DCF",
+    "homeDesc": "Segueix la teva cartera sense iniciar sessió: fins a 15 posicions amb preus en viu, guanys i pesos, a mà o des d'Excel. I gratis: valoració DCF, Graham i Monte Carlo, simulador d'ETFs i calculadora FIFO.",
     "exploreTitle": "Calculadora de valoració d'accions (DCF, Graham, Monte Carlo) | TrimmTrack",
     "exploreDesc": "Valora qualsevol acció gratis amb 6 models: escenaris, DCF, Reverse DCF, número de Graham, Monte Carlo i suma de parts (NAV). Dades en viu de Yahoo Finance, sense registre.",
     "exploreTickerTitle": "Anàlisi i valoració de {{ticker}}: finances, DCF i escenaris | TrimmTrack",
@@ -529,7 +529,9 @@
       "missingPurchases": "El fitxer té vendes de {{list}} sense les compres, i el guany i les accions restants poden ser incorrectes. Exporta l'historial complet.",
       "unsupportedCurrency": "No s'han importat les files en {{list}}. Acceptem EUR, USD, GBP i CHF.",
       "ambiguousDates": "Les dates s'han llegit com a mes/dia/any. Comprova-les a la previsualització.",
-      "trialCap": "Sense compte només s'importen les primeres {{rows}} files, i els totals poden quedar incomplets."
+      "trialCap_one": "Sense compte pots tenir {{max}} posicions. La més petita per cost quedarà fora i els totals no la inclouran: {{list}}.",
+      "trialCap_other": "Sense compte pots tenir {{max}} posicions. Les {{count}} més petites per cost quedaran fora i els totals no les inclouran: {{list}}.",
+      "trialReplaces": "Això substituirà la cartera que tens en aquest navegador."
     }
   },
   "dashboard": {
@@ -899,14 +901,37 @@
     "signedOut": "Has tancat la sessió"
   },
   "trial": {
-    "banner": "Estàs en mode prova: les teves dades no es desen. Registra't per desar-les i desbloquejar analítica, rendiment i evolució.",
-    "signUp": "Registra't gratis →",
-    "title": "Cartera de prova",
-    "reset": "Buida la prova",
-    "empty": "Prova el dashboard sense registre: afegeix una posició o puja un Excel (fins a {{rows}} files, {{positions}} posicions).",
+    "title": "La teva cartera",
+    "stored": "Desada només en aquest navegador, sense compte. Si l'ordinador és compartit, esborra-la quan acabis.",
+    "notStored": "El teu navegador no ens deixa desar-la: es perdrà quan tanquis la pàgina.",
+    "banner": "Amb un compte gratuït pots tenir més de 15 posicions, obrir-les des de qualsevol dispositiu i veure el rendiment, el risc i com canvia el total amb el temps. El que tens aquí ve amb tu.",
+    "signUp": "Crea un compte gratuït →",
+    "reset": "Esborra-la d'aquest navegador",
+    "closeForm": "Tanca",
+    "empty": "Fes la teva cartera sense compte: afegeix posicions d'una en una o puja el teu fitxer. Fins a {{max}} posicions.",
     "emptyCta": "Afegeix posicions",
-    "capPositions": "Has arribat al límit de {{max}} posicions de prova. Registra't per afegir-ne més.",
-    "uploadHint": "Sense registre pots provar fins a {{positions}} posicions manuals o un Excel de {{rows}} files. Registra't per treure els límits."
+    "used": "{{count}} de {{max}} posicions",
+    "remove": "Treu {{ticker}}",
+    "changed": "Cartera actualitzada.",
+    "dropped_one": "1 posició no hi ha cabut sense compte: {{list}}. Els totals no la inclouen.",
+    "dropped_other": "{{count}} posicions no hi han cabut sense compte: {{list}}. Els totals no les inclouen.",
+    "capPositions": "Ja tens {{max}} posicions, el màxim sense compte. Crea'n un de gratuït per afegir-ne més.",
+    "uploadHint": "No cal compte fins a {{max}} posicions. Es desen en aquest navegador.",
+    "next": {
+      "xray": "Fes la radiografia d'aquesta cartera",
+      "xrayDesc": "Nota de diversificació, exposició per regió i riscos amagats.",
+      "taxes": "Prepara la declaració de la renda",
+      "taxesDesc": "Guanys FIFO i dividends, per a qui declara a Espanya."
+    },
+    "carry": {
+      "ask_one": "En aquest navegador hi ha una cartera amb 1 posició, feta sense iniciar sessió. Vols afegir les seves compres i vendes al teu compte?",
+      "ask_other": "En aquest navegador hi ha una cartera amb {{count}} posicions, feta sense iniciar sessió. Vols afegir les seves compres i vendes al teu compte?",
+      "failed_one": "No hem pogut desar la posició que havies afegit abans d'iniciar sessió. Encara és en aquest navegador.",
+      "failed_other": "No hem pogut desar les {{count}} posicions que havies afegit abans d'iniciar sessió. Encara són en aquest navegador.",
+      "add": "Afegeix-la al compte",
+      "discard": "Esborra-la",
+      "retry": "Torna-ho a provar"
+    }
   },
   "common": {
     "loading": "Carregant...",
@@ -960,9 +985,10 @@
         "empty": "No hem trobat operacions ni dividends en aquest fitxer."
       },
       "trial": {
-        "title": "Dades de prova",
-        "desc": "Continua amb el portfolio de prova que has creat en aquesta sessió.",
-        "use": "Utilitza la prova"
+        "title": "La cartera d'aquest navegador",
+        "desc": "Continua amb la cartera que has fet sense compte.",
+        "use": "Fes servir aquesta cartera",
+        "incomplete": "Aquestes posicions no van cabre sense compte i l'informe quedaria incomplet: {{list}}. Puja aquí el teu Excel."
       },
       "foreignCurrency": "Aquestes operacions són en dòlars o en una altra moneda. La declaració necessita cada import en euros al canvi del seu dia, i encara no ho fem. Fes servir un fitxer amb els imports en euros."
     },
@@ -1213,7 +1239,7 @@
     "saved": {
       "loading": "Carregant la cartera del panell…",
       "fromAccount": "Farem servir l'Excel que ja tens carregat al panell. No cal tornar-lo a pujar.",
-      "fromTrial": "Farem servir les posicions que ja tens al panell de prova.",
+      "fromTrial": "Farem servir la cartera que tens en aquest navegador.",
       "more_one": "i 1 posició més · {{all}} en total",
       "more_other": "i {{count}} posicions més · {{all}} en total",
       "total_one": "1 posició oberta",

@@ -31,7 +31,7 @@
   },
   "home": {
     "heroTitle": "Mira qué hace de verdad tu cartera",
-    "heroSubtitle": "Trae tu Excel o Google Sheets y verás el total, la rentabilidad y los dividendos, con precios actualizados cada día. En euros o en dólares. Prueba las herramientas de aquí abajo sin cuenta.",
+    "heroSubtitle": "Trae tu Excel o Google Sheets y verás el total, la rentabilidad y los dividendos, con precios actualizados cada día. En euros o en dólares. Sin cuenta hasta 15 posiciones.",
     "ctaStart": "Añade tu cartera",
     "ctaTry": "Valora una empresa",
     "ctaHowTo": "Cómo preparar mi Excel",
@@ -344,8 +344,8 @@
     "shareX": "Compartir en X"
   },
   "seo": {
-    "homeTitle": "TrimmTrack — Seguidor de cartera, calculadoras DCF y proyección de ETFs",
-    "homeDesc": "Sube tu Excel y visualiza tu cartera en vivo: P&L, dividendos y pesos. Calculadoras gratuitas de valoración (DCF, Reverse DCF, Graham, Monte Carlo, NAV), simulación y predicción de carteras de ETFs, y análisis de empresas como Netflix o EXOR. Sin registro.",
+    "homeTitle": "TrimmTrack — Seguidor de cartera sin registro y calculadoras DCF",
+    "homeDesc": "Sigue tu cartera sin iniciar sesión: hasta 15 posiciones con precios en vivo, ganancias y pesos, a mano o desde Excel. Y gratis: valoración DCF, Graham y Monte Carlo, simulador de ETFs y calculadora FIFO.",
     "exploreTitle": "Calculadora de valoración de acciones (DCF, Graham, Monte Carlo) | TrimmTrack",
     "exploreDesc": "Valora cualquier acción gratis con 6 modelos: escenarios, DCF, Reverse DCF, número de Graham, Monte Carlo y suma de partes (NAV). Datos en vivo de Yahoo Finance, sin registro.",
     "exploreTickerTitle": "Análisis y valoración de {{ticker}}: finanzas, DCF y escenarios | TrimmTrack",
@@ -529,7 +529,9 @@
       "missingPurchases": "El archivo tiene ventas de {{list}} sin sus compras, y la ganancia y las acciones restantes pueden ser incorrectas. Exporta el historial completo.",
       "unsupportedCurrency": "No se han importado las filas en {{list}}. Aceptamos EUR, USD, GBP y CHF.",
       "ambiguousDates": "Las fechas se han leído como mes/día/año. Compruébalas en la vista previa.",
-      "trialCap": "Sin cuenta solo se importan las primeras {{rows}} filas, y los totales pueden quedar incompletos."
+      "trialCap_one": "Sin cuenta puedes tener {{max}} posiciones. La más pequeña por coste quedará fuera y los totales no la incluirán: {{list}}.",
+      "trialCap_other": "Sin cuenta puedes tener {{max}} posiciones. Las {{count}} más pequeñas por coste quedarán fuera y los totales no las incluirán: {{list}}.",
+      "trialReplaces": "Esto sustituirá la cartera que tienes en este navegador."
     }
   },
   "dashboard": {
@@ -899,14 +901,37 @@
     "signedOut": "Has cerrado la sesión"
   },
   "trial": {
-    "banner": "Estás en modo prueba: no se guarda nada. Regístrate para guardar tu cartera y desbloquear analítica, rendimiento y evolución.",
-    "signUp": "Regístrate gratis →",
-    "title": "Cartera de prueba",
-    "reset": "Vaciar la prueba",
-    "empty": "Prueba el panel sin registro: añade una posición o sube un Excel (hasta {{rows}} filas, {{positions}} posiciones).",
+    "title": "Tu cartera",
+    "stored": "Guardada solo en este navegador, sin cuenta. Si el ordenador es compartido, bórrala cuando termines.",
+    "notStored": "Tu navegador no nos deja guardarla: se perderá al cerrar la página.",
+    "banner": "Con una cuenta gratuita puedes tener más de 15 posiciones, abrirlas desde cualquier dispositivo y ver la rentabilidad, el riesgo y cómo cambia el total con el tiempo. Lo que tienes aquí va contigo.",
+    "signUp": "Crea una cuenta gratuita →",
+    "reset": "Borrarla de este navegador",
+    "closeForm": "Cerrar",
+    "empty": "Haz tu cartera sin cuenta: añade posiciones una a una o sube tu archivo. Hasta {{max}} posiciones.",
     "emptyCta": "Añadir posiciones",
-    "capPositions": "Has alcanzado el límite de {{max}} posiciones de prueba. Regístrate para añadir más.",
-    "uploadHint": "Sin registro puedes probar hasta {{positions}} posiciones manuales o un Excel de {{rows}} filas. Regístrate para quitar los límites."
+    "used": "{{count}} de {{max}} posiciones",
+    "remove": "Quitar {{ticker}}",
+    "changed": "Cartera actualizada.",
+    "dropped_one": "1 posición no ha cabido sin cuenta: {{list}}. Los totales no la incluyen.",
+    "dropped_other": "{{count}} posiciones no han cabido sin cuenta: {{list}}. Los totales no las incluyen.",
+    "capPositions": "Ya tienes {{max}} posiciones, el máximo sin cuenta. Crea una gratuita para añadir más.",
+    "uploadHint": "No hace falta cuenta hasta {{max}} posiciones. Se guardan en este navegador.",
+    "next": {
+      "xray": "Haz la radiografía de esta cartera",
+      "xrayDesc": "Nota de diversificación, exposición por región y riesgos ocultos.",
+      "taxes": "Prepara la declaración de la renta",
+      "taxesDesc": "Ganancias FIFO y dividendos, para quien declara en España."
+    },
+    "carry": {
+      "ask_one": "En este navegador hay una cartera con 1 posición, hecha sin iniciar sesión. ¿Quieres añadir sus compras y ventas a tu cuenta?",
+      "ask_other": "En este navegador hay una cartera con {{count}} posiciones, hecha sin iniciar sesión. ¿Quieres añadir sus compras y ventas a tu cuenta?",
+      "failed_one": "No hemos podido guardar la posición que añadiste antes de iniciar sesión. Sigue en este navegador.",
+      "failed_other": "No hemos podido guardar las {{count}} posiciones que añadiste antes de iniciar sesión. Siguen en este navegador.",
+      "add": "Añadirla a mi cuenta",
+      "discard": "Borrarla",
+      "retry": "Volver a intentarlo"
+    }
   },
   "common": {
     "loading": "Cargando...",
@@ -960,9 +985,10 @@
         "empty": "No hemos encontrado operaciones ni dividendos en este archivo."
       },
       "trial": {
-        "title": "Datos de prueba",
-        "desc": "Continúa con la cartera de prueba que has creado en esta sesión.",
-        "use": "Usar la prueba"
+        "title": "La cartera de este navegador",
+        "desc": "Continúa con la cartera que has hecho sin cuenta.",
+        "use": "Usar esta cartera",
+        "incomplete": "Estas posiciones no cupieron sin cuenta y el informe quedaría incompleto: {{list}}. Sube aquí tu Excel."
       },
       "foreignCurrency": "Estas operaciones están en dólares u otra moneda. La declaración necesita cada importe en euros al cambio de su día, y todavía no lo hacemos. Usa un archivo con los importes en euros."
     },
@@ -1213,7 +1239,7 @@
     "saved": {
       "loading": "Cargando la cartera del panel…",
       "fromAccount": "Usaremos el Excel que ya tienes cargado en el panel. No hace falta volver a subirlo.",
-      "fromTrial": "Usaremos las posiciones que ya tienes en el panel de prueba.",
+      "fromTrial": "Usaremos la cartera que tienes en este navegador.",
       "more_one": "y 1 posición más · {{all}} en total",
       "more_other": "y {{count}} posiciones más · {{all}} en total",
       "total_one": "1 posición abierta",
