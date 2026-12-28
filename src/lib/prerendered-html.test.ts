@@ -305,6 +305,9 @@ describe.skipIf(!built)("trust pages", () => {
     { url: "/ca/privacitat", lang: "ca" },
     { url: "/es/privacidad", lang: "es" },
     { url: "/privacy", lang: "en" },
+    { url: "/ca/seguretat", lang: "ca" },
+    { url: "/es/seguridad", lang: "es" },
+    { url: "/security", lang: "en" },
     { url: "/ca/termes", lang: "ca" },
     { url: "/es/terminos", lang: "es" },
     { url: "/terms", lang: "en" },
@@ -328,7 +331,7 @@ describe.skipIf(!built)("trust pages", () => {
 
   it("is linked from every page's footer", () => {
     const html = fileFor("/about")!;
-    expect(internalLinks(html)).toEqual(expect.arrayContaining(["/about", "/privacy", "/terms"]));
+    expect(internalLinks(html)).toEqual(expect.arrayContaining(["/about", "/privacy", "/security", "/terms"]));
     expect(html).toContain('href="https://x.com/trimmtrack"');
     expect(html).toContain('rel="me noopener noreferrer"');
   });

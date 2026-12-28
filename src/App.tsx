@@ -28,7 +28,7 @@ const ResearchPage = lazy(() => import("@/pages/research").then((m) => ({ defaul
 const ResearchArticlePage = lazy(() => import("@/pages/research-article").then((m) => ({ default: m.ResearchArticlePage })));
 const NotFoundPage = lazy(() => import("@/pages/not-found").then((m) => ({ default: m.NotFoundPage })));
 
-// About / privacy / terms — static prose, one component, three ids × three
+// About / privacy / security / terms — static prose, one component, four ids × three
 // languages (slugs come from ROUTE_SLUGS like every other translated page).
 const TrustPage = lazy(() => import("@/pages/trust").then((m) => ({ default: m.TrustPage })));
 
@@ -89,6 +89,7 @@ function publicRoutes(locale: Locale) {
     <Route key={k("taxes")} path={at("/taxes")} element={<TaxesPage />} />,
     <Route key={k("about")} path={at(ROUTE_SLUGS.about[locale])} element={<TrustPage id="about" locale={locale} />} />,
     <Route key={k("privacy")} path={at(ROUTE_SLUGS.privacy[locale])} element={<TrustPage id="privacy" locale={locale} />} />,
+    <Route key={k("security")} path={at(ROUTE_SLUGS.security[locale])} element={<TrustPage id="security" locale={locale} />} />,
     <Route key={k("terms")} path={at(ROUTE_SLUGS.terms[locale])} element={<TrustPage id="terms" locale={locale} />} />,
   ];
 }

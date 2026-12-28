@@ -657,7 +657,8 @@ export function PortfolioTrackerPage() {
             <p>
               Your broker already has your data; the problem is that a static spreadsheet goes stale
               the moment prices move and can't value a business or compute realized gains. TrimmTrack
-              keeps the convenience of Excel — you own the file, no linking of bank credentials — while
+              keeps the convenience of Excel (you own the file, and we never ask for your broker
+              password) while
               adding live prices, dividends and valuation on top. It is free to use and requires no
               subscription to see your portfolio.
             </p>
@@ -667,7 +668,8 @@ export function PortfolioTrackerPage() {
           title: "Your data stays yours",
           body: (
             <p>
-              You upload a file you control rather than connecting a brokerage login. Prefer to start
+              You can upload a file you control instead of connecting anything, and we never ask for a
+              brokerage login. Prefer to start
               from a clean sheet? The upload page includes a template and a ready-made AI prompt that
               reshapes a messy export into it.
             </p>
@@ -689,7 +691,7 @@ export function PortfolioTrackerPage() {
         },
         {
           q: "Which files can I upload?",
-          a: "Excel (.xlsx, .xls), .ods, CSV or a Google Sheets link, with English column names. It reads three kinds of table: buys and sells (symbol, quantity, date, and price or amount), holdings with their cost basis or average cost, and closed lots with proceeds and cost basis. We don't test every broker's export, so check the preview before you import. If yours isn't read, there's a template to copy it into.",
+          a: "Excel (.xlsx, .xls), .ods, CSV or a Google Sheets link, with English column names. It reads three kinds of table: buys and sells (symbol, quantity, date, and price or amount), holdings with their cost basis or average cost, and closed lots with proceeds and cost basis. It also reads the exports of Trading 212, Trade Republic, Revolut and DEGIRO as you download them. We don't test every version of every broker's export, so check the preview before you import. If yours isn't read, there's a template to copy it into.",
         },
         {
           q: "Does it work in US dollars?",

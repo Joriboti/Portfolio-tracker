@@ -91,6 +91,11 @@ export const ROUTE_SLUGS = {
     es: "/privacidad",
     en: "/privacy",
   },
+  security: {
+    ca: "/seguretat",
+    es: "/seguridad",
+    en: "/security",
+  },
   terms: {
     ca: "/termes",
     es: "/terminos",

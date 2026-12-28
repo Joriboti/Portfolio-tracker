@@ -5,7 +5,7 @@ import { useSeo } from "@/lib/seo";
 import { ALL_LOCALES, ROUTE_SLUGS, localeUrl, type Locale } from "@/lib/locale";
 import { X_URL, X_HANDLE } from "@/lib/brand";
 
-// The three trust pages — about, privacy and terms — in all three languages.
+// The trust pages — about, privacy, security and terms — in all three languages.
 // Static prose only: no serverless function, no client data fetch, so they
 // prerender into real HTML like every other public route. Content lives here
 // per locale (the same pattern as tools-localized.tsx): which keys exist IS the
@@ -14,11 +14,11 @@ import { X_URL, X_HANDLE } from "@/lib/brand";
 // LEGAL REVIEW REQUIRED (owner): the terms and privacy copy describes what the
 // code actually does and is written to be prudent, but it has not been reviewed
 // by a lawyer. It makes no claim of GDPR/LOPD compliance, states no retention
-// period, no jurisdiction and no encryption guarantee, because none of those can
-// be verified from the source tree. Anything added here later must stay
+// period and no jurisdiction, because none of those can be verified from the source
+// tree. What it says about encryption is what api/_broker-crypto.ts does. Anything added here later must stay
 // verifiable in the code.
 
-export type TrustId = "about" | "privacy" | "terms";
+export type TrustId = "about" | "privacy" | "security" | "terms";
 
 type Section = { title: string; body: ReactNode };
 type Copy = {
@@ -138,9 +138,9 @@ const CA: Record<TrustId, Copy> = {
               mètriques de risc. Els logotips de les empreses els serveix logo.dev.
             </p>
             <p>
-              Les dades de la teva cartera surten del fitxer que puges tu: TrimmTrack no es connecta
-              al teu bròker, tret que facis servir la verificació opcional amb un informe Flex
-              d'Interactive Brokers de només lectura.
+              Les dades de la teva cartera surten del fitxer que puges o del que escrius a mà.
+              TrimmTrack només es connecta a un bròquer si li ho demanes tu, amb els informes de
+              només lectura d'Interactive Brokers.
             </p>
             <p>
               Les dades de proveïdors externs poden arribar amb retard, incompletes o errònies.
@@ -258,6 +258,10 @@ const CA: Record<TrustId, Copy> = {
             </p>
             <ul className="list-disc space-y-1 pl-5">
               <li>les operacions, dividends, interessos i patrimoni que importes de l'Excel;</li>
+              <li>
+                si connectes un bròquer, el token de només lectura i el número de consulta, xifrats,
+                i les operacions, dividends i interessos que en llegim cada dia;
+              </li>
               <li>les hipòtesis dels models de valoració que deses per a cada empresa;</li>
               <li>
                 les instantànies verificades que emetis, amb les xifres que contenen i el seu codi
@@ -281,7 +285,8 @@ const CA: Record<TrustId, Copy> = {
                 radiografia de cartera
               </LocaleLink>{" "}
               i la cartera sense compte llegeixen l'Excel dins del navegador. El fitxer no es puja
-              enlloc: per saber els preus només s'envien els símbols de les empreses. La cartera
+              enlloc: per saber els preus només s'envien els símbols de les empreses, o
+              el seu codi ISIN si el fitxer no porta símbols. La cartera
               sense compte (fins a 15 posicions) es desa al teu navegador
               (<code>localStorage</code>) i s'hi queda fins que l'esborres des del panell o
               inicies sessió i la passes al teu compte. L'esborrany fiscal i la calculadora FIFO també
@@ -309,7 +314,7 @@ const CA: Record<TrustId, Copy> = {
             </li>
             <li>
               <strong>Yahoo Finance</strong>: preus i dades d'empresa. Les consultes les fa el
-              servidor i només hi viatgen símbols de cotització, mai qui els demana.
+              servidor i només hi viatgen símbols de cotització i codis ISIN, mai qui els demana.
             </li>
             <li>
               <strong>logo.dev</strong>: logotips d'empresa. Les imatges les demana el teu navegador
@@ -323,9 +328,13 @@ const CA: Record<TrustId, Copy> = {
               publicar-les.
             </li>
             <li>
-              <strong>Interactive Brokers</strong>: només si fas servir la verificació opcional. El
-              testimoni Flex de només lectura que hi enganxes s'utilitza per a aquella crida i no es
-              desa, no s'escriu a cap registre i no es retorna.
+              <strong>Interactive Brokers</strong>: només si hi connectes un compte o fas servir la
+              verificació opcional. Per a la verificació, el token Flex s'utilitza una vegada i no es
+              desa. Per a la connexió es desa xifrat fins que et desconnectes; tens el detall a{" "}
+              <LocaleLink to={ROUTE_SLUGS.security.ca} className="text-brand-700 hover:underline">
+                seguretat
+              </LocaleLink>
+              .
             </li>
           </ul>
         ),
@@ -347,6 +356,83 @@ const CA: Record<TrustId, Copy> = {
             Pots eliminar posicions des del panell i revocar qualsevol instantània verificada que
             hagis emès. Per esborrar el compte sencer i tot el que hi ha associat, escriu-nos a{" "}
             <XLink />.
+          </p>
+        ),
+      },
+    ],
+  },
+  security: {
+    seoTitle: "Seguretat: com protegim la teva cartera | TrimmTrack",
+    seoDescription:
+      "Què pot fer i què no pot fer TrimmTrack amb la connexió del teu bròquer: només lectura, credencials xifrades i desconnexió quan vulguis. I què no pot garantir ningú.",
+    h1: "Seguretat",
+    lead: "Què fem per protegir les teves dades, què no fem mai i què no et podem prometre. Cada punt descriu com funciona avui la web.",
+    sections: [
+      {
+        title: "El nostre compromís",
+        body: (
+          <ul className="list-disc space-y-1 pl-5">
+            <li>No et demanarem mai l'usuari ni la contrasenya del teu bròquer.</li>
+            <li>No podem comprar, vendre ni moure diners: TrimmTrack no té cap funció per fer-ho.</li>
+            <li>No venem les teves dades de cartera ni les fem servir per a publicitat.</li>
+            <li>Pots fer servir la web sense connectar cap bròquer, amb un fitxer o a mà.</li>
+          </ul>
+        ),
+      },
+      {
+        title: "Connexions només de lectura",
+        body: (
+          <p>
+            La connexió amb Interactive Brokers fa servir el seu servei d'informes, Flex Web Service. El token que hi generes només dona accés als informes: no serveix per entrar al compte ni per donar ordres. El crees tu, tries quan caduca i el pots anul·lar des d'Interactive Brokers en qualsevol moment, sense passar per nosaltres.
+          </p>
+        ),
+      },
+      {
+        title: "Com desem les credencials",
+        body: (
+          <ul className="list-disc space-y-1 pl-5">
+            <li>El token i el número de consulta es xifren abans de desar-los, amb AES-256-GCM.</li>
+            <li>La clau de xifratge no és a la base de dades: es guarda a part, a la configuració del servidor.</li>
+            <li>El servidor els desxifra només quan demana l'informe. No els torna mai al navegador ni els escriu als registres.</li>
+            <li>No desem el número de compte sencer: en guardem els últims caràcters, perquè el reconeguis, i una empremta que serveix per no duplicar-lo.</li>
+          </ul>
+        ),
+      },
+      {
+        title: "Qui pot veure la teva cartera",
+        body: (
+          <p>
+            Totes les peticions a les teves dades comproven la teva sessió i només retornen les del teu usuari. La comunicació amb la web va xifrada amb HTTPS. Si emets una targeta verificada, qui en tingui el codi en pot veure les xifres, i la pots revocar quan vulguis.
+          </p>
+        ),
+      },
+      {
+        title: "Desconnectar",
+        body: (
+          <ul className="list-disc space-y-1 pl-5">
+            <li>En desconnectar un bròquer s'esborren de la base de dades el token i el número de consulta.</li>
+            <li>Tries si vols conservar o esborrar les operacions i els dividends que n'han vingut.</li>
+            <li>Per tancar-ho del tot, anul·la també el token a Interactive Brokers.</li>
+          </ul>
+        ),
+      },
+      {
+        title: "El que no et podem garantir",
+        body: (
+          <p>
+            Cap servei d'internet és infal·lible, i no et direm que aquest ho sigui. TrimmTrack no té cap certificació de seguretat ni ha passat cap auditoria externa. També depenem d'altres empreses, com Vercel i Neon, que allotgen la web i les dades. Les xifres que arriben del bròquer poden ser incompletes: contrasta-les amb els seus extractes.
+          </p>
+        ),
+      },
+      {
+        title: "Si sospites que alguna cosa va malament",
+        body: (
+          <p>
+            Anul·la primer el token a Interactive Brokers, perquè ningú més el pugui fer servir. Després desconnecta el compte aquí i escriu-nos a <XLink />, sense enviar-nos cap token ni contrasenya. Tens el detall de les dades que tractem a la pàgina de{" "}
+            <LocaleLink to={ROUTE_SLUGS.privacy.ca} className="text-brand-700 hover:underline">
+              privacitat
+            </LocaleLink>
+            .
           </p>
         ),
       },
@@ -531,9 +617,9 @@ const ES: Record<TrustId, Copy> = {
               cartera y las métricas de riesgo. Los logotipos los sirve logo.dev.
             </p>
             <p>
-              Los datos de tu cartera salen del fichero que subes tú: TrimmTrack no se conecta a tu
-              bróker, salvo que uses la verificación opcional con un informe Flex de solo lectura de
-              Interactive Brokers.
+              Los datos de tu cartera salen del fichero que subes o de lo que escribes a mano.
+              TrimmTrack solo se conecta a un bróker si tú se lo pides, con los informes de solo
+              lectura de Interactive Brokers.
             </p>
             <p>
               Los datos de proveedores externos pueden llegar con retraso, incompletos o erróneos.
@@ -649,6 +735,10 @@ const ES: Record<TrustId, Copy> = {
             </p>
             <ul className="list-disc space-y-1 pl-5">
               <li>las operaciones, dividendos, intereses y patrimonio que importas del Excel;</li>
+              <li>
+                si conectas un bróker, el token de solo lectura y el número de consulta, cifrados, y
+                las operaciones, dividendos e intereses que leemos de él cada día;
+              </li>
               <li>las hipótesis de los modelos de valoración que guardas para cada empresa;</li>
               <li>
                 las instantáneas verificadas que emitas, con las cifras que contienen y su código
@@ -672,7 +762,8 @@ const ES: Record<TrustId, Copy> = {
                 radiografía de cartera
               </LocaleLink>{" "}
               y la cartera sin cuenta leen el Excel dentro del navegador. El fichero no se sube a
-              ningún sitio: para saber los precios solo se envían los símbolos de las empresas. La
+              ningún sitio: para saber los precios solo se envían los símbolos de las empresas, o
+              su código ISIN si el fichero no trae símbolos. La
               cartera sin cuenta (hasta 15 posiciones) se guarda en tu navegador
               (<code>localStorage</code>) y sigue ahí hasta que la borras desde el panel o inicias
               sesión y la pasas a tu cuenta. El borrador fiscal y la calculadora FIFO también
@@ -700,7 +791,7 @@ const ES: Record<TrustId, Copy> = {
             </li>
             <li>
               <strong>Yahoo Finance</strong>: precios y datos de empresa. Las consultas las hace el
-              servidor y solo viajan símbolos de cotización, nunca quién los pide.
+              servidor y solo viajan símbolos de cotización y códigos ISIN, nunca quién los pide.
             </li>
             <li>
               <strong>logo.dev</strong>: logotipos de empresa. Las imágenes las pide tu navegador
@@ -714,9 +805,13 @@ const ES: Record<TrustId, Copy> = {
               publicarlos.
             </li>
             <li>
-              <strong>Interactive Brokers</strong>: solo si usas la verificación opcional. El token
-              Flex de solo lectura que pegas se usa para esa llamada y no se guarda, no se escribe
-              en ningún registro y no se devuelve.
+              <strong>Interactive Brokers</strong>: solo si conectas una cuenta o usas la
+              verificación opcional. Para la verificación, el token Flex se usa una vez y no se
+              guarda. Para la conexión se guarda cifrado hasta que te desconectas; tienes el detalle en{" "}
+              <LocaleLink to={ROUTE_SLUGS.security.es} className="text-brand-700 hover:underline">
+                seguridad
+              </LocaleLink>
+              .
             </li>
           </ul>
         ),
@@ -737,6 +832,83 @@ const ES: Record<TrustId, Copy> = {
           <p>
             Puedes eliminar posiciones desde el panel y revocar cualquier instantánea verificada que
             hayas emitido. Para borrar la cuenta entera y todo lo asociado, escríbenos a <XLink />.
+          </p>
+        ),
+      },
+    ],
+  },
+  security: {
+    seoTitle: "Seguridad: cómo protegemos tu cartera | TrimmTrack",
+    seoDescription:
+      "Qué puede y qué no puede hacer TrimmTrack con la conexión de tu bróker: solo lectura, credenciales cifradas y desconexión cuando quieras. Y qué no puede garantizar nadie.",
+    h1: "Seguridad",
+    lead: "Qué hacemos para proteger tus datos, qué no hacemos nunca y qué no podemos prometerte. Cada punto describe cómo funciona hoy la web.",
+    sections: [
+      {
+        title: "Nuestro compromiso",
+        body: (
+          <ul className="list-disc space-y-1 pl-5">
+            <li>Nunca te pediremos el usuario ni la contraseña de tu bróker.</li>
+            <li>No podemos comprar, vender ni mover dinero: TrimmTrack no tiene ninguna función para hacerlo.</li>
+            <li>No vendemos los datos de tu cartera ni los usamos para publicidad.</li>
+            <li>Puedes usar la web sin conectar ningún bróker, con un archivo o a mano.</li>
+          </ul>
+        ),
+      },
+      {
+        title: "Conexiones solo de lectura",
+        body: (
+          <p>
+            La conexión con Interactive Brokers usa su servicio de informes, Flex Web Service. El token que generas allí solo da acceso a los informes: no sirve para entrar en la cuenta ni para dar órdenes. Lo creas tú, eliges cuándo caduca y puedes anularlo desde Interactive Brokers en cualquier momento, sin pasar por nosotros.
+          </p>
+        ),
+      },
+      {
+        title: "Cómo guardamos las credenciales",
+        body: (
+          <ul className="list-disc space-y-1 pl-5">
+            <li>El token y el número de consulta se cifran antes de guardarlos, con AES-256-GCM.</li>
+            <li>La clave de cifrado no está en la base de datos: se guarda aparte, en la configuración del servidor.</li>
+            <li>El servidor los descifra solo cuando pide el informe. Nunca los devuelve al navegador ni los escribe en los registros.</li>
+            <li>No guardamos el número de cuenta entero: conservamos los últimos caracteres, para que la reconozcas, y una huella que sirve para no duplicarla.</li>
+          </ul>
+        ),
+      },
+      {
+        title: "Quién puede ver tu cartera",
+        body: (
+          <p>
+            Todas las peticiones a tus datos comprueban tu sesión y solo devuelven los de tu usuario. La comunicación con la web va cifrada con HTTPS. Si emites una tarjeta verificada, quien tenga el código puede ver sus cifras, y puedes revocarla cuando quieras.
+          </p>
+        ),
+      },
+      {
+        title: "Desconectar",
+        body: (
+          <ul className="list-disc space-y-1 pl-5">
+            <li>Al desconectar un bróker se borran de la base de datos el token y el número de consulta.</li>
+            <li>Eliges si quieres conservar o borrar las operaciones y los dividendos que han venido de él.</li>
+            <li>Para cerrarlo del todo, anula también el token en Interactive Brokers.</li>
+          </ul>
+        ),
+      },
+      {
+        title: "Lo que no podemos garantizarte",
+        body: (
+          <p>
+            Ningún servicio de internet es infalible, y no te diremos que este lo sea. TrimmTrack no tiene ninguna certificación de seguridad ni ha pasado ninguna auditoría externa. También dependemos de otras empresas, como Vercel y Neon, que alojan la web y los datos. Las cifras que llegan del bróker pueden estar incompletas: contrástalas con sus extractos.
+          </p>
+        ),
+      },
+      {
+        title: "Si sospechas que algo va mal",
+        body: (
+          <p>
+            Anula primero el token en Interactive Brokers, para que nadie más pueda usarlo. Después desconecta la cuenta aquí y escríbenos a <XLink />, sin enviarnos ningún token ni contraseña. Tienes el detalle de los datos que tratamos en la página de{" "}
+            <LocaleLink to={ROUTE_SLUGS.privacy.es} className="text-brand-700 hover:underline">
+              privacidad
+            </LocaleLink>
+            .
           </p>
         ),
       },
@@ -920,9 +1092,9 @@ const EN: Record<TrustId, Copy> = {
               served by logo.dev.
             </p>
             <p>
-              Your portfolio data comes from the file you upload: TrimmTrack does not connect to
-              your broker, unless you use the optional verification with a read-only Interactive
-              Brokers Flex report.
+              Your portfolio data comes from the file you upload or from what you type in.
+              TrimmTrack only connects to a broker if you ask it to, with the read-only reports of
+              Interactive Brokers.
             </p>
             <p>
               Third-party data can be delayed, incomplete or wrong. Always check a figure before
@@ -1036,6 +1208,10 @@ const EN: Record<TrustId, Copy> = {
             </p>
             <ul className="list-disc space-y-1 pl-5">
               <li>the transactions, dividends, interest and wealth entries you import from Excel;</li>
+              <li>
+                if you connect a broker, the read-only token and the query ID, encrypted, and the
+                trades, dividends and interest we read from it every day;
+              </li>
               <li>the valuation-model assumptions you save per company;</li>
               <li>
                 any verified snapshot you issue, with the figures it contains and its public code
@@ -1059,7 +1235,8 @@ const EN: Record<TrustId, Copy> = {
                 portfolio X-ray
               </LocaleLink>{" "}
               and the no-account portfolio read the Excel inside your browser. The file is not
-              uploaded anywhere: only the company symbols are sent, to look up prices. The no-account
+              uploaded anywhere: only the company symbols are sent, to look up prices, or
+              their ISIN codes when the file has no symbols. The no-account
               portfolio (up to 15 positions) is stored in your browser (<code>localStorage</code>)
               and stays there until you delete it from the dashboard or sign in and move it to your
               account. The tax draft and the FIFO calculator also
@@ -1087,7 +1264,7 @@ const EN: Record<TrustId, Copy> = {
             </li>
             <li>
               <strong>Yahoo Finance</strong>: prices and company data. Queries are made by the
-              server and carry ticker symbols only, never who asked for them.
+              server and carry ticker symbols and ISIN codes only, never who asked for them.
             </li>
             <li>
               <strong>logo.dev</strong>: company logos. Your browser requests those images directly,
@@ -1101,9 +1278,14 @@ const EN: Record<TrustId, Copy> = {
               publish them.
             </li>
             <li>
-              <strong>Interactive Brokers</strong>: only if you use the optional verification. The
-              read-only Flex token you paste is used for that call and is never stored, never logged
-              and never returned.
+              <strong>Interactive Brokers</strong>: only if you connect an account or use the
+              optional verification. For the verification, the Flex token is used once and never
+              stored. For the connection it is stored encrypted until you disconnect; the details are
+              under{" "}
+              <LocaleLink to={ROUTE_SLUGS.security.en} className="text-brand-700 hover:underline">
+                security
+              </LocaleLink>
+              .
             </li>
           </ul>
         ),
@@ -1124,6 +1306,83 @@ const EN: Record<TrustId, Copy> = {
           <p>
             You can remove positions from the dashboard and revoke any verified snapshot you have
             issued. To delete the whole account and everything attached to it, write to <XLink />.
+          </p>
+        ),
+      },
+    ],
+  },
+  security: {
+    seoTitle: "Security: how we protect your portfolio | TrimmTrack",
+    seoDescription:
+      "What TrimmTrack can and can't do with your broker connection: read-only access, encrypted credentials and disconnect at any time. And what nobody can guarantee.",
+    h1: "Security",
+    lead: "What we do to protect your data, what we never do, and what we can't promise. Each point describes how the site works today.",
+    sections: [
+      {
+        title: "Our commitment",
+        body: (
+          <ul className="list-disc space-y-1 pl-5">
+            <li>We will never ask for your broker username or password.</li>
+            <li>We can't buy, sell or move money: TrimmTrack has no function that does it.</li>
+            <li>We don't sell your portfolio data or use it for advertising.</li>
+            <li>You can use the site without connecting a broker, with a file or by hand.</li>
+          </ul>
+        ),
+      },
+      {
+        title: "Read-only connections",
+        body: (
+          <p>
+            The Interactive Brokers connection uses their reporting service, Flex Web Service. The token you generate there only gives access to reports: it can't be used to sign in to the account or place orders. You create it, you choose when it expires, and you can cancel it in Interactive Brokers at any time without going through us.
+          </p>
+        ),
+      },
+      {
+        title: "How credentials are stored",
+        body: (
+          <ul className="list-disc space-y-1 pl-5">
+            <li>The token and the query ID are encrypted before they are stored, with AES-256-GCM.</li>
+            <li>The encryption key is not in the database: it is kept separately, in the server's configuration.</li>
+            <li>The server decrypts them only when it requests the report. It never sends them back to the browser or writes them to logs.</li>
+            <li>We don't store your full account number: we keep its last characters, so you can recognise it, and a fingerprint that stops it being added twice.</li>
+          </ul>
+        ),
+      },
+      {
+        title: "Who can see your portfolio",
+        body: (
+          <p>
+            Every request for your data checks your session and returns only the data of your user. Communication with the site is encrypted with HTTPS. If you issue a verified card, anyone with its code can see its figures, and you can revoke it whenever you like.
+          </p>
+        ),
+      },
+      {
+        title: "Disconnecting",
+        body: (
+          <ul className="list-disc space-y-1 pl-5">
+            <li>When you disconnect a broker, the token and the query ID are deleted from the database.</li>
+            <li>You choose whether to keep or delete the trades and dividends that came from it.</li>
+            <li>To close it completely, cancel the token in Interactive Brokers too.</li>
+          </ul>
+        ),
+      },
+      {
+        title: "What we can't guarantee",
+        body: (
+          <p>
+            No internet service is infallible, and we won't tell you this one is. TrimmTrack holds no security certification and hasn't been through an external audit. We also depend on other companies, such as Vercel and Neon, which host the site and the data. Figures that come from the broker can be incomplete: check them against its statements.
+          </p>
+        ),
+      },
+      {
+        title: "If you think something is wrong",
+        body: (
+          <p>
+            Cancel the token in Interactive Brokers first, so that nobody else can use it. Then disconnect the account here and write to us at <XLink />, without sending us any token or password. The details of the data we handle are on the{" "}
+            <LocaleLink to={ROUTE_SLUGS.privacy.en} className="text-brand-700 hover:underline">
+              privacy page
+            </LocaleLink>
+            .
           </p>
         ),
       },
@@ -1225,6 +1484,7 @@ const CONTENT: Record<Locale, Record<TrustId, Copy>> = { ca: CA, es: ES, en: EN 
 const SCHEMA_TYPE: Record<TrustId, string> = {
   about: "AboutPage",
   privacy: "WebPage",
+  security: "WebPage",
   terms: "WebPage",
 };
 
