@@ -45,6 +45,11 @@
       "permanent": true
     },
     {
+      "source": "/connectar-broquer",
+      "destination": "/ca/connectar-broquer",
+      "permanent": true
+    },
+    {
       "source": "/informe-fiscal-anual",
       "destination": "/ca/informe-fiscal-anual",
       "permanent": true
@@ -210,6 +215,31 @@
       "permanent": true
     },
     {
+      "source": "/ca/conectar-broker",
+      "destination": "/ca/connectar-broquer",
+      "permanent": true
+    },
+    {
+      "source": "/ca/broker-import",
+      "destination": "/ca/connectar-broquer",
+      "permanent": true
+    },
+    {
+      "source": "/es/connectar-broquer",
+      "destination": "/es/conectar-broker",
+      "permanent": true
+    },
+    {
+      "source": "/es/broker-import",
+      "destination": "/es/conectar-broker",
+      "permanent": true
+    },
+    {
+      "source": "/conectar-broker",
+      "destination": "/broker-import",
+      "permanent": true
+    },
+    {
       "source": "/ca/annual-tax-report",
       "destination": "/ca/informe-fiscal-anual",
       "permanent": true
@@ -363,7 +393,7 @@
       "destination": "/app.html"
     },
     {
-      "source": "/ca/:seg(explore|research|forecast|taxes|disclaimer|404|calculadora-fifo|calculadora-dcf|dcf-invers|numero-de-graham|simulador-monte-carlo|radiografia|informe-fiscal-anual|sobre-trimmtrack|privacitat|seguretat|termes)",
+      "source": "/ca/:seg(explore|research|forecast|taxes|disclaimer|404|calculadora-fifo|calculadora-dcf|dcf-invers|numero-de-graham|simulador-monte-carlo|radiografia|connectar-broquer|informe-fiscal-anual|sobre-trimmtrack|privacitat|seguretat|termes)",
       "destination": "/app.html"
     },
     {
@@ -379,7 +409,7 @@
       "destination": "/app.html"
     },
     {
-      "source": "/es/:seg(explore|research|forecast|taxes|disclaimer|404|calculadora-fifo|calculadora-dcf|dcf-inverso|numero-de-graham|simulador-monte-carlo|radiografia|informe-fiscal-anual|sobre-trimmtrack|privacidad|seguridad|terminos)",
+      "source": "/es/:seg(explore|research|forecast|taxes|disclaimer|404|calculadora-fifo|calculadora-dcf|dcf-inverso|numero-de-graham|simulador-monte-carlo|radiografia|conectar-broker|informe-fiscal-anual|sobre-trimmtrack|privacidad|seguridad|terminos)",
       "destination": "/app.html"
     },
     {
@@ -395,7 +425,7 @@
       "destination": "/app.html"
     },
     {
-      "source": "/:seg(explore|research|forecast|taxes|disclaimer|404|fifo-capital-gains-calculator|dcf-calculator|reverse-dcf-calculator|graham-number-calculator|monte-carlo-stock-simulator|portfolio-x-ray|annual-tax-report|about|privacy|security|terms|etf-growth-calculator|portfolio-tracker)",
+      "source": "/:seg(explore|research|forecast|taxes|disclaimer|404|fifo-capital-gains-calculator|dcf-calculator|reverse-dcf-calculator|graham-number-calculator|monte-carlo-stock-simulator|portfolio-x-ray|broker-import|annual-tax-report|about|privacy|security|terms|etf-growth-calculator|portfolio-tracker)",
       "destination": "/app.html"
     },
     {

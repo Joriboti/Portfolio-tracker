@@ -687,7 +687,7 @@ export function PortfolioTrackerPage() {
         },
         {
           q: "Do I have to connect my brokerage account?",
-          a: "No. You upload an Excel or CSV export that you control — there is no need to share brokerage login credentials.",
+          a: "No. You can upload an Excel or CSV export, or add positions by hand. If you use Interactive Brokers you can connect it with a read-only report token, and it updates every day. We never ask for a brokerage password.",
         },
         {
           q: "Which files can I upload?",

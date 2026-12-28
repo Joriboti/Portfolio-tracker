@@ -218,6 +218,12 @@ export function Layout() {
               {t("taxes.short")}
             </LocaleLink>
             <LocaleLink
+              to={ROUTE_SLUGS.brokers.ca}
+              className="hover:text-[#f3ead9]"
+            >
+              {t("brokerPage.short")}
+            </LocaleLink>
+            <LocaleLink
               to={ROUTE_SLUGS.annualReport.ca}
               className="hover:text-[#f3ead9]"
             >

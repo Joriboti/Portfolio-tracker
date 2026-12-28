@@ -9,6 +9,7 @@ const TOOLS = [
   { to: "/radiografia", label: "xray.short" },
   { to: "/forecast", label: "nav.forecast" },
   { to: ROUTE_SLUGS.fifo.ca, label: "fifoPage.short" },
+  { to: ROUTE_SLUGS.brokers.ca, label: "brokerPage.short" },
   { to: ROUTE_SLUGS.annualReport.ca, label: "annualReport.short" },
   { to: ROUTE_SLUGS.reverseDcf.ca, label: "tools.reverseDcfShort" },
   { to: ROUTE_SLUGS.dcf.ca, label: "tools.dcfShort" },

@@ -80,6 +80,11 @@ export const ROUTE_SLUGS = {
     es: "/radiografia",
     en: "/portfolio-x-ray",
   },
+  brokers: {
+    ca: "/connectar-broquer",
+    es: "/conectar-broker",
+    en: "/broker-import",
+  },
   annualReport: {
     ca: "/informe-fiscal-anual",
     es: "/informe-fiscal-anual",

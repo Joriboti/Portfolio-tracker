@@ -25,6 +25,7 @@ export const NAV_SECTIONS: NavSection[] = [
     items: [
       { to: "/dashboard", label: "nav.dashboard" },
       { to: "/upload", label: "nav.upload" },
+      { to: ROUTE_SLUGS.brokers.ca, label: "brokerPage.short" },
       { to: "/radiografia", label: "xray.short" },
       { to: "/forecast", label: "nav.forecast" },
       { to: "/etf-growth-calculator", label: "nav.etfGrowth", enOnly: true },

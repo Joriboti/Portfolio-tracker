@@ -549,7 +549,7 @@
       "In Interactive Brokers' Client Portal, open Performance & Reports → Flex Queries.",
       "Create an Activity Flex Query with these sections and every field in them: Account Information, Trades (Execution), Cash Transactions (Detail) and Open Positions (Summary). Choose XML as the format and yyyyMMdd as the date format.",
       "On the same page, turn on Flex Web Service and generate a token. Choose how long it lasts, up to one year, and leave the IP address empty.",
-      "Paste both numbers here."
+      "Paste both numbers under “Connect your broker” on the Build portfolio page."
     ],
     "token": "Flex Web Service token",
     "queryId": "Query ID",
@@ -605,6 +605,68 @@
       "degiro": "DEGIRO: Inbox → Transactions, from your first trade, exported to CSV or Excel. That file has no dividends.",
       "others": "Another broker: any table with English column names that lists buys and sells, or holdings with what you paid.",
       "limits": "Splits, mergers, transfers, options and bonds are left out, and the preview says so. We tried these with sample files, not with every version of each export, so check the preview before importing."
+    }
+  },
+  "brokerPage": {
+    "short": "Connect a broker",
+    "seoTitle": "Import trades from your broker: IBKR sync, Trading 212 CSV | TrimmTrack",
+    "seoDesc": "Sync Interactive Brokers every day with a read-only token, or upload the CSV of Trading 212, Trade Republic, Revolut or DEGIRO. Free, no broker password.",
+    "h1": "Bring in the trades from your broker",
+    "lead": "Connect Interactive Brokers and it updates by itself every day. For Trading 212, Trade Republic, Revolut and DEGIRO, upload the file you download from them. Never your broker password.",
+    "ctaTop": "Connect or upload",
+    "table": "What arrives from each broker",
+    "cols": {
+      "broker": "Broker",
+      "how": "How",
+      "trades": "Trades",
+      "dividends": "Dividends",
+      "fees": "Fees",
+      "updates": "Updates"
+    },
+    "connection": "Read-only connection",
+    "file": "Exported file",
+    "yes": "Yes",
+    "no": "No",
+    "notStated": "Not stated in the file",
+    "daily": "Every day",
+    "upload": "When you upload again",
+    "ibkrTitle": "Connect Interactive Brokers",
+    "ibkrBody": "You create a report token in your own Interactive Brokers account. It can read reports and nothing else: it can't trade or move money. You need a free TrimmTrack account.",
+    "filesTitle": "Import a file from another broker",
+    "dupTitle": "No double counting",
+    "dup": "If you connect an account and also upload a file with the same trades, each one counts once. Uploading a new file replaces the rows of the previous file and leaves the synced ones alone. This matters most for dividends, which are easy to count twice.",
+    "secTitle": "How your data is protected",
+    "sec": "The token is stored encrypted, with a key that is not in the database, and it is deleted when you disconnect. Files are read inside your browser.",
+    "secLink": "What we commit to, and what we can't guarantee",
+    "limTitle": "What it can't do",
+    "lim": [
+      "Options, futures, bonds and short sales are left out, and you are told which.",
+      "Mergers, spin-offs and share transfers aren't applied. Check those positions by hand.",
+      "Trading 212 has no direct connection: their terms require their permission for apps like this one, so for now it works with their CSV file.",
+      "Brokers change their exports. Check the preview before you import."
+    ],
+    "faqTitle": "Questions",
+    "faq": {
+      "password": {
+        "q": "Do you need my broker username or password?",
+        "a": "No, and we will never ask for them. Interactive Brokers uses a report token that you create and can cancel. The other brokers use a file you download yourself."
+      },
+      "trade": {
+        "q": "Can TrimmTrack place orders in my account?",
+        "a": "No. The Interactive Brokers token only gives access to reports, and TrimmTrack has no function to trade or move money."
+      },
+      "t212": {
+        "q": "Does it sync with Trading 212?",
+        "a": "Not directly. You upload the CSV from History, which includes orders, dividends and interest. Each file covers up to a year: if you have more than one, join them in a single spreadsheet."
+      },
+      "disconnect": {
+        "q": "What happens when I disconnect?",
+        "a": "The stored token is deleted. You choose whether the trades and dividends that came from that account stay in your portfolio or are deleted too."
+      },
+      "price": {
+        "q": "Is it free?",
+        "a": "Yes. Importing files works without an account for up to 15 positions. The daily connection needs a free account."
+      }
     }
   },
   "dashboard": {
