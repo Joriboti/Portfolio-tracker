@@ -1,5 +1,6 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { authenticate } from "./_auth.js";
+import { ensureLedgerSchema } from "./_ledger-schema.js";
 
 export const config = { maxDuration: 60 };
 
@@ -17,9 +18,18 @@ type ImportPayload = {
     result: number | null;
     portfolio: string;
     currency?: string | null; // ISO code of the amounts; absent = EUR
+    buyFees?: number | null; // already inside buyValue; null = not known
+    sellFees?: number | null;
   }>;
-  dividends?: Array<{ ticker: string; amount: number; date: string | null }>;
-  interests?: Array<{ date: string | null; amount: number }>;
+  dividends?: Array<{
+    ticker: string;
+    amount: number;
+    date: string | null;
+    currency?: string | null;
+    gross?: number | null;
+    withholding?: number | null;
+  }>;
+  interests?: Array<{ date: string | null; amount: number; currency?: string | null }>;
   wealth?: Array<{ category: "stocks" | "cash"; label: string; value: number }>;
   // When true, append the given transactions to the existing portfolio instead
   // of replacing everything (used by the manual "Add holding" form). Only
@@ -53,6 +63,15 @@ export default async function handler(
   let phase = "start";
   try {
     res.setHeader("Content-Type", "application/json");
+
+    // Broker connections live here too: a file in api/ costs a function. The
+    // scheduler calls with a plain GET; everything else says ?broker=…
+    if (req.method === "GET" || req.query?.broker != null) {
+      phase = "broker";
+      const { handleBrokers } = await import("./_broker-routes.js");
+      await handleBrokers(req, res);
+      return;
+    }
 
     if (req.method !== "POST") {
       res.status(405).end(JSON.stringify({ error: "Method not allowed" }));
@@ -136,37 +155,25 @@ export default async function handler(
       return;
     }
 
-    // Rows paid in another currency need their column. Checked BEFORE anything
-    // is deleted: a database that lacks it must refuse the import, not lose the
-    // portfolio it is replacing.
-    const currencyOf = (t: { currency?: string | null }): string => t.currency || "EUR";
-    const hasForeign = transactions.some((t) => currencyOf(t) !== "EUR");
-    if (hasForeign) {
-      phase = "check-currency";
-      if (transactions.some((t) => !BOOK_CURRENCIES.has(currencyOf(t)))) {
-        res.status(400).end(JSON.stringify({ error: "Unsupported currency" }));
-        return;
-      }
-      const found = await sql`
-        SELECT 1 FROM information_schema.columns
-        WHERE table_schema = current_schema()
-          AND table_name = 'transactions' AND column_name = 'source_currency'
-      `;
-      if (found.length === 0) {
-        res.status(500).end(
-          JSON.stringify({ error: "transactions.source_currency is missing: re-run db/schema.sql" }),
-        );
-        return;
-      }
+    // Checked BEFORE anything is deleted: a database that can't hold these rows
+    // must refuse the import, not lose the portfolio it is replacing.
+    phase = "check-currency";
+    const currencyOf = (r: { currency?: string | null }): string => r.currency || "EUR";
+    if ([...transactions, ...dividends, ...interests].some((r) => !BOOK_CURRENCIES.has(currencyOf(r)))) {
+      res.status(400).end(JSON.stringify({ error: "Unsupported currency" }));
+      return;
     }
+    phase = "schema";
+    await ensureLedgerSchema(sql);
 
     // Full import replaces the portfolio; append mode keeps it and only adds
-    // the new transactions (manual "Add holding").
+    // the new transactions (manual "Add holding"). What came from a connected
+    // broker is not part of the file, and stays.
     if (!append) {
       phase = "delete-old";
-      await sql`DELETE FROM transactions WHERE user_id = ${userId}`;
-      await sql`DELETE FROM dividends WHERE user_id = ${userId}`;
-      await sql`DELETE FROM interests WHERE user_id = ${userId}`;
+      await sql`DELETE FROM transactions WHERE user_id = ${userId} AND broker_connection_id IS NULL`;
+      await sql`DELETE FROM dividends WHERE user_id = ${userId} AND broker_connection_id IS NULL`;
+      await sql`DELETE FROM interests WHERE user_id = ${userId} AND broker_connection_id IS NULL`;
       await sql`DELETE FROM wealth_entries WHERE user_id = ${userId}`;
     }
 
@@ -185,37 +192,11 @@ export default async function handler(
     phase = "insert-transactions";
     for (let i = 0; i < transactions.length; i += ROWS_PER_STATEMENT) {
       const batch = transactions.slice(i, i + ROWS_PER_STATEMENT);
-      if (hasForeign) {
-        await sql`
-          INSERT INTO transactions
-            (user_id, portfolio, ticker, shares, buy_price, buy_value, buy_date,
-             sell_shares, sell_price, sell_value, sell_date, result, source_currency)
-          SELECT ${userId}, portfolio, ticker, shares, buy_price, buy_value, buy_date,
-                 sell_shares, sell_price, sell_value, sell_date, result, source_currency
-          FROM unnest(
-            ${batch.map((t) => t.portfolio ?? "default")}::text[],
-            ${batch.map((t) => t.ticker)}::text[],
-            ${batch.map((t) => numOrNull(t.shares) ?? 0)}::numeric[],
-            ${batch.map((t) => numOrNull(t.buyPrice))}::numeric[],
-            ${batch.map((t) => numOrNull(t.buyValue))}::numeric[],
-            ${batch.map((t) => strOrNull(t.buyDate))}::date[],
-            ${batch.map((t) => numOrNull(t.sellShares))}::numeric[],
-            ${batch.map((t) => numOrNull(t.sellPrice))}::numeric[],
-            ${batch.map((t) => numOrNull(t.sellValue))}::numeric[],
-            ${batch.map((t) => strOrNull(t.sellDate))}::date[],
-            ${batch.map((t) => numOrNull(t.result))}::numeric[],
-            ${batch.map(currencyOf)}::text[]
-          ) AS u(portfolio, ticker, shares, buy_price, buy_value, buy_date,
-                 sell_shares, sell_price, sell_value, sell_date, result, source_currency)
-        `;
-        continue;
-      }
       await sql`
         INSERT INTO transactions
           (user_id, portfolio, ticker, shares, buy_price, buy_value, buy_date,
-           sell_shares, sell_price, sell_value, sell_date, result)
-        SELECT ${userId}, portfolio, ticker, shares, buy_price, buy_value, buy_date,
-               sell_shares, sell_price, sell_value, sell_date, result
+           sell_shares, sell_price, sell_value, sell_date, result, source_currency, buy_fees, sell_fees)
+        SELECT ${userId}, u.*
         FROM unnest(
           ${batch.map((t) => t.portfolio ?? "default")}::text[],
           ${batch.map((t) => t.ticker)}::text[],
@@ -227,9 +208,11 @@ export default async function handler(
           ${batch.map((t) => numOrNull(t.sellPrice))}::numeric[],
           ${batch.map((t) => numOrNull(t.sellValue))}::numeric[],
           ${batch.map((t) => strOrNull(t.sellDate))}::date[],
-          ${batch.map((t) => numOrNull(t.result))}::numeric[]
-        ) AS u(portfolio, ticker, shares, buy_price, buy_value, buy_date,
-               sell_shares, sell_price, sell_value, sell_date, result)
+          ${batch.map((t) => numOrNull(t.result))}::numeric[],
+          ${batch.map(currencyOf)}::text[],
+          ${batch.map((t) => numOrNull(t.buyFees))}::numeric[],
+          ${batch.map((t) => numOrNull(t.sellFees))}::numeric[]
+        ) AS u
       `;
     }
 
@@ -237,13 +220,16 @@ export default async function handler(
     for (let i = 0; i < dividends.length; i += ROWS_PER_STATEMENT) {
       const batch = dividends.slice(i, i + ROWS_PER_STATEMENT);
       await sql`
-        INSERT INTO dividends (user_id, ticker, amount, paid_at)
-        SELECT ${userId}, ticker, amount, paid_at
+        INSERT INTO dividends (user_id, ticker, amount, paid_at, currency, gross_amount, withholding_tax)
+        SELECT ${userId}, u.*
         FROM unnest(
           ${batch.map((d) => d.ticker)}::text[],
           ${batch.map((d) => numOrNull(d.amount) ?? 0)}::numeric[],
-          ${batch.map((d) => strOrNull(d.date))}::date[]
-        ) AS u(ticker, amount, paid_at)
+          ${batch.map((d) => strOrNull(d.date))}::date[],
+          ${batch.map(currencyOf)}::text[],
+          ${batch.map((d) => numOrNull(d.gross))}::numeric[],
+          ${batch.map((d) => numOrNull(d.withholding))}::numeric[]
+        ) AS u
       `;
     }
 
@@ -251,12 +237,13 @@ export default async function handler(
     for (let i = 0; i < interests.length; i += ROWS_PER_STATEMENT) {
       const batch = interests.slice(i, i + ROWS_PER_STATEMENT);
       await sql`
-        INSERT INTO interests (user_id, amount, paid_at)
-        SELECT ${userId}, amount, paid_at
+        INSERT INTO interests (user_id, amount, paid_at, currency)
+        SELECT ${userId}, u.*
         FROM unnest(
           ${batch.map((it) => numOrNull(it.amount) ?? 0)}::numeric[],
-          ${batch.map((it) => strOrNull(it.date))}::date[]
-        ) AS u(amount, paid_at)
+          ${batch.map((it) => strOrNull(it.date))}::date[],
+          ${batch.map(currencyOf)}::text[]
+        ) AS u
       `;
     }
 
@@ -273,6 +260,12 @@ export default async function handler(
         ) AS u(category, label, value)
       `;
     }
+
+    // Rows a connected broker had already brought don't count twice.
+    phase = "broker-repeats";
+    const { afterImport, dropRepeated } = await import("./_broker-sync.js");
+    if (append) await dropRepeated(sql, userId);
+    else await afterImport(sql, userId);
 
     res.status(200).end(
       JSON.stringify({

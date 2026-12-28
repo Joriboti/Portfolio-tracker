@@ -236,6 +236,12 @@ export function Layout() {
               {t("footer.privacy")}
             </LocaleLink>
             <LocaleLink
+              to={ROUTE_SLUGS.security.ca}
+              className="hover:text-[#f3ead9]"
+            >
+              {t("footer.security")}
+            </LocaleLink>
+            <LocaleLink
               to={ROUTE_SLUGS.terms.ca}
               className="hover:text-[#f3ead9]"
             >
@@ -313,6 +319,7 @@ function NavDrawer({ open, onClose, loggedIn }: { open: boolean; onClose: () => 
   const about = [
     { to: ROUTE_SLUGS.about.ca, label: "footer.about" },
     { to: ROUTE_SLUGS.privacy.ca, label: "footer.privacy" },
+    { to: ROUTE_SLUGS.security.ca, label: "footer.security" },
     { to: ROUTE_SLUGS.terms.ca, label: "footer.terms" },
   ];
 

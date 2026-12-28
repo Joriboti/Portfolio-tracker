@@ -4,7 +4,6 @@ import { PageBand, PageBody } from "@/components/PageBand";
 import { useTranslation } from "react-i18next";
 import {
   aggregatePositions,
-  parseWorkbook,
   withCurrency,
   type ParsedWorkbook,
 } from "@/lib/excel-parser";
@@ -18,6 +17,8 @@ import {
 import { runPriceRefresh } from "@/lib/price-refresh";
 import { usePhases, type ImportPhase } from "@/lib/phases";
 import { ImportProgress } from "@/components/ImportProgress";
+import { BrokerConnections } from "@/components/BrokerConnections";
+import { BrokerFiles } from "@/components/BrokerFiles";
 import { AddHoldingForm } from "@/components/AddHoldingForm";
 import { HowToPrepareExcel } from "@/components/HowToPrepareExcel";
 import { FifoCalculator } from "@/components/FifoCalculator";
@@ -26,6 +27,7 @@ import { useDisplayCurrency } from "@/lib/preferences";
 import { SUPPORTED_CURRENCIES, formatMoney } from "@/lib/currency";
 import { capTrial, hasTrial, setTrialFromFile, TRIAL_MAX_POSITIONS } from "@/lib/trial";
 import { SPREADSHEET_ACCEPT } from "@/lib/sheet-link";
+import { readPortfolioFile } from "@/lib/read-file";
 import { SheetLinkImport } from "@/components/SheetLinkImport";
 
 // The import runs through `seq`, one status machine for the whole thing:
@@ -35,6 +37,13 @@ import { SheetLinkImport } from "@/components/SheetLinkImport";
 // what failed and a retry that resumes at the failed phase (the import itself
 // is a full replace, so resuming from "uploading" is safe too).
 const IMPORT_ORDER: ImportPhase[] = ["uploading", "resolving", "fetching", "computing"];
+
+/** "€120.00 + $35.10": nothing is converted before the import. */
+function totalsByCurrency(rows: { amount: number; currency?: string | null }[]): string {
+  const totals = new Map<string, number>();
+  for (const r of rows) totals.set(r.currency || "EUR", (totals.get(r.currency || "EUR") ?? 0) + r.amount);
+  return [...totals].map(([currency, total]) => formatMoney(total, currency)).join(" + ");
+}
 
 function UploadInner() {
   const { t } = useTranslation();
@@ -92,7 +101,7 @@ function UploadInner() {
       // Let the panel paint before the (synchronous) parse takes the thread.
       await new Promise((r) => setTimeout(r, 0));
       const buffer = await file.arrayBuffer();
-      const result = parseWorkbook(buffer, { fallbackCurrency: displayCurrency });
+      const result = await readPortfolioFile(buffer, { fallbackCurrency: displayCurrency });
       if (stale()) return;
       if (result.transactions.length === 0) {
         await seq.fail("parsing", t(result.notices.some((n) => n.code === "noCost") ? "upload.errors.noCost" : "upload.errors.noSheets"));
@@ -216,6 +225,8 @@ function UploadInner() {
       {/* Subsection 1 — search a ticker and add positions one by one. */}
       <AddHoldingForm userId={user?.id ?? ""} onAdded={() => navigate("/dashboard")} />
 
+      <BrokerConnections userId={user?.id ?? null} />
+
       {/* Subsection 2 — build/import from an Excel: upload + how-to + FIFO. */}
       <section className="mt-12 space-y-5">
         <div>
@@ -269,6 +280,7 @@ function UploadInner() {
               <span className="mt-2 text-sm text-slate-600">{t("upload.supports")}</span>
             </button>
             <SheetLinkImport onFile={handleFile} />
+            <BrokerFiles />
           </>
         )}
 
@@ -305,7 +317,7 @@ function UploadInner() {
               <p className="text-sm text-slate-600 mt-1">
                 {t("upload.dividendsFound", {
                   count: parsed.dividends.length,
-                  total: formatMoney(parsed.dividends.reduce((s, d) => s + d.amount, 0), "EUR"),
+                  total: totalsByCurrency(parsed.dividends),
                 })}
               </p>
             )}
@@ -329,7 +341,7 @@ function UploadInner() {
                   {t(parsed.currency.source === "file" ? "upload.currency.fromFile" : "upload.currency.assumed")}
                 </p>
                 {parsed.currency.code !== "EUR" &&
-                  parsed.dividends.length + parsed.interests.length + parsed.wealth.length > 0 && (
+                  [...parsed.dividends, ...parsed.interests, ...parsed.wealth].some((r) => !("currency" in r) || !r.currency) && (
                     <p className="mt-1 text-xs text-amber-800">{t("upload.currency.incomeInEur")}</p>
                   )}
               </div>

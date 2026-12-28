@@ -60,6 +60,11 @@
       "permanent": true
     },
     {
+      "source": "/seguretat",
+      "destination": "/ca/seguretat",
+      "permanent": true
+    },
+    {
       "source": "/termes",
       "destination": "/ca/termes",
       "permanent": true
@@ -250,6 +255,31 @@
       "permanent": true
     },
     {
+      "source": "/ca/seguridad",
+      "destination": "/ca/seguretat",
+      "permanent": true
+    },
+    {
+      "source": "/ca/security",
+      "destination": "/ca/seguretat",
+      "permanent": true
+    },
+    {
+      "source": "/es/seguretat",
+      "destination": "/es/seguridad",
+      "permanent": true
+    },
+    {
+      "source": "/es/security",
+      "destination": "/es/seguridad",
+      "permanent": true
+    },
+    {
+      "source": "/seguridad",
+      "destination": "/security",
+      "permanent": true
+    },
+    {
       "source": "/ca/terminos",
       "destination": "/ca/termes",
       "permanent": true
@@ -333,7 +363,7 @@
       "destination": "/app.html"
     },
     {
-      "source": "/ca/:seg(explore|research|forecast|taxes|disclaimer|404|calculadora-fifo|calculadora-dcf|dcf-invers|numero-de-graham|simulador-monte-carlo|radiografia|informe-fiscal-anual|sobre-trimmtrack|privacitat|termes)",
+      "source": "/ca/:seg(explore|research|forecast|taxes|disclaimer|404|calculadora-fifo|calculadora-dcf|dcf-invers|numero-de-graham|simulador-monte-carlo|radiografia|informe-fiscal-anual|sobre-trimmtrack|privacitat|seguretat|termes)",
       "destination": "/app.html"
     },
     {
@@ -349,7 +379,7 @@
       "destination": "/app.html"
     },
     {
-      "source": "/es/:seg(explore|research|forecast|taxes|disclaimer|404|calculadora-fifo|calculadora-dcf|dcf-inverso|numero-de-graham|simulador-monte-carlo|radiografia|informe-fiscal-anual|sobre-trimmtrack|privacidad|terminos)",
+      "source": "/es/:seg(explore|research|forecast|taxes|disclaimer|404|calculadora-fifo|calculadora-dcf|dcf-inverso|numero-de-graham|simulador-monte-carlo|radiografia|informe-fiscal-anual|sobre-trimmtrack|privacidad|seguridad|terminos)",
       "destination": "/app.html"
     },
     {
@@ -365,7 +395,7 @@
       "destination": "/app.html"
     },
     {
-      "source": "/:seg(explore|research|forecast|taxes|disclaimer|404|fifo-capital-gains-calculator|dcf-calculator|reverse-dcf-calculator|graham-number-calculator|monte-carlo-stock-simulator|portfolio-x-ray|annual-tax-report|about|privacy|terms|etf-growth-calculator|portfolio-tracker)",
+      "source": "/:seg(explore|research|forecast|taxes|disclaimer|404|fifo-capital-gains-calculator|dcf-calculator|reverse-dcf-calculator|graham-number-calculator|monte-carlo-stock-simulator|portfolio-x-ray|annual-tax-report|about|privacy|security|terms|etf-growth-calculator|portfolio-tracker)",
       "destination": "/app.html"
     },
     {

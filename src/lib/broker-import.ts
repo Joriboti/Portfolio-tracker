@@ -23,6 +23,7 @@ export type ImportNotice = {
     | "unreadableRows" // buys/sells with a missing date, quantity or price
     | "missingPurchases" // sells whose purchase is not in the file
     | "unsupportedCurrency"
+    | "unknownIsin" // no ticker found for a security named by ISIN
     | "ambiguousDates"; // every date fits both month/day and day/month
   count?: number;
   list?: string;

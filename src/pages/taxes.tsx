@@ -5,11 +5,11 @@ import { LocaleLink, useLocale } from "@/components/LocaleLink";
 
 import { useTranslation } from "react-i18next";
 import {
-  parseWorkbook,
   type Dividend,
   type Interest,
   type Transaction,
 } from "@/lib/excel-parser";
+import { readPortfolioFile } from "@/lib/read-file";
 import { getPortfolio } from "@/lib/api";
 import { getTrial, hasTrial } from "@/lib/trial";
 import { hasForeignCurrency } from "@/lib/txn-currency";
@@ -179,8 +179,8 @@ export function TaxesPage() {
 
   // The Spanish return needs each amount in euros at the rate of its own day,
   // which this page does not have. Better no report than dollars in euro boxes.
-  function refuseForeign(txns: TaxData["transactions"]): boolean {
-    if (!hasForeignCurrency(txns)) return false;
+  function refuseForeign(d: Pick<TaxData, "transactions" | "dividends" | "interests">): boolean {
+    if (!hasForeignCurrency([...d.transactions, ...d.dividends, ...d.interests])) return false;
     setSourceError(t("taxes.source.foreignCurrency"));
     return true;
   }
@@ -191,7 +191,7 @@ export function TaxesPage() {
     setSourceError(null);
     try {
       const p = await getPortfolio(user.id);
-      if (refuseForeign(p.transactions)) return;
+      if (refuseForeign(p)) return;
       applyData({
         transactions: p.transactions,
         dividends: p.dividends,
@@ -207,12 +207,12 @@ export function TaxesPage() {
   async function onExcel(file: File) {
     setSourceError(null);
     try {
-      const parsed = parseWorkbook(await file.arrayBuffer(), { fallbackCurrency: "EUR" });
+      const parsed = await readPortfolioFile(await file.arrayBuffer(), { fallbackCurrency: "EUR" });
       if (parsed.transactions.length === 0 && parsed.dividends.length === 0) {
         setSourceError(t("taxes.source.excel.empty"));
         return;
       }
-      if (refuseForeign(parsed.transactions)) return;
+      if (refuseForeign(parsed)) return;
       applyData({
         transactions: parsed.transactions,
         dividends: parsed.dividends,
@@ -225,7 +225,7 @@ export function TaxesPage() {
 
   function loadTrial() {
     const { transactions, dividends, interests, dropped } = getTrial();
-    if (refuseForeign(transactions)) return;
+    if (refuseForeign({ transactions, dividends, interests })) return;
     // A return with positions missing would be wrong without looking it.
     if (dropped.length > 0) {
       setSourceError(t("taxes.source.trial.incomplete", { list: dropped.join(", ") }));

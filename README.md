@@ -51,6 +51,7 @@ Or paste the SQL into Neon Console → SQL Editor.
 | `DATABASE_URL` | Backend | Postgres connection string |
 | `CRON_SECRET` | Backend (optional) | Bearer token to protect the cron |
 | `SNAPSHOT_SECRET` | Backend | HMAC key for verified portfolio snapshots (random, 16+ chars) |
+| `BROKER_KEY` | Backend (optional) | Encrypts stored broker credentials (random, 16+ chars). Falls back to a key derived from `SNAPSHOT_SECRET`. Changing whichever is in use makes stored credentials unreadable |
 
 ### Verified portfolio snapshots
 
@@ -89,6 +90,19 @@ open positions and a Flex Web Service token, then pastes both into the dashboard
 Flex is read-only by construction — it can fetch reports and cannot place an
 order or move money. The token is used for the two calls that make up the
 handshake and is then discarded: never stored, never logged, never returned.
+
+That is the snapshot. The same two codes can also be kept, from `/upload`, to
+sync trades, dividends and interest into the portfolio (`api/_broker-*.ts`,
+served by `api/portfolio-import.ts?broker=…`; a bare `GET` is the daily cron).
+They are encrypted with AES-256-GCM (`api/_broker-crypto.ts`), under a key that
+is not in the database, and deleted on disconnect. Synced rows carry a
+`broker_connection_id`, so importing an Excel replaces only the rows that came
+from files. The tables and columns this needs are created on first use
+(`api/_ledger-schema.ts`).
+
+Do not add a Trading 212 connection without their written consent: their API
+terms (clause 6.3) prohibit apps meant for other end users. Their CSV export is
+read by `src/lib/broker-files.ts`.
 
 Two figures the self tier reports are absent from a positions statement and are
 not fabricated: IRR is null (no cash-flow history), and realised P&L and

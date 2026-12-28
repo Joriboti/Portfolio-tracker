@@ -1,5 +1,6 @@
 import * as XLSX from "xlsx";
 import { decodeText, parseCsv, parseDate, readBrokerTable, settleSales, type ImportNotice } from "./broker-import";
+import { readBrokerFile, type IsinHint } from "./broker-files";
 import { BOOK_CURRENCY } from "./money";
 
 export type Transaction = {
@@ -41,6 +42,8 @@ export type Dividend = {
 export type Interest = {
   date: string | null;
   amount: number;
+  /** Absent = EUR. */
+  currency?: string | null;
 };
 
 export type WealthEntry = {
@@ -75,6 +78,8 @@ export type ParsedWorkbook = {
    * "assumed" means nothing in the file says it, so the page must ask.
    */
   currency: { code: string | null; source: "file" | "assumed" };
+  /** Rows whose ticker is still an ISIN, for resolveIsins. */
+  isins: Record<string, IsinHint>;
 };
 
 const PORTFOLIO_SHEETS = [
@@ -741,8 +746,21 @@ export function parseWorkbook(
   const notices: ImportNotice[] = [];
   let brokerRows: Transaction[] = [];
   let currencyKnown = true;
+  const isins: Record<string, IsinHint> = {};
+  const brokerDividends: Dividend[] = [];
+  const brokerInterests: Interest[] = [];
   const readAsBrokerTable = (name: string): boolean => {
     const sheet = workbook.Sheets[name];
+    const file = readBrokerFile(rowsToMatrix(sheet), name.trim());
+    if (file) {
+      brokerRows.push(...file.transactions);
+      brokerDividends.push(...file.dividends);
+      brokerInterests.push(...file.interests);
+      notices.push(...file.notices);
+      Object.assign(isins, file.isins);
+      skipSheets.add(name);
+      return true;
+    }
     const table = readBrokerTable(rowsToMatrix(sheet), {
       portfolio: name.trim(),
       fallbackCurrency,
@@ -813,6 +831,10 @@ export function parseWorkbook(
   const { dividends, interests } = divHit
     ? parseDividendsSheet(divHit.sheet)
     : { dividends: [], interests: [] };
+  const inBook = <T extends { currency?: string | null }>(r: T): T =>
+    r.currency === BOOK_CURRENCY ? { ...r, currency: null } : r;
+  dividends.push(...brokerDividends.map(inBook));
+  interests.push(...brokerInterests.map(inBook));
 
   const wealthHit = findSheet(workbook, WEALTH_SHEET_CANDIDATES);
   const wealth = wealthHit ? parseWealthSheet(wealthHit.sheet) : [];
@@ -824,7 +846,7 @@ export function parseWorkbook(
     notices.push({ code: "missingPurchases", list: settled.missing.join(", ") });
   }
   const templateRows = transactions.length;
-  transactions.push(...brokerRows.map((t) => (t.currency === BOOK_CURRENCY ? { ...t, currency: null } : t)));
+  transactions.push(...brokerRows.map(inBook));
 
   if (transactions.length === 0) {
     warnings.push("No portfolio sheet was successfully parsed.");
@@ -846,6 +868,20 @@ export function parseWorkbook(
       // The template never says its currency: EUR is its convention.
       source: templateRows > 0 || !currencyKnown ? "assumed" : "file",
     },
+    isins,
+  };
+}
+
+/** The same file with tickers in place of the ISINs that were looked up. */
+export function withTickers(parsed: ParsedWorkbook, tickers: Record<string, string>, unknown: string[]): ParsedWorkbook {
+  const named = <T extends { ticker: string }>(r: T): T =>
+    tickers[r.ticker] ? { ...r, ticker: tickers[r.ticker] } : r;
+  return {
+    ...parsed,
+    transactions: parsed.transactions.map(named),
+    dividends: parsed.dividends.map(named),
+    notices: unknown.length > 0 ? [...parsed.notices, { code: "unknownIsin", list: unknown.join(", ") }] : parsed.notices,
+    isins: {},
   };
 }
 

@@ -10,7 +10,8 @@ import { RelatedTools } from "@/components/tools/RelatedTools";
 import { useUser } from "@/hooks/useUser";
 import { getPortfolio } from "@/lib/api";
 import { SUPPORTED_CURRENCIES, formatMoney } from "@/lib/currency";
-import { parseWorkbook, withCurrency, type ParsedWorkbook } from "@/lib/excel-parser";
+import { withCurrency, type ParsedWorkbook } from "@/lib/excel-parser";
+import { readPortfolioFile } from "@/lib/read-file";
 import { ROUTE_SLUGS, localeUrl } from "@/lib/locale";
 import { numberLocale } from "@/lib/money";
 import { useSeo } from "@/lib/seo";
@@ -113,7 +114,7 @@ export function AnnualTaxReportPage() {
   async function loadFile(file: File) {
     setError(null);
     try {
-      show(fromFile(parseWorkbook(await file.arrayBuffer())));
+      show(fromFile(await readPortfolioFile(await file.arrayBuffer())));
     } catch {
       setError(t("annualReport.source.fileError"));
     }

@@ -112,6 +112,8 @@ function numReq(v: unknown): number {
   return num(v) ?? 0;
 }
 
+const foreign = (c: string | null | undefined) => (c && c !== "EUR" ? c : null);
+
 function normaliseTransaction(t: Transaction): Transaction {
   return {
     ...t,
@@ -123,16 +125,24 @@ function normaliseTransaction(t: Transaction): Transaction {
     sellValue: num(t.sellValue),
     result: num(t.result),
     // EUR is the book currency, written as "no currency" on the client.
-    currency: t.currency && t.currency !== "EUR" ? t.currency : null,
+    currency: foreign(t.currency),
+    buyFees: num(t.buyFees),
+    sellFees: num(t.sellFees),
   };
 }
 
 function normaliseDividend(d: Dividend): Dividend {
-  return { ...d, amount: numReq(d.amount) };
+  return {
+    ...d,
+    amount: numReq(d.amount),
+    currency: foreign(d.currency),
+    gross: num(d.gross),
+    withholding: num(d.withholding),
+  };
 }
 
 function normaliseInterest(i: Interest): Interest {
-  return { ...i, amount: numReq(i.amount) };
+  return { ...i, amount: numReq(i.amount), currency: foreign(i.currency) };
 }
 
 function normaliseWealth(w: WealthEntry): WealthEntry {
@@ -184,6 +194,48 @@ export function importPortfolio(
     body: JSON.stringify(payload),
     userId,
   });
+}
+
+// ── Broker connections ───────────────────────────────────────────────────────
+
+export type BrokerConnection = {
+  id: string;
+  broker: "ibkr";
+  /** The last characters of the account number. */
+  label: string | null;
+  lastError: string | null;
+  notices: Array<{ code: string; list?: string }>;
+  historyDone: boolean;
+  historyFrom: string | null;
+  lastSyncAt: string | null;
+  trades: number;
+  dividends: number;
+};
+type BrokerResult = { connections: BrokerConnection[]; more?: boolean; id?: string; error?: string | null };
+
+const brokerPost = (userId: string, action: string, body: unknown) =>
+  jsonFetch<BrokerResult>(`/api/portfolio-import?broker=${action}`, {
+    method: "POST",
+    body: JSON.stringify(body),
+    userId,
+  });
+
+/** Whether the server can keep credentials encrypted, and sync every day. */
+export function brokersAvailable(): Promise<{ available: boolean; daily: boolean }> {
+  return jsonFetch("/api/portfolio-import?broker=available");
+}
+export async function listBrokers(userId: string): Promise<BrokerConnection[]> {
+  return (await jsonFetch<BrokerResult>("/api/portfolio-import?broker=list", { userId })).connections;
+}
+export function connectIbkr(userId: string, token: string, queryId: string): Promise<BrokerResult> {
+  return brokerPost(userId, "connect", { broker: "ibkr", token, queryId });
+}
+/** One step of a sync. Call again while `more` is true. */
+export function syncBroker(userId: string, id: string): Promise<BrokerResult> {
+  return brokerPost(userId, "sync", { id });
+}
+export function disconnectBroker(userId: string, id: string, rows: "keep" | "delete"): Promise<BrokerResult> {
+  return brokerPost(userId, "disconnect", { id, rows });
 }
 
 export type TickerSearchResult = {

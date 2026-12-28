@@ -54,6 +54,7 @@ export const ROUTE_SLUGS = {
   },
   about: { ca: "/sobre-trimmtrack", es: "/sobre-trimmtrack", en: "/about" },
   privacy: { ca: "/privacitat", es: "/privacidad", en: "/privacy" },
+  security: { ca: "/seguretat", es: "/seguridad", en: "/security" },
   terms: { ca: "/termes", es: "/terminos", en: "/terms" },
 };
 
@@ -110,6 +111,7 @@ const MULTILANG = [
   ["/disclaimer", "0.4", "yearly"],
   [ROUTE_SLUGS.about.ca, "0.6", "yearly"],
   [ROUTE_SLUGS.privacy.ca, "0.3", "yearly"],
+  [ROUTE_SLUGS.security.ca, "0.5", "yearly"],
   [ROUTE_SLUGS.terms.ca, "0.3", "yearly"],
 ];
 

@@ -531,10 +531,80 @@
       "unreadableRows": "Rows that couldn't be read because the date, quantity or price is missing: {{n}} (row {{list}}).",
       "missingPurchases": "The file has sales of {{list}} without their purchases, so their gain and remaining shares may be wrong. Export your full history.",
       "unsupportedCurrency": "Rows in {{list}} were left out. We support EUR, USD, GBP and CHF.",
+      "unknownIsin": "No ticker was found for {{list}}. They are imported under their ISIN, without prices. You can change the ticker on the dashboard.",
       "ambiguousDates": "Dates were read as month/day/year. Check them in the preview.",
       "trialCap_one": "Without an account you can hold {{max}} positions. The smallest one by cost will be left out, and the totals won't include it: {{list}}.",
       "trialCap_other": "Without an account you can hold {{max}} positions. The {{count}} smallest by cost will be left out, and the totals won't include them: {{list}}.",
       "trialReplaces": "This will replace the portfolio you have in this browser."
+    }
+  },
+  "brokers": {
+    "title": "Connect your broker",
+    "lead": "Bring in your trades, dividends and interest from Interactive Brokers, and keep them up to date every day.",
+    "leadManual": "Bring in your trades, dividends and interest from Interactive Brokers, and update them whenever you like.",
+    "signIn": "You need a free account to connect a broker, because the sync runs on our server.",
+    "signInCta": "Sign in",
+    "howTitle": "How to get the token and the query ID",
+    "how": [
+      "In Interactive Brokers' Client Portal, open Performance & Reports → Flex Queries.",
+      "Create an Activity Flex Query with these sections and every field in them: Account Information, Trades (Execution), Cash Transactions (Detail) and Open Positions (Summary). Choose XML as the format and yyyyMMdd as the date format.",
+      "On the same page, turn on Flex Web Service and generate a token. Choose how long it lasts, up to one year, and leave the IP address empty.",
+      "Paste both numbers here."
+    ],
+    "token": "Flex Web Service token",
+    "queryId": "Query ID",
+    "connect": "Connect",
+    "connecting": "Checking with Interactive Brokers…",
+    "safety": "The token only lets us read reports: it can't trade or move money. We never ask for your username or password. It is stored encrypted, and you can disconnect at any time.",
+    "securityLink": "How we protect your data",
+    "account": "Interactive Brokers {{label}}",
+    "trades": "{{n}} trades",
+    "dividends": "{{n}} dividends",
+    "from": "since {{date}}",
+    "lastSync": "Last sync: {{date}}",
+    "never": "Not synced yet",
+    "sync": "Sync now",
+    "syncing": "Reading your history, year by year…",
+    "disconnect": "Disconnect",
+    "disconnectAsk": "The stored token is deleted either way. What should happen to the trades and dividends that came from this account?",
+    "keep": "Disconnect and keep them",
+    "remove": "Disconnect and delete them",
+    "cancel": "Cancel",
+    "openDashboard": "Open the dashboard",
+    "renew": "Renew the token",
+    "errors": {
+      "expired": "The token has expired. Generate a new one in Interactive Brokers and paste it here.",
+      "token": "Interactive Brokers doesn't accept this token. Check it, and that it isn't limited to one IP address.",
+      "query": "Interactive Brokers doesn't accept this query ID. Check it.",
+      "rate": "Too many requests to Interactive Brokers. Wait a few minutes and try again.",
+      "pending": "Interactive Brokers is still preparing the report. Try again in a minute.",
+      "unavailable": "Interactive Brokers isn't answering. Try again later.",
+      "credentials": "The stored token can't be read any more. Paste a new one to continue.",
+      "unconfigured": "Connections aren't available right now.",
+      "sections": "The query is missing a section we need: Account Information and Trades are required.",
+      "format": "The token and the query ID are both made up of digits only.",
+      "limit": "You can connect up to 5 accounts.",
+      "other": "Something went wrong. Try again."
+    },
+    "notices": {
+      "unsupported": "Options, futures, bonds and short sales aren't supported. Left out: {{list}}.",
+      "corporateActions": "Mergers, spin-offs and similar changes aren't applied. Check: {{list}}.",
+      "unreadable": "Some rows couldn't be read: {{list}}. Check that the date format is yyyyMMdd and that every field is ticked.",
+      "currency": "Rows in {{list}} were left out because the report has no exchange rate for them.",
+      "mismatch": "The number of shares doesn't match what Interactive Brokers says you hold: {{list}}. There may be transfers or older trades missing.",
+      "repeated": "Trades, dividends and interest already in your file were not added again.",
+      "historyFrom": "Interactive Brokers gives no reports from before {{list}}.",
+      "sections": "The query doesn't include these sections: {{list}}. Without them, dividends and interest don't arrive."
+    },
+    "files": {
+      "title": "Files we read from each broker",
+      "lead": "Upload the file as you download it, without opening and saving it in Excel first, which can change the dates and numbers.",
+      "trading212": "Trading 212: History → export to CSV, with orders, dividends and interest ticked. It covers up to a year per file.",
+      "traderepublic": "Trade Republic: account statements → transaction export, since you opened the account.",
+      "revolut": "Revolut: Invest → Documents → account statement in Excel or CSV, for all time.",
+      "degiro": "DEGIRO: Inbox → Transactions, from your first trade, exported to CSV or Excel. That file has no dividends.",
+      "others": "Another broker: any table with English column names that lists buys and sells, or holdings with what you paid.",
+      "limits": "Splits, mergers, transfers, options and bonds are left out, and the preview says so. We tried these with sample files, not with every version of each export, so check the preview before importing."
     }
   },
   "dashboard": {
@@ -1051,7 +1121,7 @@
         "use": "Use this portfolio",
         "incomplete": "These positions didn't fit without an account, so the report would be incomplete: {{list}}. Upload your Excel here instead."
       },
-      "foreignCurrency": "These trades are in dollars or another currency. The Spanish return needs each one in euros at the rate of its day, which we don't do yet. Use a file with the amounts in euros."
+      "foreignCurrency": "Some trades or dividends are in dollars or another currency. The Spanish return needs each one in euros at the rate of its day, which we don't do yet. Use a file with the amounts in euros."
     },
     "review": {
       "title": "Here's what we found for {{year}}",
@@ -1642,6 +1712,7 @@
   "footer": {
     "about": "About",
     "privacy": "Privacy",
+    "security": "Security",
     "terms": "Terms",
     "xAria": "TrimmTrack on X",
     "disclaimer": "Disclaimer"

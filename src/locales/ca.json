@@ -531,10 +531,80 @@
       "unreadableRows": "Files que no s'han pogut llegir perquè falta la data, la quantitat o el preu: {{n}} (fila {{list}}).",
       "missingPurchases": "El fitxer té vendes de {{list}} sense les compres, i el guany i les accions restants poden ser incorrectes. Exporta l'historial complet.",
       "unsupportedCurrency": "No s'han importat les files en {{list}}. Acceptem EUR, USD, GBP i CHF.",
+      "unknownIsin": "No hem trobat el símbol de {{list}}. S'importen amb l'ISIN i sense preu. Pots canviar el símbol al dashboard.",
       "ambiguousDates": "Les dates s'han llegit com a mes/dia/any. Comprova-les a la previsualització.",
       "trialCap_one": "Sense compte pots tenir {{max}} posicions. La més petita per cost quedarà fora i els totals no la inclouran: {{list}}.",
       "trialCap_other": "Sense compte pots tenir {{max}} posicions. Les {{count}} més petites per cost quedaran fora i els totals no les inclouran: {{list}}.",
       "trialReplaces": "Això substituirà la cartera que tens en aquest navegador."
+    }
+  },
+  "brokers": {
+    "title": "Connecta el teu bròquer",
+    "lead": "Porta les operacions, els dividends i els interessos d'Interactive Brokers, i mantén-los al dia cada dia.",
+    "leadManual": "Porta les operacions, els dividends i els interessos d'Interactive Brokers, i actualitza'ls quan vulguis.",
+    "signIn": "Per connectar un bròquer cal un compte gratuït, perquè la sincronització es fa al nostre servidor.",
+    "signInCta": "Inicia sessió",
+    "howTitle": "Com aconseguir el token i el número de consulta",
+    "how": [
+      "Al Client Portal d'Interactive Brokers, obre Performance & Reports → Flex Queries.",
+      "Crea una Activity Flex Query amb aquestes seccions i tots els seus camps: Account Information, Trades (Execution), Cash Transactions (Detail) i Open Positions (Summary). Tria XML com a format i yyyyMMdd com a format de data.",
+      "A la mateixa pàgina, activa Flex Web Service i genera un token. Tria quant dura, fins a un any, i deixa buida l'adreça IP.",
+      "Enganxa aquí els dos números."
+    ],
+    "token": "Token de Flex Web Service",
+    "queryId": "Número de consulta (Query ID)",
+    "connect": "Connecta",
+    "connecting": "Comprovant-ho amb Interactive Brokers…",
+    "safety": "El token només permet llegir informes: no pot operar ni moure diners. No et demanem mai l'usuari ni la contrasenya. Es desa xifrat i et pots desconnectar quan vulguis.",
+    "securityLink": "Com protegim les teves dades",
+    "account": "Interactive Brokers {{label}}",
+    "trades": "{{n}} operacions",
+    "dividends": "{{n}} dividends",
+    "from": "des del {{date}}",
+    "lastSync": "Última sincronització: {{date}}",
+    "never": "Encara no s'ha sincronitzat",
+    "sync": "Sincronitza ara",
+    "syncing": "Llegint el teu historial, any per any…",
+    "disconnect": "Desconnecta",
+    "disconnectAsk": "El token desat s'esborra en tots dos casos. Què fem amb les operacions i els dividends que han vingut d'aquest compte?",
+    "keep": "Desconnecta i conserva'ls",
+    "remove": "Desconnecta i esborra'ls",
+    "cancel": "Cancel·la",
+    "openDashboard": "Obre el dashboard",
+    "renew": "Renova el token",
+    "errors": {
+      "expired": "El token ha caducat. Genera'n un de nou a Interactive Brokers i enganxa'l aquí.",
+      "token": "Interactive Brokers no accepta aquest token. Comprova'l, i que no estigui limitat a una adreça IP.",
+      "query": "Interactive Brokers no accepta aquest número de consulta. Comprova'l.",
+      "rate": "Massa peticions a Interactive Brokers. Espera uns minuts i torna-ho a provar.",
+      "pending": "Interactive Brokers encara prepara l'informe. Torna-ho a provar d'aquí a un minut.",
+      "unavailable": "Interactive Brokers no respon. Torna-ho a provar més tard.",
+      "credentials": "El token desat ja no es pot llegir. Enganxa'n un de nou per continuar.",
+      "unconfigured": "Ara mateix no es poden fer connexions.",
+      "sections": "A la consulta li falta una secció necessària: calen Account Information i Trades.",
+      "format": "El token i el número de consulta només tenen xifres.",
+      "limit": "Pots connectar fins a 5 comptes.",
+      "other": "Alguna cosa ha fallat. Torna-ho a provar."
+    },
+    "notices": {
+      "unsupported": "No llegim opcions, futurs, bons ni vendes en curt. Hem deixat fora: {{list}}.",
+      "corporateActions": "Les fusions, escissions i canvis semblants no s'apliquen. Revisa: {{list}}.",
+      "unreadable": "Hi ha files que no s'han pogut llegir: {{list}}. Comprova que el format de data sigui yyyyMMdd i que tots els camps estiguin marcats.",
+      "currency": "Hem deixat fora les files en {{list}} perquè l'informe no en porta el canvi.",
+      "mismatch": "El nombre d'accions no quadra amb el que Interactive Brokers diu que tens: {{list}}. Potser falten traspassos o operacions més antigues.",
+      "repeated": "Les operacions, els dividends i els interessos que ja eren al teu fitxer no s'han tornat a afegir.",
+      "historyFrom": "Interactive Brokers no dona informes d'abans del {{list}}.",
+      "sections": "La consulta no inclou aquestes seccions: {{list}}. Sense elles no arriben els dividends ni els interessos."
+    },
+    "files": {
+      "title": "Fitxers que llegim de cada bròquer",
+      "lead": "Puja el fitxer tal com te'l baixes. Si abans l'obres i el deses amb l'Excel, poden canviar les dates i els números.",
+      "trading212": "Trading 212: History → exporta a CSV, amb ordres, dividends i interessos marcats. Cada fitxer cobreix un any com a màxim.",
+      "traderepublic": "Trade Republic: extractes de compte → exportació de transaccions, des que vas obrir el compte.",
+      "revolut": "Revolut: Invertir → Documents → extracte del compte en Excel o CSV, de tot el període.",
+      "degiro": "DEGIRO: Bústia → Transaccions, des de la primera operació, exportat a CSV o Excel. Aquest fitxer no porta dividends.",
+      "others": "Un altre bròquer: qualsevol taula amb els noms de columna en anglès que tingui compres i vendes, o posicions amb el que vas pagar.",
+      "limits": "Els splits, les fusions, els traspassos, les opcions i els bons queden fora, i la previsualització t'ho diu. Ho hem provat amb fitxers d'exemple, no amb totes les versions de cada bròquer: revisa la previsualització abans d'importar."
     }
   },
   "dashboard": {
@@ -1051,7 +1121,7 @@
         "use": "Fes servir aquesta cartera",
         "incomplete": "Aquestes posicions no van cabre sense compte i l'informe quedaria incomplet: {{list}}. Puja aquí el teu Excel."
       },
-      "foreignCurrency": "Aquestes operacions són en dòlars o en una altra moneda. La declaració necessita cada import en euros al canvi del seu dia, i encara no ho fem. Fes servir un fitxer amb els imports en euros."
+      "foreignCurrency": "Hi ha operacions o dividends en dòlars o en una altra moneda. La declaració necessita cada import en euros al canvi del seu dia, i encara no ho fem. Fes servir un fitxer amb els imports en euros."
     },
     "review": {
       "title": "Això és el que hem trobat del {{year}}",
@@ -1642,6 +1712,7 @@
   "footer": {
     "about": "Sobre nosaltres",
     "privacy": "Privacitat",
+    "security": "Seguretat",
     "terms": "Legal",
     "xAria": "TrimmTrack a X",
     "disclaimer": "Avís legal"

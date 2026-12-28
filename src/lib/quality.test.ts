@@ -378,13 +378,13 @@ describe("edge headers", () => {
 
 describe("trust pages", () => {
   it("are routed in all three languages from one slug table", () => {
-    for (const id of ["about", "privacy", "terms"] as const) {
+    for (const id of ["about", "privacy", "security", "terms"] as const) {
       for (const l of ["ca", "es", "en"] as const) {
         expect(ROUTE_SLUGS[id][l].startsWith("/")).toBe(true);
       }
     }
     const app = read("src/App.tsx");
-    for (const id of ["about", "privacy", "terms"]) {
+    for (const id of ["about", "privacy", "security", "terms"]) {
       expect(app).toContain(`ROUTE_SLUGS.${id}[locale]`);
     }
   });
