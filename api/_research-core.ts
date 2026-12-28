@@ -109,6 +109,31 @@ async function fetchBlocks(
   return out;
 }
 
+/** The charts an article carries, for its card in the listing: at most two. */
+export function chartsOf(blocks: any[]): string[] {
+  return blocks
+    .filter((b) => b?.type === "image")
+    .map((b) => b.image?.file?.url ?? b.image?.external?.url)
+    .filter(Boolean)
+    .slice(0, 2);
+}
+
+/**
+ * The published rows are two things: articles, and notes about one company that
+ * are read on its own page. Only an article has a slug; a note listed as one was
+ * a card that led nowhere.
+ */
+export function splitRows(rows: any[]): { articles: any[]; companies: string[] } {
+  const articles: any[] = [];
+  const companies = new Set<string>();
+  for (const p of rows) {
+    const m = readProps(p.properties);
+    if (m.slug.trim()) articles.push(p);
+    else if (m.ticker.trim()) companies.add(m.ticker.trim().toUpperCase());
+  }
+  return { articles, companies: [...companies] };
+}
+
 export async function handleResearch(req: VercelRequest, res: VercelResponse) {
   // Public, cacheable content — edge-cached but with a short TTL so edits made
   // in Notion (publish an article, change a cover) show up within minutes
@@ -221,8 +246,15 @@ export async function handleResearch(req: VercelRequest, res: VercelResponse) {
       sorts: [{ property: "PublishedAt", direction: "descending" }],
       page_size: 100,
     });
-    const articles = (q.results ?? []).map((p: any) => {
+    const rows = splitRows(q.results ?? []);
+    const articles = await Promise.all(rows.articles.map(async (p: any) => {
       const m = readProps(p.properties);
+      // One call per article, top level only. A failure costs the card its
+      // charts, not the page its list.
+      const charts = await notion.blocks.children
+        .list({ block_id: p.id, page_size: 100 })
+        .then((r: any) => chartsOf(r.results ?? []))
+        .catch(() => []);
       // Drop the heavy/irrelevant fields for the listing.
       return {
         slug: m.slug,
@@ -232,9 +264,10 @@ export async function handleResearch(req: VercelRequest, res: VercelResponse) {
         publishedAt: m.publishedAt,
         tags: m.tags,
         coverImage: coverOf(p, m),
+        charts,
       };
-    });
-    res.status(200).end(JSON.stringify({ ok: true, articles }));
+    }));
+    res.status(200).end(JSON.stringify({ ok: true, articles, companies: rows.companies }));
   } catch (e) {
     // Never 500 a public content page — return empty and let the UI show a
     // friendly state.

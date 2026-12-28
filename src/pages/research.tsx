@@ -1,14 +1,18 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { useLocale } from "@/components/LocaleLink";
+import { LocaleLink, useLocale } from "@/components/LocaleLink";
 import { withLocale } from "@/lib/locale";
 import { articleCardCopy, resolveArticleLocale } from "@/lib/research-locales";
 
 import { useTranslation } from "react-i18next";
-import { getResearchList, type ResearchCard } from "@/lib/research";
+import { getResearchList, type ResearchList } from "@/lib/research";
+import tickers from "@/data/tickers.json";
+import { ZoomImage } from "@/components/ZoomImage";
 import { PageBand, PageBody } from "@/components/PageBand";
 import { ResearchWordmark } from "@/components/Logo";
 import { useSeo } from "@/lib/seo";
+
+const COMPANY_NAMES = new Map(tickers.map((c) => [c.symbol, c.name]));
 
 const DATE_LOCALES: Record<string, string> = {
   ca: "ca-ES",
@@ -52,7 +56,11 @@ export function TagPill({ tag }: { tag: string }) {
 export function ResearchPage() {
   const { t, i18n } = useTranslation();
   const locale = useLocale();
-  const [articles, setArticles] = useState<ResearchCard[] | null>(null);
+  const [list, setList] = useState<ResearchList | null>(null);
+  // Pictures whose link has run out.
+  const [failed, setFailed] = useState<string[]>([]);
+  const articles = list?.articles ?? null;
+  const companies = (list?.companies ?? []).filter((c) => COMPANY_NAMES.has(c));
 
   useSeo({
     title: t("seo.researchTitle"),
@@ -62,7 +70,7 @@ export function ResearchPage() {
   useEffect(() => {
     let cancelled = false;
     getResearchList().then((a) => {
-      if (!cancelled) setArticles(a);
+      if (!cancelled) setList(a);
     });
     return () => {
       cancelled = true;
@@ -84,7 +92,7 @@ export function ResearchPage() {
           {t("research.empty")}
         </div>
       ) : (
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid items-start gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {articles.map((a) => {
             // Link straight to the language the article is actually written in.
             // Linking to the current locale's path would send every reader (and
@@ -92,11 +100,12 @@ export function ResearchPage() {
             // articles exist in English only.
             const written = resolveArticleLocale(a.slug, locale) ?? locale;
             const card = articleCardCopy(a.slug, locale);
+            const title = card?.title ?? a.title;
+            const charts = (a.charts ?? []).filter((c) => !failed.includes(c));
             return (
-            <Link
+            <div
               key={a.slug}
-              to={withLocale(`/research/${a.slug}`, written)}
-              className="card rise group flex flex-col hover:border-brand-400 sm:p-5"
+              className="card rise group relative flex flex-col hover:border-brand-400 sm:p-5"
             >
               {a.coverImage && (
                 <img
@@ -119,11 +128,28 @@ export function ResearchPage() {
                 )}
               </div>
               <h2 className="mt-2 text-lg font-semibold text-slate-900 group-hover:text-brand-700">
-                {card?.title ?? a.title}
+                {/* Covers the card, so all of it opens the article except the charts. */}
+                <Link to={withLocale(`/research/${a.slug}`, written)} className="after:absolute after:inset-0 after:rounded-xl">
+                  {title}
+                </Link>
               </h2>
               <p className="mt-1 flex-1 text-sm leading-relaxed text-slate-600">
                 {card?.excerpt ?? a.summary}
               </p>
+              {charts.length > 0 && (
+                <div className="relative z-10 mt-4 flex gap-2">
+                  {charts.map((c) => (
+                    <ZoomImage
+                      key={c}
+                      src={c}
+                      alt={title}
+                      onError={() => setFailed((f) => [...f, c])}
+                      className="min-w-0 flex-1 p-1.5"
+                      imgClassName="h-32 w-full object-contain"
+                    />
+                  ))}
+                </div>
+              )}
               {/* Translated card, untranslated article: say which language the
                   reader is about to land in instead of surprising them. */}
               {written !== locale && (
@@ -141,10 +167,25 @@ export function ResearchPage() {
               <span className="mt-4 text-sm font-medium text-brand-700">
                 {t("research.read")} →
               </span>
-            </Link>
+            </div>
             );
           })}
         </div>
+      )}
+      {companies.length > 0 && (
+        <section className="mt-14">
+          <h2 className="section-title">{t("research.notesTitle")}</h2>
+          <p className="mt-1 max-w-2xl text-sm text-slate-600">{t("research.notesBody")}</p>
+          <ul className="mt-5 flex flex-wrap gap-2">
+            {companies.map((c) => (
+              <li key={c}>
+                <LocaleLink to={`/explore/${c.toLowerCase()}`} className="chip">
+                  {COMPANY_NAMES.get(c)}
+                </LocaleLink>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
       </PageBody>
     </>

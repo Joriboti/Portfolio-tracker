@@ -331,6 +331,8 @@
     "read": "Llegir anàlisi",
     "loadingArticle": "Carregant anàlisi…",
     "notFound": "No hem trobat aquesta anàlisi.",
+    "notesTitle": "Notes sobre empreses",
+    "notesBody": "Els punts forts i els riscos de cada una, al costat dels seus gràfics i xifres.",
     "backToAll": "Totes les anàlisis",
     "fallbackTitle": "Anàlisi | TrimmTrack",
     "ctaTitle": "Segueix {{name}} a TrimmTrack",

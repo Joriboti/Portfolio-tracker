@@ -14,10 +14,10 @@ import { money, percent } from "./format";
 const MONTHS = 24;
 const POSITIONS = [
   { ticker: "GOOGL", cost: 5_600, value: 7_010, color: "#e76b1c", bought: 24, path: [0, 0.3, -0.35, 0.1, 0.55, 0.4, 1] },
-  { ticker: "NVDA", cost: 4_000, value: 6_120, color: "#f5ac6e", bought: 20, path: [0, 0.4, 0.15, 0.7, 0.45, 0.85, 1] },
-  { ticker: "MSFT", cost: 4_100, value: 4_980, color: "#b0450f", bought: 15, path: [0, -0.5, 0.3, 0.8, 0.5, 1] },
-  { ticker: "ASML", cost: 3_900, value: 3_740, color: "#dcc08e", bought: 10, path: [0, -2, -4, 1.5, 1] },
-  { ticker: "AAPL", cost: 2_760, value: 3_010, color: "#8f7a5c", bought: 5, path: [0, 0.8, -0.6, 1] },
+  { ticker: "NVDA", cost: 4_000, value: 6_120, color: "#4a97dd", bought: 20, path: [0, 0.4, 0.15, 0.7, 0.45, 0.85, 1] },
+  { ticker: "MSFT", cost: 4_100, value: 4_980, color: "#d95a87", bought: 15, path: [0, -0.5, 0.3, 0.8, 0.5, 1] },
+  { ticker: "ASML", cost: 3_900, value: 3_740, color: "#c9940f", bought: 10, path: [0, -2, -4, 1.5, 1] },
+  { ticker: "AAPL", cost: 2_760, value: 3_010, color: "#25a48c", bought: 5, path: [0, 0.8, -0.6, 1] },
 ];
 type Position = (typeof POSITIONS)[number];
 
