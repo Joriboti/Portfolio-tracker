@@ -22,6 +22,7 @@ const ForecastPage = lazy(() => import("@/pages/forecast").then((m) => ({ defaul
 const FifoCalculatorPage = lazy(() => import("@/pages/calculadora-fifo").then((m) => ({ default: m.FifoCalculatorPage })));
 const RadiografiaPage = lazy(() => import("@/pages/radiografia").then((m) => ({ default: m.RadiografiaPage })));
 const TaxesPage = lazy(() => import("@/pages/taxes").then((m) => ({ default: m.TaxesPage })));
+const AnnualTaxReportPage = lazy(() => import("@/pages/annual-tax-report").then((m) => ({ default: m.AnnualTaxReportPage })));
 const VerifyPage = lazy(() => import("@/pages/verify").then((m) => ({ default: m.VerifyPage })));
 const DisclaimerPage = lazy(() => import("@/pages/disclaimer").then((m) => ({ default: m.DisclaimerPage })));
 const ResearchPage = lazy(() => import("@/pages/research").then((m) => ({ default: m.ResearchPage })));
@@ -87,6 +88,7 @@ function publicRoutes(locale: Locale) {
     <Route key={k("fifo")} path={at(ROUTE_SLUGS.fifo[locale])} element={<FifoPageFor locale={locale} />} />,
     <Route key={k("xray")} path={at(ROUTE_SLUGS.xray[locale])} element={<RadiografiaPage />} />,
     <Route key={k("taxes")} path={at("/taxes")} element={<TaxesPage />} />,
+    <Route key={k("annualReport")} path={at(ROUTE_SLUGS.annualReport[locale])} element={<AnnualTaxReportPage />} />,
     <Route key={k("about")} path={at(ROUTE_SLUGS.about[locale])} element={<TrustPage id="about" locale={locale} />} />,
     <Route key={k("privacy")} path={at(ROUTE_SLUGS.privacy[locale])} element={<TrustPage id="privacy" locale={locale} />} />,
     <Route key={k("terms")} path={at(ROUTE_SLUGS.terms[locale])} element={<TrustPage id="terms" locale={locale} />} />,

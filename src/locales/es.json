@@ -125,7 +125,8 @@
       "gain": "Ganancia que tributa, sin comisiones",
       "shares": "Acciones vendidas",
       "price": "Precio de venta",
-      "open": "Continúa con estas operaciones"
+      "open": "Continúa con estas operaciones",
+      "report": "Mira el informe anual con todas las ventas"
     },
     "xray": {
       "title": "Diez acciones pueden comportarse como tres",
@@ -979,7 +980,9 @@
       "xray": "Haz la radiografía de esta cartera",
       "xrayDesc": "Nota de diversificación, exposición por región y riesgos ocultos.",
       "taxes": "Prepara la declaración de la renta",
-      "taxesDesc": "Ganancias FIFO y dividendos, para quien declara en España."
+      "taxesDesc": "Ganancias FIFO y dividendos, para quien declara en España.",
+      "report": "Haz el informe anual",
+      "reportDesc": "Ventas, dividendos, retenciones y comisiones de un año, en Excel, PDF o Word."
     },
     "carry": {
       "ask_one": "En este navegador hay una cartera con 1 posición, hecha sin iniciar sesión. ¿Quieres añadir sus compras y ventas a tu cuenta?",
@@ -1143,7 +1146,8 @@
       "crypto-regime": "Has vendido criptomonedas ({{detail}}): tributan igualmente como ganancias y pérdidas patrimoniales (FIFO), pero revisa su régimen específico.",
       "withholding-over-treaty": "Te han retenido {{detail}} € más del 15% que permite el convenio: ese exceso no se deduce en la Renta, se reclama al país de origen.",
       "no-w8ben-hint": "Si son valores de EE. UU., presenta el formulario W-8BEN a tu bróker para que la retención baje del 30% al 15%.",
-      "undated-events": "{{detail}} operaciones sin fecha no se han podido asignar a ningún ejercicio y han quedado fuera. Añade las fechas al Excel para incluirlas."
+      "undated-events": "{{detail}} operaciones sin fecha no se han podido asignar a ningún ejercicio y han quedado fuera. Añade las fechas al Excel para incluirlas.",
+      "unknown-cost": "No se conoce el coste de {{detail}}: ni las compras ni el resultado están en tus datos. Esas ventas no cuentan en las cifras de arriba. Añade las compras."
     },
     "disclaimer": "TrimmTrack no es un asesor fiscal y este informe es solo orientativo y educativo: no constituye asesoramiento fiscal ni jurídico. Verifica siempre los importes y las casillas en Renta Web o con un profesional.",
     "whatTitle": "¿Qué hace este asistente?",
@@ -1177,6 +1181,150 @@
     },
     "short": "Asistente de impuestos",
     "progressLabel": "Progreso"
+  },
+  "annualReport": {
+    "short": "Informe anual",
+    "h1": "Informe fiscal anual de tus inversiones",
+    "seoTitle": "Informe fiscal anual de inversiones en Excel, PDF o Word | TrimmTrack",
+    "seoDesc": "Un año de inversiones en un documento: ventas con ganancias y pérdidas FIFO, dividendos, retenciones y comisiones. En Excel, PDF o Word. No presenta la declaración.",
+    "lead": "Todo lo que has vendido y cobrado en un año, en un solo documento: ganancias y pérdidas, dividendos, retenciones y comisiones. Descárgalo en Excel, PDF o Word. Es un resumen de tus datos. No presenta la declaración ni es asesoramiento fiscal.",
+    "source": {
+      "label": "Haz el tuyo",
+      "portfolio": "Usar mi cartera",
+      "signIn": "Inicia sesión para usar tu cartera",
+      "file": "Subir un Excel o CSV",
+      "trial": "Usar la cartera de este navegador",
+      "sample": "Volver al ejemplo",
+      "fileHint": "El archivo se lee en tu navegador. No se sube a ningún sitio.",
+      "loadError": "No hemos podido cargar tu cartera. Inténtalo de nuevo.",
+      "fileError": "No hemos podido leer este archivo.",
+      "empty": "No hemos encontrado ventas, dividendos ni intereses con fecha, y no hay ningún año que resumir."
+    },
+    "yourData": "Tus datos",
+    "sampleBanner": "Esto es un ejemplo con operaciones inventadas, para que veas lo que obtendrás.",
+    "yearLabel": "Año",
+    "currencyLabel": "El archivo no dice en qué moneda está. Los precios están en",
+    "netLabel": "Resultado neto de las ventas de {{year}}",
+    "stats": {
+      "gains": "Ganancias",
+      "losses": "Pérdidas",
+      "dividends": "Dividendos recibidos",
+      "withholding": "Retenciones",
+      "fees": "Comisiones"
+    },
+    "download": {
+      "title": "Descarga este informe",
+      "sampleTitle": "Descarga el ejemplo",
+      "hint": "Los tres llevan las mismas cifras, los avisos y las reglas aplicadas.",
+      "error": "No se ha podido crear el archivo. Inténtalo de nuevo."
+    },
+    "wizard": {
+      "title": "El año en un documento",
+      "body": "Las mismas ventas, con dividendos, retenciones y comisiones, para guardarlo o pasárselo a tu gestor.",
+      "link": "Qué es el informe anual"
+    },
+    "docTitle": "Informe de inversiones {{year}}",
+    "sampleLabel": "EJEMPLO: cifras inventadas",
+    "fileSlug": "informe-anual",
+    "sampleSlug": "ejemplo",
+    "missing": "No está en los datos",
+    "knownOf": "consta en {{known}} de {{of}}",
+    "severalDates": "Varias fechas",
+    "total": "Total",
+    "summaryTitle": "Resumen",
+    "salesTitle": "Ventas",
+    "dividendsTitle": "Dividendos",
+    "rows": {
+      "proceeds": "Recibido por las ventas",
+      "cost": "Lo que habían costado esas acciones",
+      "gains": "Ganancias",
+      "losses": "Pérdidas",
+      "net": "Resultado neto",
+      "dividends": "Dividendos recibidos",
+      "gross": "Dividendos antes de impuestos",
+      "withholding": "Retenciones sobre dividendos",
+      "interest": "Intereses",
+      "fees": "Comisiones del año (ya incluidas en las cifras de arriba)"
+    },
+    "columns": {
+      "concept": "Concepto",
+      "amount": "Importe",
+      "coverage": "Cobertura",
+      "stock": "Acción",
+      "bought": "Compra",
+      "sold": "Venta",
+      "shares": "Acciones",
+      "proceeds": "Recibido",
+      "cost": "Coste",
+      "saleFee": "Comisión",
+      "result": "Resultado",
+      "paid": "Cobrado el",
+      "gross": "Bruto",
+      "withholding": "Retenido",
+      "received": "Recibido"
+    },
+    "notesTitle": "Revísalo antes de usarlo",
+    "notes": {
+      "unknownCost": "Ventas sin coste en tus datos: {{n}} ({{list}}). Aparecen en la lista, pero los totales no las cuentan.",
+      "recordedCost": "Ventas sin sus compras en tus datos: {{n}} ({{list}}). El resultado es el que tienes escrito y no lo hemos podido comprobar.",
+      "differs": "Ventas con un resultado distinto en tus datos: {{n}} ({{list}}). El informe usa el calculado a partir de las compras.",
+      "yearOnly": "Ventas con año pero sin día en el archivo: {{n}} ({{list}}).",
+      "undated": "Ventas, dividendos o intereses sin fecha: {{n}}. No se pueden situar en ningún año y quedan fuera.",
+      "fees": "Las comisiones constan en {{n}} de {{of}} operaciones del año. El resto no está en tus datos, y eso no significa que fuera cero.",
+      "withholding": "La retención consta en {{n}} de {{of}} dividendos. El resto no está en tus datos, y eso no significa que fuera cero.",
+      "noDividends": "No hay dividendos en tus datos. Si has cobrado alguno, añádelo: aquí no los estimamos.",
+      "dividendsInEuros": "Los dividendos e intereses que no indican moneda se leen en euros.",
+      "currencies": "Hay importes en {{list}}. Se muestran por separado y nunca se suman entre sí.",
+      "inProgress": "El año aún no ha terminado y el informe es provisional.",
+      "dropped": "Estas posiciones no cupieron sin cuenta y aquí faltan: {{list}}.",
+      "splitsUnclear": "No sabemos si estas cantidades de acciones son de antes o de después de un split: {{list}}. Comprueba su coste.",
+      "excludedRows": "Las filas que tenías marcadas con color en el archivo han quedado fuera: {{list}}."
+    },
+    "methodTitle": "Cómo se calculan las cifras",
+    "method": {
+      "fifo": "Las primeras acciones compradas son las primeras vendidas (FIFO). Si una fila del archivo tiene la compra y su venta, se usa esa compra. Si las compras no están, se usa el resultado escrito en tus datos.",
+      "year": "Cuenta el año natural, del 1 de enero al 31 de diciembre, según la fecha de cada venta y cobro.",
+      "countries": "No aplica ninguna otra norma de ningún país: ni límites a las pérdidas, ni mínimos, ni tipos impositivos. Hay países que no usan FIFO. El Reino Unido, por ejemplo, tiene reglas propias y un coste medio.",
+      "currency": "Los importes se quedan en la moneda de tus datos. No se convierte nada.",
+      "splits": "Si ha habido un split entre una compra y su venta, comprueba que las dos cuenten las acciones igual."
+    },
+    "disclaimer": "Este informe resume los datos que aportas. No es una declaración, ni un servicio para presentarla, ni asesoramiento fiscal. Contrástalo con los documentos de tu bróker o con un profesional.",
+    "guide": {
+      "whatTitle": "Qué contiene el informe",
+      "what": "Para el año que elijas, cada venta con la fecha de compra, lo que recibiste, lo que habían costado las acciones, la comisión y el resultado. Después, cada dividendo, antes y después de impuestos si tus datos lo dicen. Un resumen suma ganancias, pérdidas, dividendos, retenciones, intereses y comisiones.",
+      "missingTitle": "Cuando falta algún dato",
+      "missing": "Muchos archivos de brókeres no traen las comisiones o las retenciones. Entonces el informe dice «No está en los datos» en lugar de poner un cero, e indica cuántas operaciones o dividendos cubre cada total. Puedes añadir esas columnas a tu Excel: «Comisión compra» y «Comisión venta» junto a las operaciones, «Retención» y «Bruto» junto a los dividendos.",
+      "spainTitle": "Si declaras en España",
+      "spain": "El asistente de impuestos va un paso más allá y relaciona las cifras con las casillas de la Renta.",
+      "spainLink": "Abrir el asistente de impuestos"
+    },
+    "faqTitle": "Preguntas frecuentes",
+    "faq": {
+      "file": {
+        "q": "¿TrimmTrack presenta mi declaración?",
+        "a": "No. Te da un resumen que os ayuda, a ti o a tu gestor, a prepararla. La declaración la presentas tú."
+      },
+      "countries": {
+        "q": "¿Para qué país sirve?",
+        "a": "El resumen usa FIFO y el año natural, sin las normas propias de ningún país. Si el tuyo usa otro método, como el coste medio del Reino Unido, las ganancias pueden ser distintas."
+      },
+      "formats": {
+        "q": "¿En qué formatos lo puedo descargar?",
+        "a": "Excel, con importes y fechas como números de verdad para que puedas trabajar con ellos, PDF y Word. Los tres tienen el mismo contenido."
+      },
+      "privacy": {
+        "q": "¿Se sube mi archivo?",
+        "a": "No. El archivo que elijas aquí se lee en tu navegador, y el informe también se crea ahí. Si usas la cartera guardada en tu cuenta, se lee de tu cuenta."
+      },
+      "price": {
+        "q": "¿Necesito una cuenta?",
+        "a": "No. Puedes subir un archivo o usar la cartera guardada en este navegador. Es gratis."
+      }
+    },
+    "ctaTitle": "Ten listo el informe del próximo año",
+    "ctaBody": "Guarda tus operaciones y dividendos en TrimmTrack y vuelve para descargar el año.",
+    "ctaPrimary": "Construye tu cartera",
+    "ctaSecondary": "Calculadora FIFO"
   },
   "verify": {
     "seoTitle": "Verifica una cartera | TrimmTrack",

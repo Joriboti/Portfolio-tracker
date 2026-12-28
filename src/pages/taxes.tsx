@@ -18,6 +18,9 @@ import { SheetLinkImport } from "@/components/SheetLinkImport";
 import { useUser } from "@/hooks/useUser";
 import { useSeo } from "@/lib/seo";
 import { formatMoney } from "@/lib/currency";
+import { ReportDownloads } from "@/components/ReportDownloads";
+import { computeAnnualReport } from "@/lib/tax/annual-report";
+import { buildReportDoc } from "@/lib/tax/report-doc";
 import {
   TAX_COUNTRIES,
   ES_AVAILABLE_YEARS,
@@ -134,6 +137,14 @@ export function TaxesPage() {
     [yearDividends],
   );
 
+  const annual = useMemo(
+    () =>
+      data && step === "report"
+        ? buildReportDoc(computeAnnualReport(data, year, { excluded }), t, numLocale)
+        : null,
+    [data, step, year, excluded, t, numLocale],
+  );
+
   const report = useMemo<EsTaxReport | null>(() => {
     if (!data || step !== "report") return null;
     return computeEsReport({
@@ -239,6 +250,9 @@ export function TaxesPage() {
                 {t("fifoPage.h1")}
               </LocaleLink>
             )}
+            <LocaleLink to="/informe-fiscal-anual" className="arrow-link block w-fit text-brand-300 print:hidden">
+              {t("annualReport.h1")}
+            </LocaleLink>
           </>
         }
       >
@@ -519,13 +533,13 @@ export function TaxesPage() {
                         <td className="py-2 pr-3 font-medium text-slate-900">{s.ticker}</td>
                         <td className="py-2 pr-3 text-slate-500">{s.sellDate}</td>
                         <td className="py-2 pr-3 text-right tabular-nums">{eur(s.proceeds)}</td>
-                        <td className="py-2 pr-3 text-right tabular-nums">{eur(s.cost)}</td>
+                        <td className="py-2 pr-3 text-right tabular-nums">{s.basis === "unknown" ? "—" : eur(s.cost)}</td>
                         <td
                           className={`py-2 text-right font-medium tabular-nums ${
                             s.gain >= 0 ? "text-emerald-600" : "text-rose-600"
                           }`}
                         >
-                          {eur(s.gain)}
+                          {s.basis === "unknown" ? "—" : eur(s.gain)}
                         </td>
                       </tr>
                     ))}
@@ -755,6 +769,17 @@ export function TaxesPage() {
                     </li>
                   ))}
                 </ul>
+              </div>
+            )}
+
+            {annual && (
+              <div className={`mt-10 border-t ${HAIR} pt-6 print:hidden`}>
+                <h3 className="font-display text-lg text-slate-900">{t("annualReport.wizard.title")}</h3>
+                <p className="mt-1.5 text-sm text-slate-600">{t("annualReport.wizard.body")}</p>
+                <ReportDownloads doc={annual} className="mt-4" />
+                <LocaleLink to="/informe-fiscal-anual" className="arrow-link mt-4 inline-block text-sm text-brand-700">
+                  {t("annualReport.wizard.link")}
+                </LocaleLink>
               </div>
             )}
 

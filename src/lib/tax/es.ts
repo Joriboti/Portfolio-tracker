@@ -13,6 +13,7 @@ import type {
   SaleEvent,
   TaxWarning,
 } from "./types";
+import { disposalsFrom } from "./disposals";
 import { ES_YEARS, type EsYearConfig } from "./es-config";
 
 export const EMPTY_ES_ANSWERS: EsAnswers = {
@@ -36,41 +37,28 @@ export function isCryptoTicker(ticker: string): boolean {
 }
 
 /**
- * Realized disposals from the Excel row pairing: each row is a buy lot with an
- * optional sale of part of that lot, so the cost basis of a sale is the row's
- * own buy price — consistent with how the rest of the app books realized P&L.
- * Rows whose prices are missing fall back to the sheet's "Resultat" column.
+ * Every sale with its cost, in book currency. A sale whose cost nobody knows
+ * comes with `basis: "unknown"` and zeros: computeEsReport leaves it out and
+ * says so.
  */
 export function salesFromTransactions(txns: Transaction[]): SaleEvent[] {
-  const sales: SaleEvent[] = [];
-  for (const t of txns) {
-    const shares = t.sellShares ?? 0;
-    if (shares <= 0) continue;
-    const proceeds =
-      t.sellValue ?? (t.sellPrice != null ? shares * t.sellPrice : null);
-    const unitCost =
-      t.buyPrice ??
-      (t.buyValue != null && t.shares > 0 ? t.buyValue / t.shares : null);
-    const cost = unitCost != null ? shares * unitCost : null;
-    const gain =
-      proceeds != null && cost != null ? proceeds - cost : (t.result ?? 0);
-    sales.push({
-      ticker: t.ticker.trim().toUpperCase(),
-      sellDate: t.sellDate,
-      shares,
-      proceeds: proceeds ?? (cost != null ? cost + gain : gain),
-      cost: cost ?? 0,
-      gain,
-    });
-  }
-  return sales;
+  return disposalsFrom(txns).map((d) => ({
+    ticker: d.ticker,
+    sellDate: d.sellDate,
+    shares: d.shares,
+    proceeds: d.proceeds ?? d.gain ?? 0,
+    cost: d.cost ?? 0,
+    gain: d.gain ?? 0,
+    basis: d.basis,
+  }));
 }
 
 export function dividendsToIncome(dividends: Dividend[]): IncomeEvent[] {
   return dividends.map((d) => ({
     ticker: d.ticker.trim().toUpperCase(),
     date: d.date,
-    amount: d.amount,
+    // The return declares what was paid before tax, when the data has it.
+    amount: d.gross ?? d.amount + (d.withholding ?? 0),
   }));
 }
 
@@ -172,9 +160,10 @@ export function computeEsReport(input: EsInput): EsTaxReport {
     allSales,
     input.year,
   );
-  const yearSales = rawYearSales.filter(
+  const chosenSales = rawYearSales.filter(
     (_, i) => !input.excludedSaleIdx?.has(i),
   );
+  const yearSales = chosenSales.filter((s) => s.basis !== "unknown");
   const { inYear: yearDividends, undated: undatedDivs } = inExercise(
     dividendsToIncome(input.dividends),
     input.year,
@@ -189,6 +178,11 @@ export function computeEsReport(input: EsInput): EsTaxReport {
       code: "undated-events",
       detail: String(undatedSales.length + undatedDivs.length + undatedInts.length),
     });
+  }
+
+  if (yearSales.length < chosenSales.length) {
+    const without = chosenSales.filter((s) => s.basis === "unknown").map((s) => s.ticker);
+    warnings.push({ code: "unknown-cost", detail: [...new Set(without)].join(", ") });
   }
 
   // --- G&P on transmissions ---------------------------------------------

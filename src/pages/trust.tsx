@@ -111,6 +111,10 @@ const CA: Record<TrustId, Copy> = {
             <li>
               <LocaleLink to="/taxes" className="text-brand-700 hover:underline">
                 Esborrany fiscal
+              </LocaleLink>
+              ,{" "}
+              <LocaleLink to={ROUTE_SLUGS.annualReport.ca} className="text-brand-700 hover:underline">
+                informe fiscal anual
               </LocaleLink>{" "}
               i{" "}
               <LocaleLink to={ROUTE_SLUGS.fifo.ca} className="text-brand-700 hover:underline">
@@ -284,7 +288,7 @@ const CA: Record<TrustId, Copy> = {
               enlloc: per saber els preus només s'envien els símbols de les empreses. La cartera
               sense compte (fins a 15 posicions) es desa al teu navegador
               (<code>localStorage</code>) i s'hi queda fins que l'esborres des del panell o
-              inicies sessió i la passes al teu compte. L'esborrany fiscal i la calculadora FIFO també
+              inicies sessió i la passes al teu compte. L'esborrany fiscal, l'informe anual i la calculadora FIFO també
               calculen en local.
             </p>
             <p>
@@ -504,6 +508,10 @@ const ES: Record<TrustId, Copy> = {
             <li>
               <LocaleLink to="/taxes" className="text-brand-700 hover:underline">
                 Borrador fiscal
+              </LocaleLink>
+              ,{" "}
+              <LocaleLink to={ROUTE_SLUGS.annualReport.es} className="text-brand-700 hover:underline">
+                informe fiscal anual
               </LocaleLink>{" "}
               y{" "}
               <LocaleLink to={ROUTE_SLUGS.fifo.es} className="text-brand-700 hover:underline">
@@ -675,7 +683,7 @@ const ES: Record<TrustId, Copy> = {
               ningún sitio: para saber los precios solo se envían los símbolos de las empresas. La
               cartera sin cuenta (hasta 15 posiciones) se guarda en tu navegador
               (<code>localStorage</code>) y sigue ahí hasta que la borras desde el panel o inicias
-              sesión y la pasas a tu cuenta. El borrador fiscal y la calculadora FIFO también
+              sesión y la pasas a tu cuenta. El borrador fiscal, el informe anual y la calculadora FIFO también
               calculan en local.
             </p>
             <p>
@@ -893,6 +901,10 @@ const EN: Record<TrustId, Copy> = {
             <li>
               <LocaleLink to="/taxes" className="text-brand-700 hover:underline">
                 Tax draft
+              </LocaleLink>
+              ,{" "}
+              <LocaleLink to={ROUTE_SLUGS.annualReport.en} className="text-brand-700 hover:underline">
+                annual tax report
               </LocaleLink>{" "}
               and{" "}
               <LocaleLink to={ROUTE_SLUGS.fifo.en} className="text-brand-700 hover:underline">
@@ -1062,7 +1074,7 @@ const EN: Record<TrustId, Copy> = {
               uploaded anywhere: only the company symbols are sent, to look up prices. The no-account
               portfolio (up to 15 positions) is stored in your browser (<code>localStorage</code>)
               and stays there until you delete it from the dashboard or sign in and move it to your
-              account. The tax draft and the FIFO calculator also
+              account. The tax draft, the annual report and the FIFO calculator also
               compute locally.
             </p>
             <p>

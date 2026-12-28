@@ -125,7 +125,8 @@
       "gain": "Taxable gain, before fees",
       "shares": "Shares sold",
       "price": "Sale price",
-      "open": "Continue with these trades"
+      "open": "Continue with these trades",
+      "report": "See the annual report with all your sales"
     },
     "xray": {
       "title": "Ten stocks can behave like three",
@@ -979,7 +980,9 @@
       "xray": "X-ray this portfolio",
       "xrayDesc": "Diversification grade, exposure by region and hidden risks.",
       "taxes": "Prepare the Spanish tax return",
-      "taxesDesc": "FIFO gains and dividends, for investors who file in Spain."
+      "taxesDesc": "FIFO gains and dividends, for investors who file in Spain.",
+      "report": "Make the annual report",
+      "reportDesc": "Sales, dividends, withholding tax and fees of a year, in Excel, PDF or Word."
     },
     "carry": {
       "ask_one": "This browser has a portfolio with 1 position, made without signing in. Do you want to add its buys and sells to your account?",
@@ -1143,7 +1146,8 @@
       "crypto-regime": "You sold crypto ({{detail}}): it's taxed the same way as capital gains (FIFO), but review its specific regime.",
       "withholding-over-treaty": "You were withheld €{{detail}} beyond the 15% the treaty allows: that excess isn't creditable in the return — it's reclaimed from the source country.",
       "no-w8ben-hint": "For US securities, file a W-8BEN with your broker so the withholding drops from 30% to 15%.",
-      "undated-events": "{{detail}} undated operations couldn't be assigned to any tax year and were left out. Add the dates to the Excel to include them."
+      "undated-events": "{{detail}} undated operations couldn't be assigned to any tax year and were left out. Add the dates to the Excel to include them.",
+      "unknown-cost": "No cost is known for {{detail}}: neither the purchases nor the result are in your data. Those sales are left out of the figures above. Add the purchases."
     },
     "disclaimer": "TrimmTrack is not a tax advisor and this report is orientative and educational only: it is not tax or legal advice. Always verify amounts and boxes in Renta Web or with a professional.",
     "whatTitle": "What does this assistant do?",
@@ -1177,6 +1181,150 @@
     },
     "short": "Tax assistant",
     "progressLabel": "Progress"
+  },
+  "annualReport": {
+    "short": "Annual report",
+    "h1": "Annual tax report for your investments",
+    "seoTitle": "Annual investment tax report in Excel, PDF or Word | TrimmTrack",
+    "seoDesc": "One year of your investments on paper: sales with FIFO gains and losses, dividends, withholding tax and fees. Export to Excel, PDF or Word. Not a filing service.",
+    "lead": "Everything you sold and earned in a year, in one document: gains and losses, dividends, tax withheld and fees. Download it in Excel, PDF or Word. It is a summary of your own data. It does not file your return and it is not tax advice.",
+    "source": {
+      "label": "Make yours",
+      "portfolio": "Use my portfolio",
+      "signIn": "Sign in to use your portfolio",
+      "file": "Upload an Excel or CSV",
+      "trial": "Use the portfolio in this browser",
+      "sample": "Back to the sample",
+      "fileHint": "The file is read in your browser. It isn't uploaded.",
+      "loadError": "We couldn't load your portfolio. Please try again.",
+      "fileError": "We couldn't read this file.",
+      "empty": "We found no sales, dividends or interest with a date, so there is no year to report on."
+    },
+    "yourData": "Your data",
+    "sampleBanner": "This is a sample with made-up trades, so you can see what you get.",
+    "yearLabel": "Year",
+    "currencyLabel": "The file doesn't say its currency. The prices are in",
+    "netLabel": "Net gain or loss on sales in {{year}}",
+    "stats": {
+      "gains": "Gains",
+      "losses": "Losses",
+      "dividends": "Dividends received",
+      "withholding": "Withholding tax",
+      "fees": "Fees"
+    },
+    "download": {
+      "title": "Download this report",
+      "sampleTitle": "Download the sample",
+      "hint": "All three carry the same figures, the notes and the rules used.",
+      "error": "The file couldn't be created. Please try again."
+    },
+    "wizard": {
+      "title": "The year in one document",
+      "body": "The same sales, plus dividends, withholding tax and fees, to keep or send to your adviser.",
+      "link": "About the annual report"
+    },
+    "docTitle": "Investment report {{year}}",
+    "sampleLabel": "SAMPLE: made-up figures",
+    "fileSlug": "annual-report",
+    "sampleSlug": "sample",
+    "missing": "Not in your data",
+    "knownOf": "known for {{known}} of {{of}}",
+    "severalDates": "Several dates",
+    "total": "Total",
+    "summaryTitle": "Summary",
+    "salesTitle": "Sales",
+    "dividendsTitle": "Dividends",
+    "rows": {
+      "proceeds": "Received from sales",
+      "cost": "What those shares had cost",
+      "gains": "Gains",
+      "losses": "Losses",
+      "net": "Net gain or loss",
+      "dividends": "Dividends received",
+      "gross": "Dividends before tax",
+      "withholding": "Withholding tax on dividends",
+      "interest": "Interest",
+      "fees": "Fees on the year's trades (already in the figures above)"
+    },
+    "columns": {
+      "concept": "Item",
+      "amount": "Amount",
+      "coverage": "Coverage",
+      "stock": "Stock",
+      "bought": "Bought",
+      "sold": "Sold",
+      "shares": "Shares",
+      "proceeds": "Received",
+      "cost": "Cost",
+      "saleFee": "Sale fee",
+      "result": "Result",
+      "paid": "Paid on",
+      "gross": "Before tax",
+      "withholding": "Withheld",
+      "received": "Received"
+    },
+    "notesTitle": "Check before you use it",
+    "notes": {
+      "unknownCost": "Sales with no cost in your data: {{n}} ({{list}}). They are listed, but the totals leave them out.",
+      "recordedCost": "Sales whose purchases aren't in your data: {{n}} ({{list}}). Their result is the one written in your data and we couldn't check it.",
+      "differs": "Sales where your data gives a different result: {{n}} ({{list}}). The report uses the one worked out from the purchases.",
+      "yearOnly": "Sales with a year but no day in your file: {{n}} ({{list}}).",
+      "undated": "Sales, dividends or interest with no date: {{n}}. They can't be placed in any year, so they are left out.",
+      "fees": "Fees are known for {{n}} of {{of}} trades of the year. The rest isn't in your data, which doesn't mean it was zero.",
+      "withholding": "Withholding tax is known for {{n}} of {{of}} dividends. The rest isn't in your data, which doesn't mean it was zero.",
+      "noDividends": "There are no dividends in your data. If you received any, add them: we don't estimate them here.",
+      "dividendsInEuros": "Dividends and interest that don't state a currency are read as euros.",
+      "currencies": "There are amounts in {{list}}. They are shown apart and never added together.",
+      "inProgress": "The year isn't over yet, so the report is provisional.",
+      "dropped": "These positions didn't fit without an account and are missing here: {{list}}.",
+      "splitsUnclear": "We couldn't tell whether these share counts are from before or after a stock split: {{list}}. Check their cost.",
+      "excludedRows": "Rows you had marked with a colour in the file were left out: {{list}}."
+    },
+    "methodTitle": "How the figures are worked out",
+    "method": {
+      "fifo": "The shares bought first are the ones sold first (FIFO). If a row of your file has a purchase and its sale, that purchase is used. If the purchases aren't there, the result written in your data is used.",
+      "year": "It covers a calendar year, from 1 January to 31 December, by the date of each sale and payment.",
+      "countries": "It applies no other rule of any country: no loss restrictions, allowances or tax rates. Some countries don't use FIFO. The United Kingdom, for example, has its own matching rules and a pooled average cost.",
+      "currency": "Amounts stay in the currency of your data. Nothing is converted.",
+      "splits": "If a stock split between a purchase and its sale, check that both use the same share count."
+    },
+    "disclaimer": "This report summarises the data you provide. It is not a tax return, a filing service or tax advice. Check it against your broker's documents or with a professional.",
+    "guide": {
+      "whatTitle": "What is in the report",
+      "what": "For the year you choose, it lists every sale with the purchase dates, what you received, what those shares had cost, the fee and the result. Then every dividend, before and after tax if your data has it. A summary adds up gains, losses, dividends, withholding tax, interest and fees.",
+      "missingTitle": "When something is missing",
+      "missing": "Many broker files leave out fees or withholding tax. The report then says “Not in your data” instead of showing a zero, and tells you how many trades or dividends each total covers. You can add those columns to your Excel: “Buy fee” and “Sell fee” next to the trades, “Withholding” and “Gross” next to the dividends.",
+      "spainTitle": "If you file in Spain",
+      "spain": "The tax assistant goes one step further and matches the figures to the boxes of the Spanish income tax return.",
+      "spainLink": "Open the Spanish tax assistant"
+    },
+    "faqTitle": "Frequently asked questions",
+    "faq": {
+      "file": {
+        "q": "Does TrimmTrack file my tax return?",
+        "a": "No. It gives you a summary to help you or your adviser prepare it. You file the return yourself, with your tax authority."
+      },
+      "countries": {
+        "q": "Which country is it for?",
+        "a": "The summary uses FIFO and the calendar year, without the specific rules of any country. If your country uses another method, such as the pooled average in the United Kingdom, the gains can be different."
+      },
+      "formats": {
+        "q": "Which formats can I export?",
+        "a": "Excel, with amounts and dates as real numbers so you can keep working on them, PDF and Word. All three have the same content."
+      },
+      "privacy": {
+        "q": "Is my file uploaded?",
+        "a": "No. The file you choose here is read in your browser, and the report is also created there. If you use the portfolio saved in your account, it is read from your account."
+      },
+      "price": {
+        "q": "Do I need an account?",
+        "a": "No. You can upload a file or use the portfolio saved in this browser. It is free."
+      }
+    },
+    "ctaTitle": "Have next year's report ready",
+    "ctaBody": "Keep your trades and dividends in TrimmTrack and come back to download the year.",
+    "ctaPrimary": "Build your portfolio",
+    "ctaSecondary": "FIFO calculator"
   },
   "verify": {
     "seoTitle": "Verify a portfolio | TrimmTrack",

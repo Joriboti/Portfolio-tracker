@@ -54,6 +54,7 @@ export const NAV_SECTIONS: NavSection[] = [
     label: "nav.groups.taxes",
     items: [
       { to: "/taxes", label: "taxes.short" },
+      { to: ROUTE_SLUGS.annualReport.ca, label: "annualReport.short" },
       { to: ROUTE_SLUGS.fifo.ca, label: "fifoPage.short" },
     ],
   },
