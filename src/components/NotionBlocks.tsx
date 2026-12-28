@@ -1,6 +1,7 @@
-import { Fragment } from "react";
+import { Fragment, useState } from "react";
 import { Link } from "react-router-dom";
 import type { NotionBlock } from "@/lib/research";
+import { ZoomImage } from "@/components/ZoomImage";
 import { useLocale } from "@/components/LocaleLink";
 import { withLocale } from "@/lib/locale";
 import { normalizeArticleLink } from "@/lib/article-links";
@@ -65,6 +66,27 @@ function imageUrl(img: any): string | null {
   return img?.file?.url ?? img?.external?.url ?? null;
 }
 
+function Figure({ url, caption }: { url: string; caption: string }) {
+  // Notion serves body images as ~1h-signed S3 URLs; if one has expired by the
+  // time it loads, the whole figure goes instead of showing a broken icon.
+  const [failed, setFailed] = useState(false);
+  if (failed) return null;
+  return (
+    <figure className="my-8">
+      <ZoomImage
+        src={url}
+        alt={caption}
+        onError={() => setFailed(true)}
+        className="p-2 shadow-sm"
+        imgClassName="mx-auto w-full rounded-lg"
+      />
+      {caption && (
+        <figcaption className="mt-2 text-center text-xs italic text-slate-400">{caption}</figcaption>
+      )}
+    </figure>
+  );
+}
+
 function Block({ block }: { block: NotionBlock }) {
   const type = block?.type;
   const data = block?.[type];
@@ -119,35 +141,7 @@ function Block({ block }: { block: NotionBlock }) {
       );
     case "image": {
       const url = imageUrl(data);
-      if (!url) return null;
-      const caption = plainText(data.caption);
-      return (
-        <figure className="my-8">
-          {/* Framed card: a padded white mat + subtle ring/shadow so charts
-              (often on a white background) read as a deliberate figure, not a
-              raw paste. */}
-          <div className="overflow-hidden rounded-xl border border-slate-200 bg-white p-2 shadow-sm ring-1 ring-slate-900/5">
-            <img
-              src={url}
-              alt={caption}
-              loading="lazy"
-              className="mx-auto w-full rounded-lg"
-              // Notion serves body images as ~1h-signed S3 URLs; if one has
-              // expired by the time it loads, hide the whole figure cleanly
-              // instead of showing a broken-image icon.
-              onError={(e) => {
-                const fig = e.currentTarget.closest("figure") as HTMLElement | null;
-                if (fig) fig.style.display = "none";
-              }}
-            />
-          </div>
-          {caption && (
-            <figcaption className="mt-2 text-center text-xs italic text-slate-400">
-              {caption}
-            </figcaption>
-          )}
-        </figure>
-      );
+      return url ? <Figure url={url} caption={plainText(data.caption)} /> : null;
     }
     case "table":
       return (

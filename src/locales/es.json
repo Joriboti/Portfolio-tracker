@@ -331,6 +331,8 @@
     "read": "Leer análisis",
     "loadingArticle": "Cargando análisis…",
     "notFound": "No hemos encontrado este análisis.",
+    "notesTitle": "Notas sobre empresas",
+    "notesBody": "Los puntos fuertes y los riesgos de cada una, junto a sus gráficos y cifras.",
     "backToAll": "Todos los análisis",
     "fallbackTitle": "Análisis | TrimmTrack",
     "ctaTitle": "Sigue a {{name}} en TrimmTrack",

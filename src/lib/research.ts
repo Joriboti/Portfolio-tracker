@@ -14,6 +14,14 @@ export interface ResearchCard {
   publishedAt: string | null;
   tags: string[];
   coverImage: string | null;
+  /** The article's own charts, for its card. Only the listing sends them. */
+  charts?: string[];
+}
+
+export interface ResearchList {
+  articles: ResearchCard[];
+  /** Companies with published notes, which are read on the company's page. */
+  companies: string[];
 }
 
 export interface ResearchArticle extends ResearchCard {
@@ -59,14 +67,19 @@ export async function getInsights(
   }
 }
 
-export async function getResearchList(): Promise<ResearchCard[]> {
+export async function getResearchList(): Promise<ResearchList> {
+  const empty: ResearchList = { articles: [], companies: [] };
   try {
     const res = await fetch("/api/fundamentals-get?research=list");
-    if (!res.ok) return [];
+    if (!res.ok) return empty;
     const data = await res.json();
-    return (data.articles ?? []) as ResearchCard[];
+    return {
+      // Without a slug there is no page to open.
+      articles: ((data.articles ?? []) as ResearchCard[]).filter((a) => a.slug),
+      companies: (data.companies ?? []) as string[],
+    };
   } catch {
-    return [];
+    return empty;
   }
 }
 

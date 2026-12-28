@@ -172,7 +172,7 @@ function RecentResearch() {
   const [articles, setArticles] = useState<ResearchCard[]>([]);
   useEffect(() => {
     let cancelled = false;
-    getResearchList().then((a) => {
+    getResearchList().then(({ articles: a }) => {
       if (!cancelled) setArticles(a.slice(0, 3));
     });
     return () => {

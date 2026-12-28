@@ -12,9 +12,12 @@ import { useTranslation } from "react-i18next";
 export function ChartModal({
   children,
   onClose,
+  wide = false,
 }: {
   children: React.ReactNode;
   onClose: () => void;
+  /** For pictures, which only gain detail with room. */
+  wide?: boolean;
 }) {
   const { t } = useTranslation();
   useEffect(() => {
@@ -32,7 +35,7 @@ export function ChartModal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="relative w-full max-w-3xl">
+      <div className={`relative w-full ${wide ? "max-w-6xl" : "max-w-3xl"}`}>
         <button
           type="button"
           onClick={onClose}

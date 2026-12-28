@@ -331,6 +331,8 @@
     "read": "Read analysis",
     "loadingArticle": "Loading analysis…",
     "notFound": "We couldn't find this analysis.",
+    "notesTitle": "Notes on companies",
+    "notesBody": "Strengths and risks of each one, next to its charts and figures.",
     "backToAll": "All analyses",
     "fallbackTitle": "Analysis | TrimmTrack",
     "ctaTitle": "Follow {{name}} on TrimmTrack",
