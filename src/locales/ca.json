@@ -125,7 +125,8 @@
       "gain": "Guany que tributa, sense comissions",
       "shares": "Accions venudes",
       "price": "Preu de venda",
-      "open": "Continua amb aquestes operacions"
+      "open": "Continua amb aquestes operacions",
+      "report": "Mira l'informe anual amb totes les vendes"
     },
     "xray": {
       "title": "Deu accions es poden comportar com tres",
@@ -1049,7 +1050,9 @@
       "xray": "Fes la radiografia d'aquesta cartera",
       "xrayDesc": "Nota de diversificació, exposició per regió i riscos amagats.",
       "taxes": "Prepara la declaració de la renda",
-      "taxesDesc": "Guanys FIFO i dividends, per a qui declara a Espanya."
+      "taxesDesc": "Guanys FIFO i dividends, per a qui declara a Espanya.",
+      "report": "Fes l'informe anual",
+      "reportDesc": "Vendes, dividends, retencions i comissions d'un any, en Excel, PDF o Word."
     },
     "carry": {
       "ask_one": "En aquest navegador hi ha una cartera amb 1 posició, feta sense iniciar sessió. Vols afegir les seves compres i vendes al teu compte?",
@@ -1118,7 +1121,7 @@
         "use": "Fes servir aquesta cartera",
         "incomplete": "Aquestes posicions no van cabre sense compte i l'informe quedaria incomplet: {{list}}. Puja aquí el teu Excel."
       },
-      "foreignCurrency": "Aquestes operacions són en dòlars o en una altra moneda. La declaració necessita cada import en euros al canvi del seu dia, i encara no ho fem. Fes servir un fitxer amb els imports en euros."
+      "foreignCurrency": "Hi ha operacions o dividends en dòlars o en una altra moneda. La declaració necessita cada import en euros al canvi del seu dia, i encara no ho fem. Fes servir un fitxer amb els imports en euros."
     },
     "review": {
       "title": "Això és el que hem trobat del {{year}}",
@@ -1213,7 +1216,8 @@
       "crypto-regime": "Has venut criptomonedes ({{detail}}): tributen igualment com a guanys i pèrdues patrimonials (FIFO), però revisa el seu règim específic.",
       "withholding-over-treaty": "T'han retingut {{detail}} € més del 15% que permet el conveni: aquest excés no es dedueix a la Renda, es reclama al país d'origen.",
       "no-w8ben-hint": "Si són valors dels EUA, presenta el formulari W-8BEN al teu broker perquè la retenció baixi del 30% al 15%.",
-      "undated-events": "{{detail}} operacions sense data no s'han pogut assignar a cap exercici i han quedat fora. Afegeix les dates a l'Excel per incloure-les."
+      "undated-events": "{{detail}} operacions sense data no s'han pogut assignar a cap exercici i han quedat fora. Afegeix les dates a l'Excel per incloure-les.",
+      "unknown-cost": "No se sap el cost de {{detail}}: ni les compres ni el resultat són a les teves dades. Aquestes vendes no compten a les xifres de dalt. Afegeix-hi les compres."
     },
     "disclaimer": "TrimmTrack no és un assessor fiscal i aquest informe és només orientatiu i educatiu: no constitueix assessorament fiscal ni jurídic. Verifica sempre els imports i les caselles a Renta Web o amb un professional.",
     "whatTitle": "Què fa aquest assistent?",
@@ -1247,6 +1251,150 @@
     },
     "short": "Assistent d'impostos",
     "progressLabel": "Progrés"
+  },
+  "annualReport": {
+    "short": "Informe anual",
+    "h1": "Informe fiscal anual de les teves inversions",
+    "seoTitle": "Informe fiscal anual d'inversions en Excel, PDF o Word | TrimmTrack",
+    "seoDesc": "Un any d'inversions en un document: vendes amb guanys i pèrdues FIFO, dividends, retencions i comissions. En Excel, PDF o Word. No presenta la declaració.",
+    "lead": "Tot el que has venut i cobrat en un any, en un sol document: guanys i pèrdues, dividends, retencions i comissions. Descarrega'l en Excel, PDF o Word. És un resum de les teves dades. No presenta la declaració ni és assessorament fiscal.",
+    "source": {
+      "label": "Fes el teu",
+      "portfolio": "Fes servir la meva cartera",
+      "signIn": "Inicia sessió per fer servir la teva cartera",
+      "file": "Puja un Excel o CSV",
+      "trial": "Fes servir la cartera d'aquest navegador",
+      "sample": "Torna a l'exemple",
+      "fileHint": "El fitxer es llegeix al teu navegador. No es puja enlloc.",
+      "loadError": "No hem pogut carregar la teva cartera. Torna-ho a provar.",
+      "fileError": "No hem pogut llegir aquest fitxer.",
+      "empty": "No hem trobat cap venda, dividend o interès amb data, i no hi ha cap any per resumir."
+    },
+    "yourData": "Les teves dades",
+    "sampleBanner": "Això és un exemple amb operacions inventades, perquè vegis què obtindràs.",
+    "yearLabel": "Any",
+    "currencyLabel": "El fitxer no diu en quina moneda està. Els preus són en",
+    "netLabel": "Resultat net de les vendes del {{year}}",
+    "stats": {
+      "gains": "Guanys",
+      "losses": "Pèrdues",
+      "dividends": "Dividends rebuts",
+      "withholding": "Retencions",
+      "fees": "Comissions"
+    },
+    "download": {
+      "title": "Descarrega aquest informe",
+      "sampleTitle": "Descarrega l'exemple",
+      "hint": "Tots tres porten les mateixes xifres, els avisos i les regles aplicades.",
+      "error": "No s'ha pogut crear el fitxer. Torna-ho a provar."
+    },
+    "wizard": {
+      "title": "L'any en un document",
+      "body": "Les mateixes vendes, amb dividends, retencions i comissions, per guardar-ho o passar-ho al gestor.",
+      "link": "Què és l'informe anual"
+    },
+    "docTitle": "Informe d'inversions {{year}}",
+    "sampleLabel": "EXEMPLE: xifres inventades",
+    "fileSlug": "informe-anual",
+    "sampleSlug": "exemple",
+    "missing": "No és a les dades",
+    "knownOf": "consta en {{known}} de {{of}}",
+    "severalDates": "Diverses dates",
+    "total": "Total",
+    "summaryTitle": "Resum",
+    "salesTitle": "Vendes",
+    "dividendsTitle": "Dividends",
+    "rows": {
+      "proceeds": "Rebut per les vendes",
+      "cost": "El que havien costat aquelles accions",
+      "gains": "Guanys",
+      "losses": "Pèrdues",
+      "net": "Resultat net",
+      "dividends": "Dividends rebuts",
+      "gross": "Dividends abans d'impostos",
+      "withholding": "Retencions sobre dividends",
+      "interest": "Interessos",
+      "fees": "Comissions de l'any (ja incloses a les xifres de dalt)"
+    },
+    "columns": {
+      "concept": "Concepte",
+      "amount": "Import",
+      "coverage": "Cobertura",
+      "stock": "Acció",
+      "bought": "Compra",
+      "sold": "Venda",
+      "shares": "Accions",
+      "proceeds": "Rebut",
+      "cost": "Cost",
+      "saleFee": "Comissió",
+      "result": "Resultat",
+      "paid": "Cobrat el",
+      "gross": "Brut",
+      "withholding": "Retingut",
+      "received": "Rebut"
+    },
+    "notesTitle": "Revisa-ho abans de fer-lo servir",
+    "notes": {
+      "unknownCost": "Vendes sense cost a les teves dades: {{n}} ({{list}}). Surten a la llista, però els totals no les compten.",
+      "recordedCost": "Vendes sense les compres a les teves dades: {{n}} ({{list}}). El resultat és el que hi tens escrit i no l'hem pogut comprovar.",
+      "differs": "Vendes amb un resultat diferent a les teves dades: {{n}} ({{list}}). L'informe fa servir el calculat a partir de les compres.",
+      "yearOnly": "Vendes amb any però sense dia al fitxer: {{n}} ({{list}}).",
+      "undated": "Vendes, dividends o interessos sense data: {{n}}. No es poden posar en cap any i queden fora.",
+      "fees": "Les comissions consten en {{n}} de {{of}} operacions de l'any. La resta no és a les teves dades, i això no vol dir que fos zero.",
+      "withholding": "La retenció consta en {{n}} de {{of}} dividends. La resta no és a les teves dades, i això no vol dir que fos zero.",
+      "noDividends": "No hi ha dividends a les teves dades. Si n'has cobrat, afegeix-los: aquí no els estimem.",
+      "dividendsInEuros": "Els dividends i interessos que no indiquen moneda es llegeixen en euros.",
+      "currencies": "Hi ha imports en {{list}}. Es mostren per separat i no se sumen mai entre ells.",
+      "inProgress": "L'any encara no s'ha acabat i l'informe és provisional.",
+      "dropped": "Aquestes posicions no van cabre sense compte i aquí hi falten: {{list}}.",
+      "splitsUnclear": "No sabem si aquestes quantitats d'accions són d'abans o de després d'un split: {{list}}. Comprova'n el cost.",
+      "excludedRows": "Les files que tenies marcades amb color al fitxer han quedat fora: {{list}}."
+    },
+    "methodTitle": "Com es calculen les xifres",
+    "method": {
+      "fifo": "Les primeres accions comprades són les primeres venudes (FIFO). Si una fila del fitxer té la compra i la seva venda, es fa servir aquella compra. Si les compres no hi són, es fa servir el resultat escrit a les teves dades.",
+      "year": "Compta l'any natural, de l'1 de gener al 31 de desembre, segons la data de cada venda i cobrament.",
+      "countries": "No aplica cap altra norma de cap país: ni límits a les pèrdues, ni mínims, ni tipus d'impost. Hi ha països que no fan servir FIFO. El Regne Unit, per exemple, té regles pròpies i un cost mitjà.",
+      "currency": "Els imports es queden en la moneda de les teves dades. No es converteix res.",
+      "splits": "Si hi ha hagut un split entre una compra i la venda, comprova que totes dues comptin les accions igual."
+    },
+    "disclaimer": "Aquest informe resumeix les dades que hi poses. No és una declaració, ni un servei per presentar-la, ni assessorament fiscal. Contrasta'l amb els documents del teu bròquer o amb un professional.",
+    "guide": {
+      "whatTitle": "Què hi ha a l'informe",
+      "what": "Per a l'any que triïs, cada venda amb la data de compra, el que vas rebre, el que havien costat les accions, la comissió i el resultat. Després, cada dividend, abans i després d'impostos si les teves dades ho diuen. Un resum suma guanys, pèrdues, dividends, retencions, interessos i comissions.",
+      "missingTitle": "Quan falta alguna dada",
+      "missing": "Molts fitxers de bròquers no porten les comissions o les retencions. Llavors l'informe diu «No és a les dades» en lloc de posar un zero, i indica quantes operacions o dividends cobreix cada total. Pots afegir aquestes columnes al teu Excel: «Comissió compra» i «Comissió venda» al costat de les operacions, «Retenció» i «Brut» al costat dels dividends.",
+      "spainTitle": "Si declares a Espanya",
+      "spain": "L'assistent d'impostos va un pas més enllà i relaciona les xifres amb les caselles de la Renda.",
+      "spainLink": "Obre l'assistent d'impostos"
+    },
+    "faqTitle": "Preguntes freqüents",
+    "faq": {
+      "file": {
+        "q": "TrimmTrack presenta la meva declaració?",
+        "a": "No. Et dona un resum que us ajuda, a tu o al teu gestor, a preparar-la. La declaració la presentes tu."
+      },
+      "countries": {
+        "q": "Per a quin país serveix?",
+        "a": "El resum fa servir FIFO i l'any natural, sense les normes pròpies de cap país. Si el teu en fa servir un altre, com el cost mitjà del Regne Unit, els guanys poden ser diferents."
+      },
+      "formats": {
+        "q": "En quins formats el puc descarregar?",
+        "a": "Excel, amb imports i dates com a números de debò perquè hi puguis treballar, PDF i Word. Tots tres tenen el mateix contingut."
+      },
+      "privacy": {
+        "q": "Es puja el meu fitxer?",
+        "a": "No. El fitxer que triïs aquí es llegeix al teu navegador, i l'informe també es crea allà. Si fas servir la cartera desada al teu compte, es llegeix del teu compte."
+      },
+      "price": {
+        "q": "Necessito un compte?",
+        "a": "No. Pots pujar un fitxer o fer servir la cartera desada en aquest navegador. És gratuït."
+      }
+    },
+    "ctaTitle": "Tingues a punt l'informe de l'any vinent",
+    "ctaBody": "Guarda les operacions i els dividends a TrimmTrack i torna-hi per descarregar l'any.",
+    "ctaPrimary": "Construeix la teva cartera",
+    "ctaSecondary": "Calculadora FIFO"
   },
   "verify": {
     "seoTitle": "Verifica una cartera | TrimmTrack",

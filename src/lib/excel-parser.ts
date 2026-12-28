@@ -17,21 +17,26 @@ export type Transaction = {
   portfolio: string; // sheet origin
   /** ISO code every amount above is in. Absent = EUR, the book currency. */
   currency?: string | null;
-  /** Already inside buyValue and sellValue. Null = the source doesn't say. */
+  /**
+   * What the broker charged on each leg, in `currency`. Only informative:
+   * buyValue and sellValue already include it, so never take it off again.
+   * Absent = the data doesn't say, which is not the same as 0.
+   */
   buyFees?: number | null;
   sellFees?: number | null;
 };
 
 export type Dividend = {
   ticker: string;
-  /** What was received. */
+  /** What was received, as the user or the broker wrote it. */
   amount: number;
   date: string | null;
-  /** Absent = EUR. */
-  currency?: string | null;
-  /** Before tax, and the tax withheld (positive). Null = the source doesn't say. */
+  /** Before any tax was taken. Absent = the data doesn't say. */
   gross?: number | null;
+  /** Tax taken before it was paid, as a positive number. Absent = unknown. */
   withholding?: number | null;
+  /** ISO code of the three amounts. Absent = EUR. */
+  currency?: string | null;
 };
 
 export type Interest = {
@@ -357,6 +362,7 @@ function parsePortfolioSheet(
   }
 
   const txns: Transaction[] = [];
+  const feesAt = feeColumns(matrix[header.row] ?? []);
 
   // The "colour column A to exclude this row" convention only makes sense as a
   // SELECTIVE marker. Some spreadsheets fill EVERY data row with a table style
@@ -479,10 +485,45 @@ function parsePortfolioSheet(
       sellDate: isSell ? sellDate : null,
       result,
       portfolio: portfolioName,
+      ...rowFees(row, feesAt, isBuy, isSell),
     });
   }
 
   return { txns, warnings, excluded };
+}
+
+type FeeColumns = { buy: number; sell: number; any: number };
+
+/**
+ * The template's optional fee columns, after its ten fixed ones: one for
+ * purchases and one for sales, or a single one. -1 when there is none.
+ */
+function feeColumns(header: unknown[]): FeeColumns {
+  const at: FeeColumns = { buy: -1, sell: -1, any: -1 };
+  header.forEach((cell, i) => {
+    const h = normalizeHeader(cell);
+    if (i < 10 || !/comissi|comisi|commission|\bfees?\b/.test(h)) return;
+    const leg = /compra|\bbuy|purchase/.test(h) ? "buy" : /vend|venta|\bsell|\bsale/.test(h) ? "sell" : "any";
+    if (at[leg] < 0) at[leg] = i;
+  });
+  return at;
+}
+
+function rowFees(
+  row: unknown[],
+  at: FeeColumns,
+  isBuy: boolean,
+  isSell: boolean,
+): Pick<Transaction, "buyFees" | "sellFees"> {
+  const read = (i: number) => {
+    const n = i < 0 ? null : asNumber(row[i]);
+    return n == null ? null : Math.abs(n);
+  };
+  // One fee on a row with both a purchase and a sale: no telling whose it is.
+  const shared = isBuy && isSell ? null : read(at.any);
+  const buyFees = isBuy ? (read(at.buy) ?? shared) : null;
+  const sellFees = isSell ? (read(at.sell) ?? shared) : null;
+  return { ...(buyFees != null && { buyFees }), ...(sellFees != null && { sellFees }) };
 }
 
 function parseDividendsSheet(sheet: XLSX.WorkSheet): {
@@ -498,6 +539,18 @@ function parseDividendsSheet(sheet: XLSX.WorkSheet): {
   });
   const dividends: Dividend[] = [];
   const interests: Interest[] = [];
+
+  // Optional columns after the fixed ones, found by their header.
+  let grossAt = -1;
+  let taxAt = -1;
+  for (const row of matrix.slice(0, 10)) {
+    (row ?? []).forEach((cell, i) => {
+      if (i < 7 || typeof cell !== "string") return;
+      const h = normalizeHeader(cell);
+      if (grossAt < 0 && /\b(brut|bruto|gross)\b/.test(h)) grossAt = i;
+      else if (taxAt < 0 && /retencio|retencion|withh/.test(h)) taxAt = i;
+    });
+  }
 
   // Layout (per the user's Excel):
   //  Col 0: interest date | Col 1: interest amount
@@ -526,10 +579,14 @@ function parseDividendsSheet(sheet: XLSX.WorkSheet): {
       !notATicker.test(normalizeHeader(divTicker)) &&
       divAmount != null
     ) {
+      const gross = grossAt < 0 ? null : asNumber(row[grossAt]);
+      const tax = taxAt < 0 ? null : asNumber(row[taxAt]);
       dividends.push({
         ticker: divTicker,
         amount: divAmount,
         date: divDate,
+        ...(gross != null && { gross }),
+        ...(tax != null && { withholding: Math.abs(tax) }),
       });
     }
   }

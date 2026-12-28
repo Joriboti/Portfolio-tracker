@@ -80,6 +80,11 @@ export const ROUTE_SLUGS = {
     es: "/radiografia",
     en: "/portfolio-x-ray",
   },
+  annualReport: {
+    ca: "/informe-fiscal-anual",
+    es: "/informe-fiscal-anual",
+    en: "/annual-tax-report",
+  },
   // Trust pages. Static, prerendered, no serverless function behind them.
   about: {
     ca: "/sobre-trimmtrack",

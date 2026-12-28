@@ -508,10 +508,11 @@ export function readBrokerTable(
         continue;
       }
       const unit = price ?? value / qty;
+      const fee = money("fees");
       transactions.push(
         kind === "buy"
-          ? { ...base, shares: qty, buyPrice: unit, buyValue: value, buyDate: when }
-          : { ...base, sellShares: qty, sellPrice: unit, sellValue: value, sellDate: when },
+          ? { ...base, shares: qty, buyPrice: unit, buyValue: value, buyDate: when, ...(fee != null && { buyFees: fee }) }
+          : { ...base, sellShares: qty, sellPrice: unit, sellValue: value, sellDate: when, ...(fee != null && { sellFees: fee }) },
       );
       continue;
     }

@@ -27,8 +27,8 @@ export function incomeIn<
   });
 }
 
-export function hasForeignCurrency(txns: Transaction[]): boolean {
-  return txns.some((t) => currencyOf(t) !== BOOK_CURRENCY);
+export function hasForeignCurrency(rows: Array<{ currency?: string | null }>): boolean {
+  return rows.some((r) => (r.currency || BOOK_CURRENCY) !== BOOK_CURRENCY);
 }
 
 /**

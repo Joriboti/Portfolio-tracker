@@ -1,10 +1,10 @@
-// Minimal vector PDF writer — enough to lay out a one-page portfolio report,
-// with no dependency.
+// Minimal vector PDF writer — enough to lay out the portfolio report and the
+// annual tax report, with no dependency.
 //
 // Why hand-rolled: the only thing we need to draw is text, rectangles, lines
 // and pie slices, all of which are a few operators in a PDF content stream.
 // Pulling in a PDF library for that would add hundreds of kilobytes to a Vite
-// bundle for one page, and it would still be limited to the base-14 fonts we
+// bundle for a few pages, and it would still be limited to the base-14 fonts we
 // use here anyway.
 //
 // Conventions:
@@ -159,13 +159,28 @@ const f = (n: number): string => (Math.round(n * 1000) / 1000).toString();
 const col = ([r, g, b]: Rgb): string => `${f(r / 255)} ${f(g / 255)} ${f(b / 255)}`;
 
 export class PdfDoc {
-  private ops: string[] = [];
+  private pages: string[][] = [[]];
   readonly width: number;
   readonly height: number;
 
   constructor(width = A4_WIDTH, height = A4_HEIGHT) {
     this.width = width;
     this.height = height;
+  }
+
+  /** Where the drawing operators go: always the last page. */
+  private get ops(): string[] {
+    return this.pages[this.pages.length - 1];
+  }
+
+  get pageCount(): number {
+    return this.pages.length;
+  }
+
+  /** Start a new page. Everything drawn from here on goes to it. */
+  addPage(): this {
+    this.pages.push([]);
+    return this;
   }
 
   /** Flip a top-left y into PDF's bottom-left space. */
@@ -346,16 +361,22 @@ export class PdfDoc {
 
   /** Serialise to a PDF file. */
   toBytes(): Uint8Array {
-    const content = this.ops.join("\n");
+    // Objects 1–4 are shared; each page then takes two, itself and its content.
+    const kids = this.pages.map((_, i) => `${5 + i * 2} 0 R`).join(" ");
     const objects = [
       "<< /Type /Catalog /Pages 2 0 R >>",
-      "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
-      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${f(this.width)} ${f(this.height)}] ` +
-        `/Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> /Contents 4 0 R >>`,
-      `<< /Length ${content.length} >>\nstream\n${content}\nendstream`,
+      `<< /Type /Pages /Kids [${kids}] /Count ${this.pages.length} >>`,
       "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
       "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>",
     ];
+    this.pages.forEach((ops, i) => {
+      const content = ops.join("\n");
+      objects.push(
+        `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${f(this.width)} ${f(this.height)}] ` +
+          `/Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${6 + i * 2} 0 R >>`,
+        `<< /Length ${content.length} >>\nstream\n${content}\nendstream`,
+      );
+    });
 
     let out = "%PDF-1.4\n";
     const offsets: number[] = [];

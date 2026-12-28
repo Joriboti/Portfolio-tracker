@@ -5,11 +5,11 @@ import { LocaleLink, useLocale } from "@/components/LocaleLink";
 
 import { useTranslation } from "react-i18next";
 import {
-  parseWorkbook,
   type Dividend,
   type Interest,
   type Transaction,
 } from "@/lib/excel-parser";
+import { readPortfolioFile } from "@/lib/read-file";
 import { getPortfolio } from "@/lib/api";
 import { getTrial, hasTrial } from "@/lib/trial";
 import { hasForeignCurrency } from "@/lib/txn-currency";
@@ -18,6 +18,9 @@ import { SheetLinkImport } from "@/components/SheetLinkImport";
 import { useUser } from "@/hooks/useUser";
 import { useSeo } from "@/lib/seo";
 import { formatMoney } from "@/lib/currency";
+import { ReportDownloads } from "@/components/ReportDownloads";
+import { computeAnnualReport } from "@/lib/tax/annual-report";
+import { buildReportDoc } from "@/lib/tax/report-doc";
 import {
   TAX_COUNTRIES,
   ES_AVAILABLE_YEARS,
@@ -134,6 +137,14 @@ export function TaxesPage() {
     [yearDividends],
   );
 
+  const annual = useMemo(
+    () =>
+      data && step === "report"
+        ? buildReportDoc(computeAnnualReport(data, year, { excluded }), t, numLocale)
+        : null,
+    [data, step, year, excluded, t, numLocale],
+  );
+
   const report = useMemo<EsTaxReport | null>(() => {
     if (!data || step !== "report") return null;
     return computeEsReport({
@@ -168,8 +179,8 @@ export function TaxesPage() {
 
   // The Spanish return needs each amount in euros at the rate of its own day,
   // which this page does not have. Better no report than dollars in euro boxes.
-  function refuseForeign(txns: TaxData["transactions"]): boolean {
-    if (!hasForeignCurrency(txns)) return false;
+  function refuseForeign(d: Pick<TaxData, "transactions" | "dividends" | "interests">): boolean {
+    if (!hasForeignCurrency([...d.transactions, ...d.dividends, ...d.interests])) return false;
     setSourceError(t("taxes.source.foreignCurrency"));
     return true;
   }
@@ -180,7 +191,7 @@ export function TaxesPage() {
     setSourceError(null);
     try {
       const p = await getPortfolio(user.id);
-      if (refuseForeign(p.transactions)) return;
+      if (refuseForeign(p)) return;
       applyData({
         transactions: p.transactions,
         dividends: p.dividends,
@@ -196,12 +207,12 @@ export function TaxesPage() {
   async function onExcel(file: File) {
     setSourceError(null);
     try {
-      const parsed = parseWorkbook(await file.arrayBuffer(), { fallbackCurrency: "EUR" });
+      const parsed = await readPortfolioFile(await file.arrayBuffer(), { fallbackCurrency: "EUR" });
       if (parsed.transactions.length === 0 && parsed.dividends.length === 0) {
         setSourceError(t("taxes.source.excel.empty"));
         return;
       }
-      if (refuseForeign(parsed.transactions)) return;
+      if (refuseForeign(parsed)) return;
       applyData({
         transactions: parsed.transactions,
         dividends: parsed.dividends,
@@ -214,7 +225,7 @@ export function TaxesPage() {
 
   function loadTrial() {
     const { transactions, dividends, interests, dropped } = getTrial();
-    if (refuseForeign(transactions)) return;
+    if (refuseForeign({ transactions, dividends, interests })) return;
     // A return with positions missing would be wrong without looking it.
     if (dropped.length > 0) {
       setSourceError(t("taxes.source.trial.incomplete", { list: dropped.join(", ") }));
@@ -239,6 +250,9 @@ export function TaxesPage() {
                 {t("fifoPage.h1")}
               </LocaleLink>
             )}
+            <LocaleLink to="/informe-fiscal-anual" className="arrow-link block w-fit text-brand-300 print:hidden">
+              {t("annualReport.h1")}
+            </LocaleLink>
           </>
         }
       >
@@ -519,13 +533,13 @@ export function TaxesPage() {
                         <td className="py-2 pr-3 font-medium text-slate-900">{s.ticker}</td>
                         <td className="py-2 pr-3 text-slate-500">{s.sellDate}</td>
                         <td className="py-2 pr-3 text-right tabular-nums">{eur(s.proceeds)}</td>
-                        <td className="py-2 pr-3 text-right tabular-nums">{eur(s.cost)}</td>
+                        <td className="py-2 pr-3 text-right tabular-nums">{s.basis === "unknown" ? "—" : eur(s.cost)}</td>
                         <td
                           className={`py-2 text-right font-medium tabular-nums ${
                             s.gain >= 0 ? "text-emerald-600" : "text-rose-600"
                           }`}
                         >
-                          {eur(s.gain)}
+                          {s.basis === "unknown" ? "—" : eur(s.gain)}
                         </td>
                       </tr>
                     ))}
@@ -755,6 +769,17 @@ export function TaxesPage() {
                     </li>
                   ))}
                 </ul>
+              </div>
+            )}
+
+            {annual && (
+              <div className={`mt-10 border-t ${HAIR} pt-6 print:hidden`}>
+                <h3 className="font-display text-lg text-slate-900">{t("annualReport.wizard.title")}</h3>
+                <p className="mt-1.5 text-sm text-slate-600">{t("annualReport.wizard.body")}</p>
+                <ReportDownloads doc={annual} className="mt-4" />
+                <LocaleLink to="/informe-fiscal-anual" className="arrow-link mt-4 inline-block text-sm text-brand-700">
+                  {t("annualReport.wizard.link")}
+                </LocaleLink>
               </div>
             )}
 
