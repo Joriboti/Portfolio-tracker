@@ -549,7 +549,7 @@
       "Al Client Portal d'Interactive Brokers, obre Performance & Reports → Flex Queries.",
       "Crea una Activity Flex Query amb aquestes seccions i tots els seus camps: Account Information, Trades (Execution), Cash Transactions (Detail) i Open Positions (Summary). Tria XML com a format i yyyyMMdd com a format de data.",
       "A la mateixa pàgina, activa Flex Web Service i genera un token. Tria quant dura, fins a un any, i deixa buida l'adreça IP.",
-      "Enganxa aquí els dos números."
+      "Enganxa els dos números a «Connecta el teu bròquer», a la pàgina Construir portfolio."
     ],
     "token": "Token de Flex Web Service",
     "queryId": "Número de consulta (Query ID)",
@@ -605,6 +605,68 @@
       "degiro": "DEGIRO: Bústia → Transaccions, des de la primera operació, exportat a CSV o Excel. Aquest fitxer no porta dividends.",
       "others": "Un altre bròquer: qualsevol taula amb els noms de columna en anglès que tingui compres i vendes, o posicions amb el que vas pagar.",
       "limits": "Els splits, les fusions, els traspassos, les opcions i els bons queden fora, i la previsualització t'ho diu. Ho hem provat amb fitxers d'exemple, no amb totes les versions de cada bròquer: revisa la previsualització abans d'importar."
+    }
+  },
+  "brokerPage": {
+    "short": "Connecta un bròquer",
+    "seoTitle": "Importa les operacions del teu bròquer: IBKR i Trading 212 | TrimmTrack",
+    "seoDesc": "Sincronitza Interactive Brokers cada dia amb un token de només lectura, o puja el CSV de Trading 212, Trade Republic, Revolut o DEGIRO. Gratis i sense contrasenyes.",
+    "h1": "Porta les operacions del teu bròquer",
+    "lead": "Connecta Interactive Brokers i s'actualitza sol cada dia. De Trading 212, Trade Republic, Revolut i DEGIRO, puja el fitxer que te'n baixes. Mai la contrasenya del bròquer.",
+    "ctaTop": "Connecta o puja un fitxer",
+    "table": "Què arriba de cada bròquer",
+    "cols": {
+      "broker": "Bròquer",
+      "how": "Com",
+      "trades": "Operacions",
+      "dividends": "Dividends",
+      "fees": "Comissions",
+      "updates": "S'actualitza"
+    },
+    "connection": "Connexió de només lectura",
+    "file": "Fitxer exportat",
+    "yes": "Sí",
+    "no": "No",
+    "notStated": "El fitxer no ho diu",
+    "daily": "Cada dia",
+    "upload": "Quan tornes a pujar-lo",
+    "ibkrTitle": "Connecta Interactive Brokers",
+    "ibkrBody": "Crees un token d'informes al teu compte d'Interactive Brokers. Només pot llegir informes: no pot operar ni moure diners. Cal un compte gratuït de TrimmTrack.",
+    "filesTitle": "Importa un fitxer d'un altre bròquer",
+    "dupTitle": "Res no es compta dues vegades",
+    "dup": "Si connectes un compte i a més puges un fitxer amb les mateixes operacions, cadascuna compta una vegada. Un fitxer nou substitueix les files del fitxer anterior i no toca les sincronitzades. Importa sobretot amb els dividends, que és fàcil comptar dues vegades.",
+    "secTitle": "Com protegim les teves dades",
+    "sec": "El token es desa xifrat, amb una clau que no és a la base de dades, i s'esborra quan et desconnectes. Els fitxers es llegeixen dins del teu navegador.",
+    "secLink": "A què ens comprometem i què no podem garantir",
+    "limTitle": "El que no fa",
+    "lim": [
+      "Les opcions, els futurs, els bons i les vendes en curt queden fora, i t'ho diem.",
+      "Les fusions, les escissions i els traspassos d'accions no s'apliquen. Revisa aquestes posicions a mà.",
+      "Trading 212 no té connexió directa: les seves condicions demanen el seu permís per a webs com aquesta, i de moment funciona amb el seu fitxer CSV.",
+      "Els bròquers canvien els seus fitxers. Revisa la previsualització abans d'importar."
+    ],
+    "faqTitle": "Preguntes",
+    "faq": {
+      "password": {
+        "q": "Us cal l'usuari o la contrasenya del meu bròquer?",
+        "a": "No, i no te'ls demanarem mai. Interactive Brokers fa servir un token d'informes que crees tu i que pots anul·lar. Els altres bròquers, un fitxer que et baixes tu."
+      },
+      "trade": {
+        "q": "TrimmTrack pot donar ordres al meu compte?",
+        "a": "No. El token d'Interactive Brokers només dona accés als informes, i TrimmTrack no té cap funció per operar ni moure diners."
+      },
+      "t212": {
+        "q": "Se sincronitza amb Trading 212?",
+        "a": "Directament, no. Puges el CSV de l'historial, que porta ordres, dividends i interessos. Cada fitxer cobreix un any com a màxim: si en tens més d'un, ajunta'ls en un sol full de càlcul."
+      },
+      "disconnect": {
+        "q": "Què passa quan em desconnecto?",
+        "a": "S'esborra el token desat. Tries si les operacions i els dividends d'aquell compte es queden a la cartera o també s'esborren."
+      },
+      "price": {
+        "q": "És gratis?",
+        "a": "Sí. Pots importar fitxers sense compte fins a 15 posicions. La connexió diària necessita un compte gratuït."
+      }
     }
   },
   "dashboard": {

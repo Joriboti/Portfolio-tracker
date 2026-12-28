@@ -167,6 +167,33 @@
     <priority>0.9</priority>
   </url>
   <url>
+    <loc>https://www.trimmtrack.com/ca/connectar-broquer</loc>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.trimmtrack.com/ca/connectar-broquer"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.trimmtrack.com/es/conectar-broker"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.trimmtrack.com/broker-import"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.trimmtrack.com/broker-import"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.trimmtrack.com/es/conectar-broker</loc>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.trimmtrack.com/ca/connectar-broquer"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.trimmtrack.com/es/conectar-broker"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.trimmtrack.com/broker-import"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.trimmtrack.com/broker-import"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.trimmtrack.com/broker-import</loc>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.trimmtrack.com/ca/connectar-broquer"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.trimmtrack.com/es/conectar-broker"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.trimmtrack.com/broker-import"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.trimmtrack.com/broker-import"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
     <loc>https://www.trimmtrack.com/ca/informe-fiscal-anual</loc>
     <xhtml:link rel="alternate" hreflang="ca" href="https://www.trimmtrack.com/ca/informe-fiscal-anual"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://www.trimmtrack.com/es/informe-fiscal-anual"/>

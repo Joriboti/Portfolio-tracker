@@ -47,6 +47,11 @@ export const ROUTE_SLUGS = {
     en: "/monte-carlo-stock-simulator",
   },
   xray: { ca: "/radiografia", es: "/radiografia", en: "/portfolio-x-ray" },
+  brokers: {
+    ca: "/connectar-broquer",
+    es: "/conectar-broker",
+    en: "/broker-import",
+  },
   annualReport: {
     ca: "/informe-fiscal-anual",
     es: "/informe-fiscal-anual",
@@ -101,6 +106,7 @@ const MULTILANG = [
   ["/research", "0.8", "weekly"],
   [ROUTE_SLUGS.xray.ca, "0.9", "monthly"],
   ["/taxes", "0.9", "monthly"],
+  [ROUTE_SLUGS.brokers.ca, "0.9", "monthly"],
   [ROUTE_SLUGS.annualReport.ca, "0.9", "monthly"],
   ["/forecast", "0.8", "monthly"],
   [ROUTE_SLUGS.fifo.ca, "0.8", "monthly"],

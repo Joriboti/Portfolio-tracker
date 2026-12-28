@@ -549,7 +549,7 @@
       "En el Client Portal de Interactive Brokers, abre Performance & Reports → Flex Queries.",
       "Crea una Activity Flex Query con estas secciones y todos sus campos: Account Information, Trades (Execution), Cash Transactions (Detail) y Open Positions (Summary). Elige XML como formato y yyyyMMdd como formato de fecha.",
       "En la misma página, activa Flex Web Service y genera un token. Elige cuánto dura, hasta un año, y deja vacía la dirección IP.",
-      "Pega aquí los dos números."
+      "Pega los dos números en «Conecta tu bróker», en la página Construir cartera."
     ],
     "token": "Token de Flex Web Service",
     "queryId": "Número de consulta (Query ID)",
@@ -605,6 +605,68 @@
       "degiro": "DEGIRO: Buzón → Transacciones, desde la primera operación, exportado a CSV o Excel. Ese archivo no trae dividendos.",
       "others": "Otro bróker: cualquier tabla con los nombres de columna en inglés que tenga compras y ventas, o posiciones con lo que pagaste.",
       "limits": "Los splits, las fusiones, los traspasos, las opciones y los bonos quedan fuera, y la vista previa te lo dice. Lo hemos probado con archivos de ejemplo, no con todas las versiones de cada bróker: revisa la vista previa antes de importar."
+    }
+  },
+  "brokerPage": {
+    "short": "Conecta un bróker",
+    "seoTitle": "Importa las operaciones de tu bróker: IBKR y Trading 212 | TrimmTrack",
+    "seoDesc": "Sincroniza Interactive Brokers cada día con un token de solo lectura, o sube el CSV de Trading 212, Trade Republic, Revolut o DEGIRO. Gratis y sin contraseñas.",
+    "h1": "Trae las operaciones de tu bróker",
+    "lead": "Conecta Interactive Brokers y se actualiza solo cada día. De Trading 212, Trade Republic, Revolut y DEGIRO, sube el archivo que te descargas. Nunca la contraseña del bróker.",
+    "ctaTop": "Conecta o sube un archivo",
+    "table": "Qué llega de cada bróker",
+    "cols": {
+      "broker": "Bróker",
+      "how": "Cómo",
+      "trades": "Operaciones",
+      "dividends": "Dividendos",
+      "fees": "Comisiones",
+      "updates": "Se actualiza"
+    },
+    "connection": "Conexión de solo lectura",
+    "file": "Archivo exportado",
+    "yes": "Sí",
+    "no": "No",
+    "notStated": "El archivo no lo dice",
+    "daily": "Cada día",
+    "upload": "Cuando vuelves a subirlo",
+    "ibkrTitle": "Conecta Interactive Brokers",
+    "ibkrBody": "Creas un token de informes en tu cuenta de Interactive Brokers. Solo puede leer informes: no puede operar ni mover dinero. Hace falta una cuenta gratuita de TrimmTrack.",
+    "filesTitle": "Importa un archivo de otro bróker",
+    "dupTitle": "Nada se cuenta dos veces",
+    "dup": "Si conectas una cuenta y además subes un archivo con las mismas operaciones, cada una cuenta una vez. Un archivo nuevo sustituye las filas del archivo anterior y no toca las sincronizadas. Importa sobre todo con los dividendos, que es fácil contar dos veces.",
+    "secTitle": "Cómo protegemos tus datos",
+    "sec": "El token se guarda cifrado, con una clave que no está en la base de datos, y se borra cuando te desconectas. Los archivos se leen dentro de tu navegador.",
+    "secLink": "A qué nos comprometemos y qué no podemos garantizar",
+    "limTitle": "Lo que no hace",
+    "lim": [
+      "Las opciones, los futuros, los bonos y las ventas en corto quedan fuera, y te lo decimos.",
+      "Las fusiones, las escisiones y los traspasos de acciones no se aplican. Revisa esas posiciones a mano.",
+      "Trading 212 no tiene conexión directa: sus condiciones piden su permiso para webs como esta, y de momento funciona con su archivo CSV.",
+      "Los brókers cambian sus archivos. Revisa la vista previa antes de importar."
+    ],
+    "faqTitle": "Preguntas",
+    "faq": {
+      "password": {
+        "q": "¿Necesitáis el usuario o la contraseña de mi bróker?",
+        "a": "No, y nunca te los pediremos. Interactive Brokers usa un token de informes que creas tú y que puedes anular. Los demás brókers, un archivo que te descargas tú."
+      },
+      "trade": {
+        "q": "¿TrimmTrack puede dar órdenes en mi cuenta?",
+        "a": "No. El token de Interactive Brokers solo da acceso a los informes, y TrimmTrack no tiene ninguna función para operar ni mover dinero."
+      },
+      "t212": {
+        "q": "¿Se sincroniza con Trading 212?",
+        "a": "Directamente, no. Subes el CSV del historial, que trae órdenes, dividendos e intereses. Cada archivo cubre un año como máximo: si tienes más de uno, júntalos en una sola hoja de cálculo."
+      },
+      "disconnect": {
+        "q": "¿Qué pasa cuando me desconecto?",
+        "a": "Se borra el token guardado. Eliges si las operaciones y los dividendos de esa cuenta se quedan en la cartera o también se borran."
+      },
+      "price": {
+        "q": "¿Es gratis?",
+        "a": "Sí. Puedes importar archivos sin cuenta hasta 15 posiciones. La conexión diaria necesita una cuenta gratuita."
+      }
     }
   },
   "dashboard": {
